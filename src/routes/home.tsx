@@ -273,7 +273,10 @@ function HomePage() {
       )}
 
       {active && !isLoading && !found && (
-        <NotFoundState query={active} onReset={handleReset} />
+        <>
+          <NotFoundState query={active} onReset={handleReset} />
+          <TakeAction />
+        </>
       )}
 
       {found && (
