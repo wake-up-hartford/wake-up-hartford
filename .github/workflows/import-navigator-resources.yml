@@ -1,0 +1,54 @@
+# Weekly import of Hartford Navigator's resource listings (hfdnavigator.com).
+# The script is scripts/import-navigator-resources.ts. If a run fails, the app
+# keeps its last good copy until that copy expires (about eight days), then
+# sends residents to hfdnavigator.com. GitHub emails a failure notice.
+#
+# Needs three repository secrets (Settings > Secrets and variables > Actions):
+#   SUPABASE_URL               the project URL
+#   SUPABASE_SERVICE_ROLE_KEY  the server-only key
+#   NAVIGATOR_FEED_TOKEN       the download password Hartford Navigator gave us
+# Run it by hand from the Actions tab with "Run workflow".
+name: Import Hartford Navigator resources
+
+on:
+  schedule:
+    # Navigator refreshes its file every Monday around 5 a.m. Eastern.
+    # 10:30 UTC = 5:30 a.m. Eastern in winter, 6:30 a.m. in summer.
+    # Tuesday's run is a second try in case Monday's fails; repeating a
+    # successful import changes nothing.
+    - cron: "30 10 * * 1,2"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: import-navigator-resources
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+
+      - name: Download, check and swap in Navigator's listings
+        run: bun scripts/import-navigator-resources.ts
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          NAVIGATOR_FEED_TOKEN: ${{ secrets.NAVIGATOR_FEED_TOKEN }}
+
+      # GitHub switches off scheduled jobs in a public repository after 60 days
+      # without a commit. Re-enabling it on each run keeps it from going quiet.
+      - name: Keep the weekly schedule switched on
+        if: always()
+        run: gh api --method PUT "repos/${{ github.repository }}/actions/workflows/import-navigator-resources.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}

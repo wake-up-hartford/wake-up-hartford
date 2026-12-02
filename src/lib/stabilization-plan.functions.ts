@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import resources from "@/data/ct-resources.json";
 import { GEMINI_CHAT_URL, GEMINI_MODEL } from "@/lib/gemini";
+import { getNavigatorFreshness, pickNavigatorForPlan, resolvePlanResources } from "@/lib/navigator-resources";
 
 type Resource = (typeof resources)[number];
 
@@ -59,24 +60,27 @@ const PlanShape = z.object({
   weeks: z.array(PlanWeek).min(1).max(8),
 });
 
-function pickResourcesFor(survey: z.infer<typeof ScoreSchema>, followup: z.infer<typeof FollowupSchema>): Resource[] {
-  const reds = new Set<string>();
-  for (const k of DOMAIN_KEYS) {
-    const s = survey.scores[k];
-    if (s === "high" || s === "moderate") reds.add(k);
-  }
-  // Always include general 211 + safety
+function needsAttention(survey: z.infer<typeof ScoreSchema>): string[] {
+  return DOMAIN_KEYS.filter((k) => survey.scores[k] === "high" || survey.scores[k] === "moderate");
+}
+
+// Local resources still offered when Hartford Navigator supplies the
+// Hartford listings: statewide programs (211, SNAP, rental and debt help,
+// hotlines) and the NAACP, which Navigator doesn't list.
+const LOCAL_WITH_NAVIGATOR = new Set(["ct-naacp-hartford"]);
+
+function pickLocalResources(reds: string[], county: string, withNavigator: boolean): Resource[] {
+  const want = new Set(reds);
   const picked: Resource[] = [];
   for (const r of resources as Resource[]) {
+    const c = r.county?.toLowerCase() ?? "";
     if (r.domain === "general") picked.push(r);
-    else if (reds.has(r.domain)) {
-      // prefer county match or statewide
-      const c = r.county?.toLowerCase() ?? "";
-      if (c === "all" || c.includes(followup.county.toLowerCase())) picked.push(r);
-    }
+    else if (!want.has(r.domain)) continue;
+    else if (c === "all" || LOCAL_WITH_NAVIGATOR.has(r.id)) picked.push(r);
+    else if (!withNavigator && c.includes(county.toLowerCase())) picked.push(r);
   }
-  // Cap to keep prompt small
-  return picked.slice(0, 30);
+  // Cap to keep the prompt small
+  return picked.slice(0, withNavigator ? 20 : 30);
 }
 
 const SYSTEM_PROMPT = `You are a trauma-informed community navigator helping a Connecticut resident build a realistic 30-day stabilization plan. Write at a 6th-grade reading level. Be warm, never preachy, never shame. Use "you can" not "you must". Never promise outcomes. If the user reports a crisis (eviction in <7 days, no food today, domestic violence, suicide risk), put it in crisis_flags with the right hotline at the top.
@@ -84,7 +88,8 @@ const SYSTEM_PROMPT = `You are a trauma-informed community navigator helping a C
 Plan structure rules:
 - 4 weeks. Week 1 = most urgent / quickest wins. Week 4 = longer-term setup.
 - Each week 2–4 steps, sized to the user's available hours per week.
-- Every step MUST set resource_id to an id from the provided RESOURCES list, OR null if it's a personal task (e.g. "gather your documents"). NEVER invent resource ids or phone numbers.
+- Every step MUST set resource_id to a "ref" from the provided RESOURCES list (like "r7"), OR null if it's a personal task (e.g. "gather your documents"). NEVER invent refs, resources or phone numbers.
+- Prefer Hartford resources for Hartford residents. Use a resource's "about" and "eligibility" to make sure it fits the person.
 - Respect transportation: don't send someone with no car to an in-person office across the state.
 - Respect language: prefer resources matching the user's language.
 - Don't suggest benefits the user already has.
@@ -98,17 +103,49 @@ export const generateStabilizationPlan = createServerFn({ method: "POST" })
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) throw new Error("AI service is not configured.");
 
-    const picked = pickResourcesFor(data.survey, data.followup);
-    const resourceList = picked.map((r) => ({
-      id: r.id,
-      name: r.name,
-      domain: r.domain,
-      services: r.services,
-      phone: r.phone,
-      town: r.town,
-      languages: r.languages,
-      eligibility: r.eligibility_notes,
-    }));
+    // Hartford County residents get Hartford Navigator's listings while our
+    // weekly copy is current, plus the statewide resources Navigator doesn't list.
+    const reds = needsAttention(data.survey);
+    const isHartford = data.followup.county.toLowerCase().includes("hartford");
+    const navigator =
+      isHartford && (await getNavigatorFreshness()).fresh ? await pickNavigatorForPlan(reds) : [];
+    const local = pickLocalResources(reds, data.followup.county, navigator.length > 0);
+
+    // The AI sees short refs ("r1", "r2", ...) instead of real ids, and only
+    // refs from this list are saved, so it can't attach a made-up resource.
+    const idByRef = new Map<string, string>();
+    const resourceList: Record<string, unknown>[] = [];
+    const addRef = (id: string, entry: Record<string, unknown>) => {
+      const ref = `r${idByRef.size + 1}`;
+      idByRef.set(ref, id);
+      resourceList.push({ ref, ...entry });
+    };
+    for (const r of local) {
+      addRef(r.id, {
+        name: r.name,
+        domain: r.domain,
+        services: r.services,
+        phone: r.phone,
+        town: r.town,
+        languages: r.languages,
+        eligibility: r.eligibility_notes,
+      });
+    }
+    for (const r of navigator) {
+      addRef(r.id, {
+        name: r.name,
+        organization: r.organization ?? undefined,
+        domain: r.domains.join(", "),
+        about: r.about ?? undefined,
+        phone: r.phone ?? undefined,
+        town: r.city ?? undefined,
+        languages: r.languages.length ? r.languages : undefined,
+        eligibility: r.eligibility ?? undefined,
+        cost: r.cost ?? undefined,
+      });
+    }
+    const toResourceId = (ref: string | null | undefined) =>
+      ref ? (idByRef.get(ref.trim().toLowerCase()) ?? null) : null;
 
     const userPrompt = `SURVEY RESULTS (per domain): ${JSON.stringify(data.survey.scores)}
 USER STATED PRIORITIES: ${data.survey.priorities.join("; ") || "(none stated)"}
@@ -120,7 +157,7 @@ ALREADY ENROLLED: ${data.followup.benefits.join(", ") || "none reported"}
 BIGGEST WORRY: ${data.followup.worry || "(not stated)"}
 COUNTY: ${data.followup.county}
 
-RESOURCES (pick resource_id values ONLY from this list):
+RESOURCES (set resource_id ONLY to a "ref" from this list):
 ${JSON.stringify(resourceList, null, 2)}
 
 Generate the 30-day plan as JSON matching this shape:
@@ -128,7 +165,7 @@ Generate the 30-day plan as JSON matching this shape:
   "priority_summary": "3-4 plain sentences",
   "crisis_flags": [{"note": "...", "hotline": "..."}],
   "weeks": [
-    {"week": 1, "focus": "...", "steps": [{"domain": "housing", "title": "...", "detail": "...", "resource_id": "uniteCT-rentalhelp", "est_time_minutes": 45}]},
+    {"week": 1, "focus": "...", "steps": [{"domain": "housing", "title": "...", "detail": "...", "resource_id": "r3", "est_time_minutes": 45}]},
     {"week": 2, ...},
     {"week": 3, ...},
     {"week": 4, ...}
@@ -205,7 +242,7 @@ Return ONLY valid JSON, no markdown.`;
         domain: s.domain,
         title: s.title,
         detail: s.detail ?? null,
-        resource_id: s.resource_id ?? null,
+        resource_id: toResourceId(s.resource_id),
         step_order: i,
       })),
     );
@@ -239,7 +276,16 @@ export const getPlan = createServerFn({ method: "POST" })
       .order("week")
       .order("step_order");
 
-    return { plan, steps: steps ?? [] };
+    // Attach each step's resource, ready to show. Navigator listings are read
+    // on the server because they aren't open to the public API.
+    const resolved = await resolvePlanResources((steps ?? []).map((s) => s.resource_id));
+    return {
+      plan,
+      steps: (steps ?? []).map((s) => ({
+        ...s,
+        resource: s.resource_id ? (resolved.get(s.resource_id) ?? null) : null,
+      })),
+    };
   });
 
 export const toggleStep = createServerFn({ method: "POST" })

@@ -24,7 +24,6 @@ import { Button } from "@/components/ui/button";
 import { Download } from "lucide-react";
 import { getReportingData } from "@/lib/admin.functions";
 import { TARGET_TRACTS } from "@/data/hartford-target-tracts";
-import { VETTED_RESOURCES } from "@/data/vetted-resources";
 
 export const Route = createFileRoute("/admin/reporting")({
   head: () => ({
@@ -45,11 +44,6 @@ function tractLabel(fips: string): string {
   const short = fips.length >= 6 ? fips.slice(-6) : fips;
   const match = TARGET_TRACTS.find((t) => t.tract === short);
   return match ? `${match.neighborhood} (${match.tractName})` : `Tract ${fips}`;
-}
-
-function resourceLabel(id: string): string {
-  const r = VETTED_RESOURCES.find((res) => res.name === id || res.url === id);
-  return r?.name ?? id;
 }
 
 function downloadCsv(filename: string, rows: Array<Record<string, unknown>>) {
@@ -89,7 +83,7 @@ function AdminReportingPage() {
 
   const resourcesTop = useMemo(() => {
     if (!q.data) return [];
-    return q.data.resources.slice(0, 10).map((r) => ({ name: resourceLabel(r.resource_id), count: r.count }));
+    return q.data.resources.slice(0, 10).map((r) => ({ name: r.name, count: r.count }));
   }, [q.data]);
 
   return (
@@ -225,7 +219,7 @@ function AdminReportingPage() {
                 onClick={() =>
                   downloadCsv(
                     "resources.csv",
-                    q.data.resources.map((r) => ({ resource_id: r.resource_id, name: resourceLabel(r.resource_id), count: r.count })),
+                    q.data.resources.map((r) => ({ resource_id: r.resource_id, name: r.name, count: r.count })),
                   )
                 }
               >

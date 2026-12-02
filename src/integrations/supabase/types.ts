@@ -213,6 +213,198 @@ export type Database = {
         }
         Relationships: []
       }
+      navigator_import_runs: {
+        Row: {
+          detail: Json | null
+          feed_expires_at: string | null
+          feed_generated_at: string | null
+          id: number
+          outcome: string
+          ran_at: string
+          resource_count: number | null
+        }
+        Insert: {
+          detail?: Json | null
+          feed_expires_at?: string | null
+          feed_generated_at?: string | null
+          id?: number
+          outcome: string
+          ran_at?: string
+          resource_count?: number | null
+        }
+        Update: {
+          detail?: Json | null
+          feed_expires_at?: string | null
+          feed_generated_at?: string | null
+          id?: number
+          outcome?: string
+          ran_at?: string
+          resource_count?: number | null
+        }
+        Relationships: []
+      }
+      navigator_resources: {
+        Row: {
+          address: string | null
+          categories: string[]
+          city: string | null
+          cost: string | null
+          description: string | null
+          documents: string[]
+          eligibility_text: string | null
+          email: string | null
+          help_tags: string[]
+          hours: string | null
+          how_to_apply: string | null
+          id: string
+          name: string
+          organization: string | null
+          phone: string | null
+          plan_domains: string[]
+          service_languages: string[]
+          state: string | null
+          tips: string[]
+          updated_at: string | null
+          url: string
+          verified_at: string | null
+          website: string | null
+          zip: string | null
+        }
+        Insert: {
+          address?: string | null
+          categories?: string[]
+          city?: string | null
+          cost?: string | null
+          description?: string | null
+          documents?: string[]
+          eligibility_text?: string | null
+          email?: string | null
+          help_tags?: string[]
+          hours?: string | null
+          how_to_apply?: string | null
+          id: string
+          name: string
+          organization?: string | null
+          phone?: string | null
+          plan_domains?: string[]
+          service_languages?: string[]
+          state?: string | null
+          tips?: string[]
+          updated_at?: string | null
+          url: string
+          verified_at?: string | null
+          website?: string | null
+          zip?: string | null
+        }
+        Update: {
+          address?: string | null
+          categories?: string[]
+          city?: string | null
+          cost?: string | null
+          description?: string | null
+          documents?: string[]
+          eligibility_text?: string | null
+          email?: string | null
+          help_tags?: string[]
+          hours?: string | null
+          how_to_apply?: string | null
+          id?: string
+          name?: string
+          organization?: string | null
+          phone?: string | null
+          plan_domains?: string[]
+          service_languages?: string[]
+          state?: string | null
+          tips?: string[]
+          updated_at?: string | null
+          url?: string
+          verified_at?: string | null
+          website?: string | null
+          zip?: string | null
+        }
+        Relationships: []
+      }
+      navigator_resources_staging: {
+        Row: {
+          address: string | null
+          categories: string[]
+          city: string | null
+          cost: string | null
+          description: string | null
+          documents: string[]
+          eligibility_text: string | null
+          email: string | null
+          help_tags: string[]
+          hours: string | null
+          how_to_apply: string | null
+          id: string
+          name: string
+          organization: string | null
+          phone: string | null
+          plan_domains: string[]
+          service_languages: string[]
+          state: string | null
+          tips: string[]
+          updated_at: string | null
+          url: string
+          verified_at: string | null
+          website: string | null
+          zip: string | null
+        }
+        Insert: {
+          address?: string | null
+          categories?: string[]
+          city?: string | null
+          cost?: string | null
+          description?: string | null
+          documents?: string[]
+          eligibility_text?: string | null
+          email?: string | null
+          help_tags?: string[]
+          hours?: string | null
+          how_to_apply?: string | null
+          id: string
+          name: string
+          organization?: string | null
+          phone?: string | null
+          plan_domains?: string[]
+          service_languages?: string[]
+          state?: string | null
+          tips?: string[]
+          updated_at?: string | null
+          url: string
+          verified_at?: string | null
+          website?: string | null
+          zip?: string | null
+        }
+        Update: {
+          address?: string | null
+          categories?: string[]
+          city?: string | null
+          cost?: string | null
+          description?: string | null
+          documents?: string[]
+          eligibility_text?: string | null
+          email?: string | null
+          help_tags?: string[]
+          hours?: string | null
+          how_to_apply?: string | null
+          id?: string
+          name?: string
+          organization?: string | null
+          phone?: string | null
+          plan_domains?: string[]
+          service_languages?: string[]
+          state?: string | null
+          tips?: string[]
+          updated_at?: string | null
+          url?: string
+          verified_at?: string | null
+          website?: string | null
+          zip?: string | null
+        }
+        Relationships: []
+      }
       plan_steps: {
         Row: {
           completed_at: string | null

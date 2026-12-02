@@ -8,6 +8,11 @@ import { AppShell, Card } from "@/components/AppShell";
 import { ScriptWord } from "@/components/ScriptWord";
 import { Button } from "@/components/ui/button";
 import { VETTED_RESOURCES, type Resource, type ResourceTag } from "@/data/vetted-resources";
+import { useServerFn } from "@tanstack/react-start";
+import { useQuery } from "@tanstack/react-query";
+import { findNavigatorHelp } from "@/lib/navigator.functions";
+import type { NavigatorHelpListing } from "@/lib/navigator-resources";
+import { NAVIGATOR_CREDIT, NAVIGATOR_URL } from "@/lib/plan-types";
 
 const search = z.object({
   state: fallback(z.string().regex(/^\d{2}$/), "09").default("09"),
@@ -156,6 +161,9 @@ function FindHelpPage() {
             {matches.length} {matches.length === 1 ? "organization" : "organizations"} can help you
           </h3>
           <div className="space-y-5">
+            {grouped.length > 0 && (
+              <p className="text-xs text-muted-foreground">Organizations our team checked:</p>
+            )}
             {grouped.map((group) => (
               <div key={group.tag}>
                 <h4 className="mb-2 text-sm font-bold uppercase tracking-[0.14em] text-primary">
@@ -176,6 +184,7 @@ function FindHelpPage() {
               </Card>
             )}
           </div>
+          <NavigatorSection selected={selected} />
         </>
       ) : (
         <Card>
@@ -251,6 +260,139 @@ function ResourceRow({ resource }: { resource: Resource }) {
             <ExternalLink className="h-3.5 w-3.5" /> Website
           </a>
         )}
+      </div>
+    </div>
+  );
+}
+
+// Listings from Hartford Navigator (hfdnavigator.com), copied weekly.
+function NavigatorSection({ selected }: { selected: Set<ResourceTag> }) {
+  const fetchListings = useServerFn(findNavigatorHelp);
+  const tags = useMemo(() => NEEDS.filter((n) => selected.has(n.id)).map((n) => n.id), [selected]);
+  const q = useQuery({
+    queryKey: ["navigator-help", tags],
+    queryFn: () => fetchListings({ data: { tags } }),
+    enabled: tags.length > 0,
+    staleTime: 10 * 60 * 1000,
+  });
+
+  const groups = useMemo(() => {
+    const data = q.data;
+    if (data?.status !== "ok") return [];
+    const assigned = new Set<string>();
+    return NEEDS.filter((n) => selected.has(n.id))
+      .map((need) => {
+        const listings = data.listings.filter((l) => !assigned.has(l.id) && l.tags.includes(need.id));
+        listings.forEach((l) => assigned.add(l.id));
+        return { tag: need.id, label: need.label, listings };
+      })
+      .filter((g) => g.listings.length > 0);
+  }, [q.data, selected]);
+
+  const credit = (
+    <a href={NAVIGATOR_URL} target="_blank" rel="noreferrer" className="underline">
+      {NAVIGATOR_CREDIT}
+    </a>
+  );
+
+  if (q.isLoading) {
+    return <p className="mt-8 text-sm text-muted-foreground">Loading more listings from Hartford Navigator…</p>;
+  }
+  if (q.isError || q.data?.status === "unavailable") {
+    return (
+      <Card className="mt-8">
+        <p className="text-sm text-card-foreground">
+          Find more Hartford programs on{" "}
+          <a href={NAVIGATOR_URL} target="_blank" rel="noreferrer" className="font-semibold text-pink underline">
+            Hartford Navigator
+          </a>
+          .
+        </p>
+      </Card>
+    );
+  }
+  if (groups.length === 0) return null;
+
+  const total = groups.reduce((n, g) => n + g.listings.length, 0);
+  return (
+    <section className="mt-8">
+      <h3 className="mb-1 text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+        {total} more from Hartford Navigator
+      </h3>
+      <p className="mb-3 text-xs text-muted-foreground">{credit}</p>
+      <div className="space-y-5">
+        {groups.map((group) => (
+          <NavigatorGroup key={group.tag} label={group.label} listings={group.listings} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+const FIRST_SHOWN = 5;
+
+function NavigatorGroup({ label, listings }: { label: string; listings: NavigatorHelpListing[] }) {
+  const [showAll, setShowAll] = useState(false);
+  const shown = showAll ? listings : listings.slice(0, FIRST_SHOWN);
+  return (
+    <div>
+      <h4 className="mb-2 text-sm font-bold uppercase tracking-[0.14em] text-primary">{label}</h4>
+      <div className="space-y-2.5">
+        {shown.map((l) => (
+          <NavigatorRow key={l.id} listing={l} />
+        ))}
+      </div>
+      {listings.length > FIRST_SHOWN && (
+        <button
+          type="button"
+          onClick={() => setShowAll((v) => !v)}
+          className="mt-2 text-xs font-semibold text-primary underline"
+        >
+          {showAll ? "Show fewer" : `Show all ${listings.length}`}
+        </button>
+      )}
+    </div>
+  );
+}
+
+function NavigatorRow({ listing }: { listing: NavigatorHelpListing }) {
+  return (
+    <div className="rounded-xl border border-border bg-card/60 p-3">
+      <p className="font-semibold text-card-foreground">{listing.name}</p>
+      {listing.organization && <p className="text-xs text-muted-foreground">{listing.organization}</p>}
+      {listing.description && <p className="mt-1 text-sm text-foreground">{listing.description}</p>}
+      {(listing.address || listing.cost) && (
+        <p className="mt-1 text-xs text-muted-foreground">
+          {[listing.address, listing.cost].filter(Boolean).join(" · ")}
+        </p>
+      )}
+      <div className="mt-2 flex flex-wrap gap-3 text-sm">
+        {listing.phone && (
+          <a
+            href={`tel:${listing.phone.replace(/[^0-9]/g, "")}`}
+            className="inline-flex items-center gap-1 font-semibold text-pink hover:underline"
+          >
+            <Phone className="h-3.5 w-3.5" /> {listing.phone}
+          </a>
+        )}
+        {listing.website && (
+          <a
+            href={listing.website}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
+          >
+            <ExternalLink className="h-3.5 w-3.5" /> Website
+          </a>
+        )}
+        <a
+          href={listing.detailsUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
+        >
+          <ExternalLink className="h-3.5 w-3.5" /> Details on Hartford Navigator
+        </a>
       </div>
     </div>
   );

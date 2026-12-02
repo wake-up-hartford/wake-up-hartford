@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { resolvePlanResources } from "@/lib/navigator-resources";
 
 const GrantAdminInput = z.object({
   email: z.string().trim().toLowerCase().email("Invalid email").max(320),
@@ -398,8 +399,14 @@ export const getReportingData = createServerFn({ method: "GET" })
       if (!s.resource_id) continue;
       resourceCounts[s.resource_id] = (resourceCounts[s.resource_id] ?? 0) + 1;
     }
+    // Names come from our own list or Hartford Navigator's.
+    const resolved = await resolvePlanResources(Object.keys(resourceCounts));
     const resources = Object.entries(resourceCounts)
-      .map(([resource_id, count]) => ({ resource_id, count }))
+      .map(([resource_id, count]) => {
+        const r = resolved.get(resource_id);
+        const name = r && r.source === "navigator" ? `${r.name} (Hartford Navigator)` : (r?.name ?? resource_id);
+        return { resource_id, name, count };
+      })
       .sort((a, b) => b.count - a.count);
 
     return {
