@@ -67,17 +67,17 @@ export function StepItem({ step, onToggle }: Props) {
           {r.notes && <p className="text-[12px] text-step-resource-muted">{r.notes}</p>}
           <div className="mt-2 flex flex-wrap gap-3 text-[12px]">
             {r.phone && (
-              <a href={`tel:${r.phone.replace(/[^\d]/g, "")}`} className="inline-flex items-center gap-1 text-success">
+              <a href={`tel:${r.phone.replace(/[^\d]/g, "")}`} className="inline-flex items-center gap-1 font-semibold text-pink-deep">
                 <Phone className="h-3.5 w-3.5" /> {r.phone}
               </a>
             )}
             {r.website && (
-              <a href={r.website} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-accent">
+              <a href={r.website} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-primary-deep">
                 <ExternalLink className="h-3.5 w-3.5" /> Website
               </a>
             )}
             {r.detailsUrl && (
-              <a href={r.detailsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-accent">
+              <a href={r.detailsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-primary-deep">
                 <ExternalLink className="h-3.5 w-3.5" /> Details on Hartford Navigator
               </a>
             )}
