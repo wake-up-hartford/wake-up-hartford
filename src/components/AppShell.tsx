@@ -141,7 +141,7 @@ export function Card({ children, className = "" }: { children: ReactNode; classN
         // on the cream surface even in dark mode.
         ["--foreground" as string]: "var(--card-foreground)",
         ["--background" as string]: "var(--card)",
-        ["--muted-foreground" as string]: "oklch(0.45 0.04 290)",
+        ["--muted-foreground" as string]: "var(--card-muted-foreground)",
         ["--border" as string]: "oklch(0.85 0.02 80)",
       }}
     >

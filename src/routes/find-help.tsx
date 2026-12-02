@@ -240,7 +240,7 @@ function ResourceRow({ resource }: { resource: Resource }) {
   return (
     <div className="rounded-xl border border-border bg-card p-3 text-card-foreground">
       <p className="font-semibold text-card-foreground">{resource.name}</p>
-      <p className="mt-1 text-sm text-card-foreground">{resource.description}</p>
+      <p className="mt-1 text-xs text-card-muted-foreground">{resource.description}</p>
       <div className="mt-2 flex flex-wrap gap-3 text-sm">
         {resource.phone && (
           <a
@@ -359,10 +359,10 @@ function NavigatorRow({ listing }: { listing: NavigatorHelpListing }) {
   return (
     <div className="rounded-xl border border-border bg-card p-3 text-card-foreground">
       <p className="font-semibold text-card-foreground">{listing.name}</p>
-      {listing.organization && <p className="text-xs text-card-foreground/70">{listing.organization}</p>}
-      {listing.description && <p className="mt-1 text-sm text-card-foreground">{listing.description}</p>}
+      {listing.organization && <p className="text-xs text-card-muted-foreground">{listing.organization}</p>}
+      {listing.description && <p className="mt-1 text-xs text-card-muted-foreground">{listing.description}</p>}
       {(listing.address || listing.cost) && (
-        <p className="mt-1 text-xs text-card-foreground/70">
+        <p className="mt-1 text-xs text-card-muted-foreground">
           {[listing.address, listing.cost].filter(Boolean).join(" · ")}
         </p>
       )}
