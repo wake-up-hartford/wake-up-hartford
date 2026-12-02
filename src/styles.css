@@ -60,6 +60,7 @@
   --color-pill-foreground: var(--pill-foreground);
   --color-pink: var(--pink);
   --color-pink-deep: var(--pink-deep);
+  --color-card-muted-foreground: var(--card-muted-foreground);
   --color-plum: var(--plum);
   --color-plum-foreground: var(--plum-foreground);
   --color-pop-border: var(--pop-border);
@@ -77,6 +78,8 @@
   --pink: #EC4899;
   /* Darker pink for links on white and cream cards, in light and dark mode */
   --pink-deep: #BE185D;
+  /* Dark grey for secondary text on white and cream cards, in light and dark mode */
+  --card-muted-foreground: oklch(0.45 0.04 290);
   --plum: #241A33;
   --plum-foreground: #FFFFFF;
   --pop-border: #241A33;
