@@ -15,7 +15,7 @@ import { useAutoCollapseWeeks } from "@/hooks/use-auto-collapse-weeks";
 
 import { useWeekDueDates } from "@/hooks/use-week-due-dates";
 import { getPlan, toggleStep } from "@/lib/stabilization-plan.functions";
-import type { PlanShape, StepRow } from "@/lib/plan-types";
+import { NAVIGATOR_CREDIT, NAVIGATOR_URL, type PlanShape, type StepRow } from "@/lib/plan-types";
 
 export const Route = createFileRoute("/plan/$planId")({
   head: () => ({
@@ -118,6 +118,9 @@ function PlanPage() {
   }
   const total = steps.length;
   const done = steps.filter((s) => s.completed_at).length;
+  // Hartford Navigator asks for a credit near its listings.
+  const navigatorUsed = steps.some((s) => s.resource?.source === "navigator");
+  const navigatorOutdated = steps.some((s) => s.resource?.source === "navigator" && s.resource.outdated);
 
   const handleToggleStep = (stepId: string, isDone: boolean) => {
     mut.mutate({ stepId, done: isDone });
@@ -165,6 +168,15 @@ function PlanPage() {
           );
         })}
       </div>
+
+      {navigatorUsed && (
+        <p className="mt-4 text-center text-[12px] text-muted-foreground">
+          <a href={NAVIGATOR_URL} target="_blank" rel="noopener noreferrer" className="underline">
+            {NAVIGATOR_CREDIT}
+          </a>
+          {navigatorOutdated && ". Some listings may have changed; check Hartford Navigator for current details."}
+        </p>
+      )}
 
       {isAnonymous && (
         <div className="no-print">

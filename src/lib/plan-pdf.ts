@@ -1,6 +1,6 @@
 import { jsPDF } from "jspdf";
 import resources from "@/data/ct-resources.json";
-import type { PlanShape, StepRow } from "@/lib/plan-types";
+import { NAVIGATOR_CREDIT, NAVIGATOR_URL, type PlanResource, type PlanShape, type StepRow } from "@/lib/plan-types";
 import { SITE_HOST } from "@/lib/site";
 
 type Resource = (typeof resources)[number];
@@ -10,6 +10,16 @@ const resourceMap = new Map(resources.map((r) => [r.id, r]));
 export function findResource(id: string | null): Resource | null {
   if (!id) return null;
   return resourceMap.get(id) ?? null;
+}
+
+// Uses the resource getPlan resolved on the server, or our own list for
+// steps that don't carry one.
+function stepResource(step: StepRow): Pick<PlanResource, "name" | "phone" | "website" | "detailsUrl" | "source"> | null {
+  if (step.resource !== undefined) return step.resource;
+  const r = findResource(step.resource_id);
+  return r
+    ? { name: r.name, phone: r.phone && r.phone !== "n/a" ? r.phone : null, website: r.url || null, detailsUrl: null, source: "local" }
+    : null;
 }
 
 export interface PlanPdfInput {
@@ -102,16 +112,28 @@ export function generatePlanPdf({ plan, steps, generatedAt }: PlanPdfInput): Blo
       if (step.detail) {
         addText(step.detail, { size: 10, color: "#333333" });
       }
-      const resource = findResource(step.resource_id);
+      const resource = stepResource(step);
       if (resource) {
-        const info = [`Resource: ${resource.name}`, resource.phone ? `Phone: ${resource.phone}` : null, resource.url ? `URL: ${resource.url}` : null]
+        const info = [
+          `Resource: ${resource.name}`,
+          resource.phone ? `Phone: ${resource.phone}` : null,
+          resource.website ? `URL: ${resource.website}` : null,
+        ]
           .filter(Boolean)
           .join("  ");
         addText(info, { size: 9, color: "#444444" });
+        if (resource.detailsUrl) {
+          addText(`Details on Hartford Navigator: ${resource.detailsUrl}`, { size: 9, color: "#444444" });
+        }
       }
       y += 8;
     }
     y += 12;
+  }
+
+  // Hartford Navigator asks for this credit wherever its listings appear.
+  if (steps.some((s) => s.resource?.source === "navigator")) {
+    addText(`${NAVIGATOR_CREDIT} (${NAVIGATOR_URL.replace("https://", "")}).`, { size: 9, color: "#444444" });
   }
 
   // Footer
