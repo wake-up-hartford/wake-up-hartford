@@ -178,7 +178,7 @@ function FindHelpPage() {
             ))}
             {matches.length === 0 && (
               <Card>
-                <p className="text-sm text-muted-foreground">
+                <p className="text-sm text-card-foreground/70">
                   No exact matches. Try selecting fewer needs, or call 2-1-1 — Connecticut's free 24/7 referral line.
                 </p>
               </Card>
@@ -194,8 +194,8 @@ function FindHelpPage() {
             </div>
             <div>
               <p className="font-semibold text-card-foreground">Pick at least one need above</p>
-              <p className="mt-1 text-sm text-muted-foreground">
-                In a hurry? Call <a href="tel:211" className="font-semibold text-pink underline">2-1-1</a> — Connecticut's free 24/7 referral line.
+              <p className="mt-1 text-sm text-card-foreground/70">
+                In a hurry? Call <a href="tel:211" className="font-semibold text-pink-deep underline">2-1-1</a> — Connecticut's free 24/7 referral line.
               </p>
             </div>
           </div>
@@ -238,14 +238,14 @@ function groupResources(
 
 function ResourceRow({ resource }: { resource: Resource }) {
   return (
-    <div className="rounded-xl border border-border bg-card/60 p-3">
+    <div className="rounded-xl border border-border bg-card p-3 text-card-foreground">
       <p className="font-semibold text-card-foreground">{resource.name}</p>
-      <p className="mt-1 text-sm text-foreground">{resource.description}</p>
+      <p className="mt-1 text-sm text-card-foreground">{resource.description}</p>
       <div className="mt-2 flex flex-wrap gap-3 text-sm">
         {resource.phone && (
           <a
             href={`tel:${resource.phone.replace(/[^0-9]/g, "")}`}
-            className="inline-flex items-center gap-1 font-semibold text-pink hover:underline"
+            className="inline-flex items-center gap-1 font-semibold text-pink-deep hover:underline"
           >
             <Phone className="h-3.5 w-3.5" /> {resource.phone}
           </a>
@@ -255,7 +255,7 @@ function ResourceRow({ resource }: { resource: Resource }) {
             href={resource.url}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
+            className="inline-flex items-center gap-1 font-semibold text-primary-deep hover:underline"
           >
             <ExternalLink className="h-3.5 w-3.5" /> Website
           </a>
@@ -303,7 +303,7 @@ function NavigatorSection({ selected }: { selected: Set<ResourceTag> }) {
       <Card className="mt-8">
         <p className="text-sm text-card-foreground">
           Find more Hartford programs on{" "}
-          <a href={NAVIGATOR_URL} target="_blank" rel="noreferrer" className="font-semibold text-pink underline">
+          <a href={NAVIGATOR_URL} target="_blank" rel="noreferrer" className="font-semibold text-pink-deep underline">
             Hartford Navigator
           </a>
           .
@@ -357,12 +357,12 @@ function NavigatorGroup({ label, listings }: { label: string; listings: Navigato
 
 function NavigatorRow({ listing }: { listing: NavigatorHelpListing }) {
   return (
-    <div className="rounded-xl border border-border bg-card/60 p-3">
+    <div className="rounded-xl border border-border bg-card p-3 text-card-foreground">
       <p className="font-semibold text-card-foreground">{listing.name}</p>
-      {listing.organization && <p className="text-xs text-muted-foreground">{listing.organization}</p>}
-      {listing.description && <p className="mt-1 text-sm text-foreground">{listing.description}</p>}
+      {listing.organization && <p className="text-xs text-card-foreground/70">{listing.organization}</p>}
+      {listing.description && <p className="mt-1 text-sm text-card-foreground">{listing.description}</p>}
       {(listing.address || listing.cost) && (
-        <p className="mt-1 text-xs text-muted-foreground">
+        <p className="mt-1 text-xs text-card-foreground/70">
           {[listing.address, listing.cost].filter(Boolean).join(" · ")}
         </p>
       )}
@@ -370,7 +370,7 @@ function NavigatorRow({ listing }: { listing: NavigatorHelpListing }) {
         {listing.phone && (
           <a
             href={`tel:${listing.phone.replace(/[^0-9]/g, "")}`}
-            className="inline-flex items-center gap-1 font-semibold text-pink hover:underline"
+            className="inline-flex items-center gap-1 font-semibold text-pink-deep hover:underline"
           >
             <Phone className="h-3.5 w-3.5" /> {listing.phone}
           </a>
@@ -380,7 +380,7 @@ function NavigatorRow({ listing }: { listing: NavigatorHelpListing }) {
             href={listing.website}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
+            className="inline-flex items-center gap-1 font-semibold text-primary-deep hover:underline"
           >
             <ExternalLink className="h-3.5 w-3.5" /> Website
           </a>
@@ -389,7 +389,7 @@ function NavigatorRow({ listing }: { listing: NavigatorHelpListing }) {
           href={listing.detailsUrl}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
+          className="inline-flex items-center gap-1 font-semibold text-primary-deep hover:underline"
         >
           <ExternalLink className="h-3.5 w-3.5" /> Details on Hartford Navigator
         </a>
