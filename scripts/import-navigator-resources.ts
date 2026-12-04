@@ -17,6 +17,7 @@
 import {
   HELP_TAGS_BY_CATEGORY,
   PLAN_DOMAINS_BY_CATEGORY,
+  helpTagsFor,
   mapCategories,
 } from "../src/lib/navigator-categories";
 
@@ -139,7 +140,7 @@ async function main() {
       description: text(r.description),
       categories,
       plan_domains: mapCategories(categories, PLAN_DOMAINS_BY_CATEGORY),
-      help_tags: mapCategories(categories, HELP_TAGS_BY_CATEGORY),
+      help_tags: helpTagsFor(categories, `${name} ${text(r.organization) ?? ""} ${text(r.description) ?? ""}`),
       address: text(r.location?.address),
       city: text(r.location?.city),
       state: text(r.location?.state),
