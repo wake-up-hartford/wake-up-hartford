@@ -4,17 +4,53 @@
 // service-role client, because the listings aren't open to the public API.
 //
 // Plan steps store a resource id. Navigator listings are stored as
-// "nav:<Navigator id>"; anything else is an id from src/data/ct-resources.json.
+// "nav:<Navigator id>"; anything else is one of our own: an id from
+// src/data/fixed-resources.ts, or from src/data/ct-resources.json for plans
+// made before December 2026.
 
-import localResources from "@/data/ct-resources.json";
+import archivedResources from "@/data/ct-resources.json";
+import { FIXED_RESOURCES } from "@/data/fixed-resources";
 import { NAVIGATOR_URL as NAVIGATOR_HOME, type PlanResource } from "@/lib/plan-types";
 
 export const NAVIGATOR_ID_PREFIX = "nav:";
 
-type LocalResource = (typeof localResources)[number];
-const localById = new Map<string, LocalResource>(
-  (localResources as LocalResource[]).map((r) => [r.id, r]),
-);
+type ArchivedResource = (typeof archivedResources)[number];
+
+// Our own resources, ready to show. The fixed list wins where ids match.
+const localById = new Map<string, PlanResource>([
+  ...(archivedResources as ArchivedResource[]).map((r): [string, PlanResource] => [
+    r.id,
+    {
+      id: r.id,
+      source: "local",
+      name: r.name,
+      organization: null,
+      phone: r.phone && r.phone !== "n/a" ? r.phone : null,
+      website: r.url || null,
+      detailsUrl: null,
+      address: r.town || null,
+      hours: r.hours || null,
+      notes: r.eligibility_notes || null,
+      outdated: false,
+    },
+  ]),
+  ...FIXED_RESOURCES.map((r): [string, PlanResource] => [
+    r.id,
+    {
+      id: r.id,
+      source: "local",
+      name: r.name,
+      organization: null,
+      phone: r.phone ?? null,
+      website: r.url,
+      detailsUrl: null,
+      address: r.area,
+      hours: r.hours,
+      notes: r.eligibility,
+      outdated: false,
+    },
+  ]),
+]);
 
 async function admin() {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -102,22 +138,6 @@ export async function pickNavigatorForPlan(domains: string[], limit = 40): Promi
   }));
 }
 
-function localToPlanResource(r: LocalResource): PlanResource {
-  return {
-    id: r.id,
-    source: "local",
-    name: r.name,
-    organization: null,
-    phone: r.phone && r.phone !== "n/a" ? r.phone : null,
-    website: r.url || null,
-    detailsUrl: null,
-    address: r.town || null,
-    hours: r.hours || null,
-    notes: r.eligibility_notes || null,
-    outdated: false,
-  };
-}
-
 // Turns the resource ids saved on plan steps into what the plan page and PDF
 // show. Ids that no longer match anything come back as null, except Navigator
 // listings, which fall back to a link to hfdnavigator.com.
@@ -129,7 +149,7 @@ export async function resolvePlanResources(ids: (string | null | undefined)[]): 
     if (id.startsWith(NAVIGATOR_ID_PREFIX)) navIds.add(id.slice(NAVIGATOR_ID_PREFIX.length));
     else {
       const local = localById.get(id);
-      if (local) out.set(id, localToPlanResource(local));
+      if (local) out.set(id, local);
     }
   }
   if (navIds.size === 0) return out;

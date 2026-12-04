@@ -31,7 +31,9 @@ export const PLAN_DOMAINS_BY_CATEGORY: Record<string, string[]> = {
   transportation: ["support"],
 };
 
-// The needs a resident can pick on the Find Help page (src/data/vetted-resources.ts).
+// The needs a resident can pick on the Find Help page (HelpNeed in
+// src/data/fixed-resources.ts). The import also adds "uninsured" to health and
+// benefits listings about insurance.
 export const HELP_TAGS_BY_CATEGORY: Record<string, string[]> = {
   housing: ["housing"],
   hoarding: ["housing"],
@@ -57,4 +59,16 @@ export const HELP_TAGS_BY_CATEGORY: Record<string, string[]> = {
 
 export function mapCategories(categories: string[], table: Record<string, string[]>): string[] {
   return [...new Set(categories.flatMap((c) => table[c] ?? []))];
+}
+
+// Navigator has no insurance category, so health and benefits listings that
+// talk about coverage also go under "Health insurance" on Find Help.
+const INSURANCE_WORDS =
+  /\b(uninsured|without insurance|no insurance|health insurance|insurance plans?|enroll\w*|coverage|healthcare advocate)\b/i;
+
+export function helpTagsFor(categories: string[], text: string): string[] {
+  const tags = mapCategories(categories, HELP_TAGS_BY_CATEGORY);
+  const aboutCare = categories.includes("healthcare") || categories.includes("benefits");
+  if (aboutCare && INSURANCE_WORDS.test(text)) tags.push("uninsured");
+  return tags;
 }

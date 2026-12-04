@@ -1,11 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import resources from "@/data/ct-resources.json";
+import { FIXED_RESOURCES, type FixedResource } from "@/data/fixed-resources";
 import { GEMINI_CHAT_URL, GEMINI_MODEL } from "@/lib/gemini";
 import { getNavigatorFreshness, pickNavigatorForPlan, resolvePlanResources } from "@/lib/navigator-resources";
-
-type Resource = (typeof resources)[number];
 
 const DOMAIN_KEYS = [
   "housing",
@@ -64,23 +62,14 @@ function needsAttention(survey: z.infer<typeof ScoreSchema>): string[] {
   return DOMAIN_KEYS.filter((k) => survey.scores[k] === "high" || survey.scores[k] === "moderate");
 }
 
-// Local resources still offered when Hartford Navigator supplies the
-// Hartford listings: statewide programs (211, SNAP, rental and debt help,
-// hotlines) and the NAACP, which Navigator doesn't list.
-const LOCAL_WITH_NAVIGATOR = new Set(["ct-naacp-hartford"]);
-
-function pickLocalResources(reds: string[], county: string, withNavigator: boolean): Resource[] {
+// Our fixed list (statewide hotlines, Access Health CT, lawyer referral,
+// Hartford 311, the NAACP): the ones for every plan plus those matching the
+// person's red and yellow areas. Offered whether or not Navigator is current.
+function pickFixedResources(reds: string[]): FixedResource[] {
   const want = new Set(reds);
-  const picked: Resource[] = [];
-  for (const r of resources as Resource[]) {
-    const c = r.county?.toLowerCase() ?? "";
-    if (r.domain === "general") picked.push(r);
-    else if (!want.has(r.domain)) continue;
-    else if (c === "all" || LOCAL_WITH_NAVIGATOR.has(r.id)) picked.push(r);
-    else if (!withNavigator && c.includes(county.toLowerCase())) picked.push(r);
-  }
-  // Cap to keep the prompt small
-  return picked.slice(0, withNavigator ? 20 : 30);
+  return FIXED_RESOURCES.filter((r) =>
+    r.planDomains.some((d) => d === "general" || want.has(d)),
+  );
 }
 
 const SYSTEM_PROMPT = `You are a trauma-informed community navigator helping a Connecticut resident build a realistic 30-day stabilization plan. Write at a 6th-grade reading level. Be warm, never preachy, never shame. Use "you can" not "you must". Never promise outcomes. If the user reports a crisis (eviction in <7 days, no food today, domestic violence, suicide risk), put it in crisis_flags with the right hotline at the top.
@@ -104,12 +93,14 @@ export const generateStabilizationPlan = createServerFn({ method: "POST" })
     if (!apiKey) throw new Error("AI service is not configured.");
 
     // Hartford County residents get Hartford Navigator's listings while our
-    // weekly copy is current, plus the statewide resources Navigator doesn't list.
+    // weekly copy is current. Everyone gets the matching fixed resources.
     const reds = needsAttention(data.survey);
     const isHartford = data.followup.county.toLowerCase().includes("hartford");
-    const navigator =
-      isHartford && (await getNavigatorFreshness()).fresh ? await pickNavigatorForPlan(reds) : [];
-    const local = pickLocalResources(reds, data.followup.county, navigator.length > 0);
+    const local = pickFixedResources(reds);
+    const fixedNames = new Set(local.map((r) => r.name.toLowerCase()));
+    const navigator = (
+      isHartford && (await getNavigatorFreshness()).fresh ? await pickNavigatorForPlan(reds) : []
+    ).filter((r) => !fixedNames.has(r.name.toLowerCase()));
 
     // The AI sees short refs ("r1", "r2", ...) instead of real ids, and only
     // refs from this list are saved, so it can't attach a made-up resource.
@@ -123,12 +114,12 @@ export const generateStabilizationPlan = createServerFn({ method: "POST" })
     for (const r of local) {
       addRef(r.id, {
         name: r.name,
-        domain: r.domain,
-        services: r.services,
-        phone: r.phone,
-        town: r.town,
+        domain: r.planDomains.join(", "),
+        about: r.description,
+        phone: r.phone ?? undefined,
+        town: r.area,
         languages: r.languages,
-        eligibility: r.eligibility_notes,
+        eligibility: r.eligibility,
       });
     }
     for (const r of navigator) {

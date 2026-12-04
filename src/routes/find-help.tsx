@@ -7,7 +7,7 @@ import { useMemo, useState } from "react";
 import { AppShell, Card } from "@/components/AppShell";
 import { ScriptWord } from "@/components/ScriptWord";
 import { Button } from "@/components/ui/button";
-import { VETTED_RESOURCES, type Resource, type ResourceTag } from "@/data/vetted-resources";
+import { FIXED_RESOURCES, type FixedResource, type HelpNeed } from "@/data/fixed-resources";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { findNavigatorHelp } from "@/lib/navigator.functions";
@@ -30,10 +30,10 @@ export const Route = createFileRoute("/find-help")({
       {
         name: "description",
         content:
-          "Tell us what you need and we'll show vetted Connecticut organizations that can help.",
+          "Tell us what you need and we'll show Hartford programs and Connecticut hotlines that can help.",
       },
       { property: "og:title", content: "Find Help — Wake Up Wednesday" },
-      { property: "og:description", content: "Tell us what you need and we'll show vetted Connecticut organizations that can help." },
+      { property: "og:description", content: "Tell us what you need and we'll show Hartford programs and Connecticut hotlines that can help." },
       { property: "og:url", content: siteUrl("/find-help") },
       { property: "og:image", content: siteUrl("/og-image.jpg") },
     ],
@@ -45,7 +45,7 @@ export const Route = createFileRoute("/find-help")({
 });
 
 type NeedOption = {
-  id: ResourceTag;
+  id: HelpNeed;
   label: string;
   hint: string;
 };
@@ -68,9 +68,9 @@ function FindHelpPage() {
   const { state, county, tract, name, neighborhood } = Route.useSearch();
   const tractName = name || tract;
   const tractLabel = neighborhood || "Hartford";
-  const [selected, setSelected] = useState<Set<ResourceTag>>(new Set());
+  const [selected, setSelected] = useState<Set<HelpNeed>>(new Set());
 
-  const toggle = (id: ResourceTag) => {
+  const toggle = (id: HelpNeed) => {
     setSelected((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
@@ -79,7 +79,7 @@ function FindHelpPage() {
     });
   };
 
-  const grouped = useMemo(() => groupResources(VETTED_RESOURCES, selected), [selected]);
+  const grouped = useMemo(() => groupResources(FIXED_RESOURCES, selected), [selected]);
   const matches = useMemo(() => grouped.flatMap((g) => g.resources), [grouped]);
   const hasSelection = selected.size > 0;
 
@@ -100,7 +100,7 @@ function FindHelpPage() {
         <h1 className="font-display text-[26px] font-extrabold uppercase leading-tight text-foreground">
           Find help <span className="font-script normal-case text-pink"><ScriptWord>near you</ScriptWord></span>
         </h1>
-        <p className="mt-3 text-[15px] text-muted-foreground">Check what you need. We'll show vetted Connecticut organizations that can help — all free or low-cost.</p>
+        <p className="mt-3 text-[15px] text-muted-foreground">Check what you need. We'll show Hartford programs and Connecticut hotlines that can help.</p>
       </header>
 
       <Card className="mb-5">
@@ -157,13 +157,12 @@ function FindHelpPage() {
 
       {hasSelection ? (
         <>
-          <h3 className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-            {matches.length} {matches.length === 1 ? "organization" : "organizations"} can help you
-          </h3>
+          {grouped.length > 0 && (
+            <h3 className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+              Hotlines and city services
+            </h3>
+          )}
           <div className="space-y-5">
-            {grouped.length > 0 && (
-              <p className="text-xs text-muted-foreground">Organizations our team checked:</p>
-            )}
             {grouped.map((group) => (
               <div key={group.tag}>
                 <h4 className="mb-2 text-sm font-bold uppercase tracking-[0.14em] text-primary">
@@ -171,20 +170,13 @@ function FindHelpPage() {
                 </h4>
                 <div className="space-y-2.5">
                   {group.resources.map((r) => (
-                    <ResourceRow key={r.name} resource={r} />
+                    <ResourceRow key={r.id} resource={r} />
                   ))}
                 </div>
               </div>
             ))}
-            {matches.length === 0 && (
-              <Card>
-                <p className="text-sm text-card-foreground/70">
-                  No exact matches. Try selecting fewer needs, or call 2-1-1 — Connecticut's free 24/7 referral line.
-                </p>
-              </Card>
-            )}
           </div>
-          <NavigatorSection selected={selected} />
+          <NavigatorSection selected={selected} fixed={matches} />
         </>
       ) : (
         <Card>
@@ -217,18 +209,18 @@ function FindHelpPage() {
 }
 
 function groupResources(
-  all: Resource[],
-  selected: Set<ResourceTag>,
-): { tag: ResourceTag; label: string; resources: Resource[] }[] {
+  all: FixedResource[],
+  selected: Set<HelpNeed>,
+): { tag: HelpNeed; label: string; resources: FixedResource[] }[] {
   if (selected.size === 0) return [];
   const orderedNeeds = NEEDS.filter((n) => selected.has(n.id));
   const assigned = new Set<string>();
-  const groups: { tag: ResourceTag; label: string; resources: Resource[] }[] = [];
+  const groups: { tag: HelpNeed; label: string; resources: FixedResource[] }[] = [];
   for (const need of orderedNeeds) {
     const resources = all.filter(
-      (r) => !assigned.has(r.name) && r.tags.includes(need.id),
+      (r) => !assigned.has(r.id) && r.helpNeeds.includes(need.id),
     );
-    resources.forEach((r) => assigned.add(r.name));
+    resources.forEach((r) => assigned.add(r.id));
     if (resources.length > 0) {
       groups.push({ tag: need.id, label: need.label, resources });
     }
@@ -236,7 +228,7 @@ function groupResources(
   return groups;
 }
 
-function ResourceRow({ resource }: { resource: Resource }) {
+function ResourceRow({ resource }: { resource: FixedResource }) {
   return (
     <div className="rounded-xl border border-border bg-card p-3 text-card-foreground">
       <p className="font-semibold text-card-foreground">{resource.name}</p>
@@ -265,8 +257,20 @@ function ResourceRow({ resource }: { resource: Resource }) {
   );
 }
 
-// Listings from Hartford Navigator (hfdnavigator.com), copied weekly.
-function NavigatorSection({ selected }: { selected: Set<ResourceTag> }) {
+// A website without "www." or a trailing slash, to spot the same program twice.
+function siteKey(url: string | null | undefined): string | null {
+  if (!url) return null;
+  try {
+    const u = new URL(url);
+    return (u.hostname.replace(/^www\./, "") + u.pathname.replace(/\/+$/, "")).toLowerCase();
+  } catch {
+    return null;
+  }
+}
+
+// Listings from Hartford Navigator (hfdnavigator.com), copied weekly. Listings
+// already shown above from our fixed list are left out.
+function NavigatorSection({ selected, fixed }: { selected: Set<HelpNeed>; fixed: FixedResource[] }) {
   const fetchListings = useServerFn(findNavigatorHelp);
   const tags = useMemo(() => NEEDS.filter((n) => selected.has(n.id)).map((n) => n.id), [selected]);
   const q = useQuery({
@@ -279,15 +283,21 @@ function NavigatorSection({ selected }: { selected: Set<ResourceTag> }) {
   const groups = useMemo(() => {
     const data = q.data;
     if (data?.status !== "ok") return [];
+    const fixedNames = new Set(fixed.map((r) => r.name.toLowerCase()));
+    const fixedSites = new Set(fixed.map((r) => siteKey(r.url)));
+    const shownAbove = (l: NavigatorHelpListing) =>
+      fixedNames.has(l.name.toLowerCase()) || (l.website != null && fixedSites.has(siteKey(l.website)));
     const assigned = new Set<string>();
     return NEEDS.filter((n) => selected.has(n.id))
       .map((need) => {
-        const listings = data.listings.filter((l) => !assigned.has(l.id) && l.tags.includes(need.id));
+        const listings = data.listings.filter(
+          (l) => !assigned.has(l.id) && l.tags.includes(need.id) && !shownAbove(l),
+        );
         listings.forEach((l) => assigned.add(l.id));
         return { tag: need.id, label: need.label, listings };
       })
       .filter((g) => g.listings.length > 0);
-  }, [q.data, selected]);
+  }, [q.data, selected, fixed]);
 
   const credit = (
     <a href={NAVIGATOR_URL} target="_blank" rel="noreferrer" className="underline">
@@ -311,13 +321,24 @@ function NavigatorSection({ selected }: { selected: Set<ResourceTag> }) {
       </Card>
     );
   }
-  if (groups.length === 0) return null;
+  if (groups.length === 0) {
+    if (fixed.length > 0) return null;
+    return (
+      <Card>
+        <p className="text-sm text-card-foreground/70">
+          No exact matches. Try selecting fewer needs, or call{" "}
+          <a href="tel:211" className="font-semibold text-pink-deep underline">2-1-1</a> — Connecticut's free 24/7
+          referral line.
+        </p>
+      </Card>
+    );
+  }
 
   const total = groups.reduce((n, g) => n + g.listings.length, 0);
   return (
     <section className="mt-8">
       <h3 className="mb-1 text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-        {total} more from Hartford Navigator
+        {total} {fixed.length > 0 ? "more " : ""}from Hartford Navigator
       </h3>
       <p className="mb-3 text-xs text-muted-foreground">{credit}</p>
       <div className="space-y-5">
