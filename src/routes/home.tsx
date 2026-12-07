@@ -145,7 +145,6 @@ function HomePage() {
           <CollapsibleTrigger className="group flex w-full items-center justify-between gap-2 text-left">
             <span className="inline-flex items-center gap-1.5">
               <AlertTriangle className="h-3.5 w-3.5 text-warning-foreground" />
-              <span className="font-semibold">Beta.</span>
               <span className="text-foreground/70">Tap to learn about this data</span>
             </span>
             <ChevronDown className="h-3.5 w-3.5 transition-transform group-data-[state=open]:rotate-180" />
