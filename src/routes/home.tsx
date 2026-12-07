@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { siteUrl } from "@/lib/site";
 
-import { AlertTriangle, FileWarning, Phone, ChevronLeft, ChevronDown, Search, MapPin, ArrowRight, Megaphone, Printer, Building2, Mail, Briefcase, Loader2 } from "lucide-react";
+import { AlertTriangle, Triangle, FileWarning, Phone, ChevronLeft, ChevronDown, Search, MapPin, ArrowRight, Megaphone, Printer, Building2, Mail, Briefcase, Loader2 } from "lucide-react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -124,6 +124,37 @@ function HomePage() {
 
   const found = result?.status === "found" ? (result as Found) : null;
 
+  // Where the data comes from. Shown below the lookup card, and below the
+  // address card on a report.
+  const dataNote = (
+    <Collapsible>
+      <div className="mb-4 rounded-xl border-[1.5px] border-warning/45 bg-warning/12 px-3.5 py-2.5 text-xs text-foreground">
+        <CollapsibleTrigger className="group flex w-full items-center justify-between gap-2 text-left">
+          <span className="inline-flex items-center gap-1.5">
+            <Triangle className="h-3.5 w-3.5 text-warning-foreground" />
+            <span className="text-foreground/70">Tap to learn about this data</span>
+          </span>
+          <ChevronDown className="h-3.5 w-3.5 transition-transform group-data-[state=open]:rotate-180" />
+        </CollapsibleTrigger>
+        <CollapsibleContent>
+          <p className="mt-2 leading-relaxed text-foreground/90">
+            These are the City of Hartford's code enforcement cases
+            {dataDates?.violationsFrom ? <> since {dataDates.violationsFrom}</> : null} and 311 requests
+            {dataDates?.complaintsFrom ? <> since {dataDates.complaintsFrom}</> : null}, copied each night from data.hartford.gov.
+            {dataDates?.violationsThrough && <> Code violations run through <strong>{dataDates.violationsThrough}</strong>.</>}
+            {dataDates?.complaintsThrough && <> 311 complaints run through <strong>{dataDates.complaintsThrough}</strong>.</>}
+          </p>
+          <p className="mt-2 leading-relaxed text-foreground/90">
+            Year built, number of units, the owner and the owner's mailing address come from the city's property records.
+          </p>
+          <p className="mt-2 leading-relaxed text-foreground/90">
+            Some records can't be matched to a building, like 311 reports made at a street corner, so a home may have more than we show.
+          </p>
+        </CollapsibleContent>
+      </div>
+    </Collapsible>
+  );
+
   return (
     <AppShell>
       <div className="mb-4 flex items-center justify-between gap-3">
@@ -139,34 +170,6 @@ function HomePage() {
           </button>
         )}
       </div>
-
-      <Collapsible>
-        <div className="mb-4 rounded-xl border-[1.5px] border-warning/45 bg-warning/12 px-3.5 py-2.5 text-xs text-foreground">
-          <CollapsibleTrigger className="group flex w-full items-center justify-between gap-2 text-left">
-            <span className="inline-flex items-center gap-1.5">
-              <AlertTriangle className="h-3.5 w-3.5 text-warning-foreground" />
-              <span className="text-foreground/70">Tap to learn about this data</span>
-            </span>
-            <ChevronDown className="h-3.5 w-3.5 transition-transform group-data-[state=open]:rotate-180" />
-          </CollapsibleTrigger>
-          <CollapsibleContent>
-            <p className="mt-2 leading-relaxed text-foreground/90">
-              These are the City of Hartford's code enforcement cases
-              {dataDates?.violationsFrom ? <> since {dataDates.violationsFrom}</> : null} and 311 requests
-              {dataDates?.complaintsFrom ? <> since {dataDates.complaintsFrom}</> : null}, copied each night from data.hartford.gov.
-              {dataDates?.violationsThrough && <> Code violations run through <strong>{dataDates.violationsThrough}</strong>.</>}
-              {dataDates?.complaintsThrough && <> 311 complaints run through <strong>{dataDates.complaintsThrough}</strong>.</>}
-            </p>
-            <p className="mt-2 leading-relaxed text-foreground/90">
-              Year built, number of units, the owner and the owner's mailing address come from the city's property records.
-            </p>
-            <p className="mt-2 leading-relaxed text-foreground/90">
-              Some records can't be matched to a building, like 311 reports made at a street corner, so a home may have more than we show.
-            </p>
-          </CollapsibleContent>
-        </div>
-      </Collapsible>
-
 
       {!active && (
         <>
@@ -259,6 +262,7 @@ function HomePage() {
               </TabsContent>
             </Tabs>
           </Card>
+          {dataNote}
           <TakeAction />
         </>
       )}
@@ -274,6 +278,7 @@ function HomePage() {
       {active && !isLoading && !found && (
         <>
           <NotFoundState query={active} onReset={handleReset} />
+          {dataNote}
           <TakeAction />
         </>
       )}
@@ -301,6 +306,7 @@ function HomePage() {
             </div>
 
           </Card>
+          {dataNote}
 
           <Tabs defaultValue="story" className="w-full">
             <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-gold">2 ways to view Home data</p>
