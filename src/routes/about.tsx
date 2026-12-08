@@ -70,13 +70,13 @@ function AboutPage() {
       <div className="mt-6 space-y-3">
         <CollapsibleSection id="what" title="What is this web tool?" open={!!openSections["what"]} onOpenChange={(open) => handleOpenChange("what", open)}>
           <p>
-            Wake Up is a free, address-based digital platform built with and for residents of Hartford's highest-poverty neighborhoods. Type in your address and see what's happening in your building and your broader neighborhood — then get a personalized plan to help stabilize your life and connect to people fighting to change the conditions that created these realities in the first place.
+            Look up any Hartford address to see code violations, 311 complaints and who owns the building. Compare your neighborhood with the rest of Connecticut. Then answer a few questions to get a free 30-day plan, and find the people working to change these conditions.
           </p>
         </CollapsibleSection>
 
         <CollapsibleSection id="how" title="Why was it created?" open={!!openSections["how"]} onOpenChange={(open) => handleOpenChange("how", open)}>
           <p>
-            The Wake Up app came through the growth of Wake Up Wednesday.<br />
+            Wake Up Hartford grew out of Wake Up Wednesday.<br />
             Wake Up Wednesday launched in August 2023 as a community response to a series of murders in North Hartford. Every Wednesday since, NAACP Greater Hartford Branch volunteers have set up a tent at Unity Plaza on Barbour Street — offering food, support, and direct assistance to residents week after week.
           </p>
           <p>
@@ -89,7 +89,7 @@ function AboutPage() {
 
         <CollapsibleSection id="who" title="Who is it for?" open={!!openSections["who"]} onOpenChange={(open) => handleOpenChange("who", open)}>
           <p>
-            This platform was built for residents of Hartford's highest-poverty census tracts — and for the advocates, legal aid attorneys, tenant organizers, and community partners working alongside them. It is not a government tool. It is not an academic tool. It belongs to the community.
+            Residents of Hartford's highest-poverty neighborhoods, and the advocates, legal aid lawyers, tenant organizers and community partners who work with them. It isn't a government tool or a research tool. It belongs to the community.
           </p>
         </CollapsibleSection>
 
@@ -118,13 +118,13 @@ function AboutPage() {
 
         <CollapsibleSection id="data" title="Data Sources & Methodology" open={!!openSections["data"]} onOpenChange={(open) => handleOpenChange("data", open)}>
           <p>
-            The data powering this platform comes from public records, city systems, and research infrastructure maintained by the CT Data Collaborative. Neighborhood-level data is updated quarterly. Property and landlord data reflects the most current available records. All data has limitations — we are transparent about those limitations and committed to improving accuracy over time. If you believe something is incorrect, contact us.
+            Building data (code violations, 311 complaints and owners) comes from City of Hartford Open Data and is refreshed every night. Neighborhood numbers come from the CT Data Collaborative, using the Census Bureau's 2024 estimates, which come out once a year. Resource listings come from Hartford Navigator and are refreshed every week. Public records have gaps and mistakes, and we say so where we know of them. If something looks wrong, tell us at a Wake Up Wednesday.
           </p>
         </CollapsibleSection>
 
         <CollapsibleSection id="privacy" title="Privacy & Data Use" open={!!openSections["privacy"]} onOpenChange={(open) => handleOpenChange("privacy", open)}>
           <p>
-            We collect only what you choose to share. Your address is used to generate your neighborhood and housing profile — it is not stored or shared. If you complete the Your Life intake and provide your email, that information is used only to send your stabilization plan and, if you opt in, updates from the NAACP Greater Hartford Branch. We will never sell your data. Ever.
+            We collect only what we need to run this tool, and we will never sell your data. If you look up an address while signed in, or after starting a Your Life plan, we save that search to understand how the tool is used. Your Life answers and your plan are saved so you can come back to them. Your answers are sent to Google's Gemini AI to write the plan. If you create an account, we use your email to sign you in and, only if you check the box, to send updates from the NAACP Greater Hartford Branch.
           </p>
         </CollapsibleSection>
 
@@ -136,7 +136,7 @@ function AboutPage() {
             Wake Up was designed from the beginning to be replicable. The platform's architecture, data methodology, and community engagement model can be adapted for other cities and regions facing concentrated poverty.
           </p>
           <p>
-            If you represent a community, organization, or funder interested in bringing this model to your city, we want to hear from you. Replication requires partnership — this platform cannot simply be copied or deployed without the community infrastructure, data relationships, and local trust that make it work. Any replication must be done in collaboration with NAACP Greater Hartford Branch.
+            If you represent a community, organization, or funder interested in bringing this model to your city, talk with the NAACP Greater Hartford Branch. Replication takes partnership — this platform cannot simply be copied or deployed without the community infrastructure, data relationships, and local trust that make it work. Any replication must be done in collaboration with NAACP Greater Hartford Branch.
           </p>
           {/* Hidden until there's a contact email:
           <p className="text-[13px] text-muted-foreground italic">
