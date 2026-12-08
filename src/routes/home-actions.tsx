@@ -108,7 +108,7 @@ function HomeActionsPage() {
         <h1 className="font-display text-[26px] font-extrabold uppercase leading-tight text-foreground">
           Take action for your <span className="font-script normal-case text-pink"><ScriptWord>Home</ScriptWord></span>
         </h1>
-        <p className="mt-3 text-[15px] text-muted-foreground">Small steps add up. Pick one to start today.</p>
+        <p className="mt-3 text-[15px] text-muted-foreground"><strong className="font-semibold text-foreground">Unsafe housing isn't your fault, and you don't have to accept it.</strong> Start with one step today. It's even stronger when neighbors in your building do it together.</p>
       </header>
 
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
