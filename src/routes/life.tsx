@@ -926,12 +926,12 @@ function SummaryScreen({
       <ol aria-label="Your plan progress" className="mb-6 grid grid-cols-3 gap-2 text-center text-[12px] leading-snug">
         <li className="border-b-4 border-purple pb-3 text-foreground">
           <CheckCircle2 aria-hidden="true" className="mx-auto mb-1 h-5 w-5 text-purple" />
-          <span className="font-semibold">1. Assessment</span>
+          <span className="font-semibold">1. Your answers</span>
           <span className="mt-1 block text-muted-foreground">Done</span>
         </li>
         <li aria-current="step" className="border-b-4 border-pink pb-3 text-foreground">
           <Sparkles aria-hidden="true" className="mx-auto mb-1 h-5 w-5 text-pink" />
-          <span className="font-semibold">2. Customize &amp; Generate</span>
+          <span className="font-semibold">2. A few details</span>
           <span className="mt-1 block text-muted-foreground">Next step</span>
         </li>
         <li className="border-b-4 border-border pb-3 text-muted-foreground">
@@ -948,7 +948,7 @@ function SummaryScreen({
           </span>
         </h1>
         <p className="mt-2 text-[14px] leading-relaxed text-muted-foreground">
-          Here is what you told us. Next, answer a few quick questions to generate your personalized 30-day plan.
+          <strong className="font-semibold text-foreground">Here's what you told us, sorted by what needs help first.</strong> Next, tell us a little more and we'll make your free 30-day plan.
         </p>
         <Button asChild className="pop-btn mt-4 h-auto whitespace-normal rounded-full bg-pink px-5 py-3 font-bold text-primary-foreground hover:bg-orange">
           <a href="#tailor-plan">Continue to step 2 <ArrowRight className="h-4 w-4" /></a>
@@ -958,7 +958,7 @@ function SummaryScreen({
       {priorities.length > 0 && (
         <div className="pop-card pop-purple mb-5 rounded-2xl bg-plum p-4 text-plum-foreground">
           <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-plum-foreground/70">
-            Your stated priorities
+            What matters most to you
           </p>
           <ul className="space-y-1.5">
             {priorities.map((p) => (
@@ -977,10 +977,10 @@ function SummaryScreen({
           if (items.length === 0) return null;
           const group =
             level === "high"
-              ? { label: "High Priority", dot: "bg-destructive", text: "text-card-foreground", bg: "bg-card", border: "pop-pink" }
+              ? { label: "Needs help now", dot: "bg-destructive", text: "text-card-foreground", bg: "bg-card", border: "pop-pink" }
               : level === "moderate"
-                ? { label: "Moderate Priority", dot: "bg-warning", text: "text-card-foreground", bg: "bg-card", border: "pop-orange" }
-                : { label: "Stable / Monitoring", dot: "bg-success", text: "text-card-foreground", bg: "bg-card", border: "pop-cyan" };
+                ? { label: "Needs attention soon", dot: "bg-warning", text: "text-card-foreground", bg: "bg-card", border: "pop-orange" }
+                : { label: "Doing OK for now", dot: "bg-success", text: "text-card-foreground", bg: "bg-card", border: "pop-cyan" };
           return (
             <div key={level} className={`pop-card ${group.border} rounded-2xl bg-card p-4`}>
               <div className="mb-3 flex items-center gap-2">
@@ -1027,10 +1027,12 @@ function SummaryScreen({
       </div>
 
       <button
-        onClick={onRestart}
+        onClick={() => {
+          if (window.confirm("Start over? Your answers will be cleared.")) onRestart();
+        }}
         className="pop-btn mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-card px-5 py-3 text-[14px] font-semibold text-foreground"
       >
-        Start Over <ChevronRight className="h-4 w-4" />
+        Start over <ChevronRight className="h-4 w-4" />
       </button>
     </div>
   );
@@ -1039,7 +1041,7 @@ function SummaryScreen({
 /* ---------- Plan generator ---------- */
 
 type Transport = "car" | "bus" | "walking" | "none";
-const BENEFIT_OPTIONS = ["SNAP", "HUSKY/Medicaid", "WIC", "Section 8", "Care 4 Kids", "TANF"];
+const BENEFIT_OPTIONS = ["SNAP", "HUSKY/Medicaid", "WIC", "Section 8 or a housing voucher", "Care 4 Kids (child care)", "TFA (cash assistance)"];
 
 function PlanGenerator({
   scores,
@@ -1100,16 +1102,16 @@ function PlanGenerator({
   return (
     <div id="tailor-plan" className="pop-card pop-cyan mb-5 scroll-mt-6 rounded-2xl bg-card p-5">
       <h2 className="font-display text-[18px] leading-tight text-card-foreground">
-        Step 2: Tailor your action plan
+        Step 2: A few details for your plan
       </h2>
       <p className="mt-1 text-[13px] leading-relaxed text-card-foreground/70">
-        Answer these questions, then select Generate my 30-day plan to get resources and steps that fit your life. No sign-in needed.
+        This helps us pick steps and Hartford programs that fit your life. No sign-in needed.
       </p>
 
       <div className="mt-4 space-y-4">
         <div className="grid grid-cols-2 grid-rows-[auto_auto] gap-x-3">
           <NumberField label="Adults in household" value={adults} setValue={setAdults} min={1} max={10} />
-          <NumberField label="CHILDREN IN HOUSEHOLD" value={children} setValue={setChildren} min={0} max={10} />
+          <NumberField label="Children in household" value={children} setValue={setChildren} min={0} max={10} />
         </div>
 
         <div>
@@ -1122,7 +1124,7 @@ function PlanGenerator({
         </div>
 
         <div>
-          <Label>Hours per week you can spend on this plan: {hours}</Label>
+          <Label>Hours a week you can give this plan: {hours}</Label>
           <input type="range" min={1} max={15} value={hours} onChange={(e) => setHours(Number(e.target.value))} className="w-full accent-primary" />
         </div>
 
@@ -1132,7 +1134,7 @@ function PlanGenerator({
             {(["car", "bus", "walking", "none"] as Transport[]).map((t) => (
               <button key={t} type="button" onClick={() => setTransport(t)}
                 className={`rounded-lg border px-3 py-2 text-[13px] font-medium capitalize ${transport === t ? "border-foreground bg-foreground font-semibold text-background" : "border-border bg-secondary text-secondary-foreground"}`}>
-                {t === "none" ? "no reliable transport" : t}
+                {t === "none" ? "no reliable ride" : t}
               </button>
             ))}
           </div>
@@ -1159,7 +1161,7 @@ function PlanGenerator({
         </div>
 
         <div>
-          <Label>Biggest worry right now (optional, one sentence)</Label>
+          <Label>What worries you most right now? (optional)</Label>
           <textarea value={worry} onChange={(e) => setWorry(e.target.value)} rows={2} maxLength={280}
             placeholder="e.g. My landlord said I have to be out by the 30th."
             className="input" />
@@ -1169,7 +1171,7 @@ function PlanGenerator({
 
         <Button onClick={handleGenerate} disabled={busy}
           className="pop-btn flex h-auto w-full items-center justify-center gap-2 whitespace-normal rounded-full bg-pink px-5 py-3 text-[14px] font-bold text-primary-foreground hover:bg-orange transition-transform active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-60">
-          {busy ? "Building your plan…" : (<><Sparkles className="h-4 w-4" /> Generate my 30-day plan</>)}
+          {busy ? "Building your plan…" : (<><Sparkles className="h-4 w-4" /> Make my 30-day plan</>)}
         </Button>
         <p className="text-center text-[12px] text-card-foreground/70">
           Your plan is made by AI, then it's yours to use.
