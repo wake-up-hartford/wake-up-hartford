@@ -662,7 +662,7 @@ function IntroScreen({ onBegin }: { onBegin: () => void }) {
         <div>
           <h2 className="mb-1 font-display text-[16px] font-semibold text-plum-foreground">Trust</h2>
           <p className="text-[15px] leading-relaxed">
-            We know trust matters. Your answers are private and secure. We will never share or sell your information.
+            Only you can see your answers and plan. Google's Gemini AI uses them to write your plan. We never sell your information.
           </p>
         </div>
       </div>
