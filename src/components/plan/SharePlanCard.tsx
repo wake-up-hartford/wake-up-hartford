@@ -1,27 +1,31 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { Loader2, Mail, MessageSquare } from "lucide-react";
-import { useSharePlanPdf } from "@/hooks/use-share-plan-pdf";
+import { useSharePlanPdf, type ShareVia } from "@/hooks/use-share-plan-pdf";
 import type { PlanPdfInput } from "@/lib/plan-pdf";
 
 type Props = {
   planData?: PlanPdfInput;
 };
 
-export function SharePlanCard({ planData }: Props) {
-  const shareUrl = typeof window !== "undefined" ? window.location.href : "";
-  const shareTitle = "My 30-day stabilization plan";
-  const shareText = `I'd like to share my 30-day plan with you so you can help me follow through. View it here: ${shareUrl}`;
-  const sms = `sms:?&body=${encodeURIComponent(shareText)}`;
-  const { share, loading, error } = useSharePlanPdf();
-  const filename = useRef(`Wake-Up-Plan-${shareUrl.split("/").pop()?.split("?")[0] ?? "plan"}.pdf`).current;
+// Plans can only be opened by the person who made them, so we share the plan
+// as a PDF rather than a link the other person couldn't open.
+const SHARE_TITLE = "My 30-day plan";
+const SHARE_TEXT = "Here's my 30-day plan from Wake Up Hartford. Can you help me follow through?";
 
-  const handleEmail = async () => {
-    await share(planData ?? null, {
-      title: shareTitle,
-      text: shareText,
-      filename,
-    });
+export function SharePlanCard({ planData }: Props) {
+  const planPath = typeof window !== "undefined" ? window.location.pathname : "";
+  const { share, loading, error } = useSharePlanPdf();
+  const [sharingVia, setSharingVia] = useState<ShareVia | null>(null);
+  const filename = useRef(`Wake-Up-Plan-${planPath.split("/").pop() || "plan"}.pdf`).current;
+
+  const handleShare = async (via: ShareVia) => {
+    setSharingVia(via);
+    await share(planData ?? null, { title: SHARE_TITLE, text: SHARE_TEXT, filename, via });
+    setSharingVia(null);
   };
+
+  const buttonClass =
+    "inline-flex items-center justify-center gap-1.5 rounded-xl bg-accent px-3 py-2.5 text-[13px] font-semibold text-accent-foreground hover:opacity-90 disabled:opacity-70";
 
   return (
     <div className="mt-6 rounded-2xl border border-border bg-card p-4 shadow-soft">
@@ -30,19 +34,13 @@ export function SharePlanCard({ planData }: Props) {
         Share with a family member, case manager or advocate who can help you follow through.
       </p>
       <div className="grid grid-cols-2 gap-2">
-        <a
-          href={sms}
-          className="flex items-center justify-center gap-1.5 rounded-xl bg-accent px-3 py-2.5 text-[13px] font-semibold text-accent-foreground hover:opacity-90"
-        >
-          <MessageSquare className="h-4 w-4" /> Text
-        </a>
-        <button
-          onClick={handleEmail}
-          disabled={loading || !planData}
-          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-accent px-3 py-2.5 text-[13px] font-semibold text-accent-foreground hover:opacity-90 disabled:opacity-70"
-        >
-          {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />}
-          {loading ? "Preparing PDF…" : "Email"}
+        <button onClick={() => handleShare("text")} disabled={loading || !planData} className={buttonClass}>
+          {sharingVia === "text" ? <Loader2 className="h-4 w-4 animate-spin" /> : <MessageSquare className="h-4 w-4" />}
+          {sharingVia === "text" ? "Preparing PDF…" : "Text"}
+        </button>
+        <button onClick={() => handleShare("email")} disabled={loading || !planData} className={buttonClass}>
+          {sharingVia === "email" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />}
+          {sharingVia === "email" ? "Preparing PDF…" : "Email"}
         </button>
       </div>
       {error && <p className="mt-2 text-[12px] text-destructive">{error}</p>}

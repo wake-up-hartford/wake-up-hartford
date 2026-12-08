@@ -59,7 +59,7 @@ export function WeekCard({
               }`}
             >
               <Calendar className="h-3 w-3" />
-              by {dueDate.toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+              Due {dueDate.toLocaleDateString("en-US", { month: "short", day: "numeric" })}
             </button>
           )}
           {weekTotal > 0 && (

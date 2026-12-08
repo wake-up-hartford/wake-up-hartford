@@ -10,7 +10,7 @@ export function CrisisFlags({ flags }: Props) {
     <div className="mb-5 rounded-2xl border-2 border-red-500/50 bg-red-50 p-4">
       <div className="mb-2 flex items-center gap-2 text-red-700">
         <AlertTriangle className="h-4 w-4" />
-        <span className="text-[12px] font-semibold uppercase tracking-wider">Right now</span>
+        <span className="text-[12px] font-semibold uppercase tracking-wider">Get help right away</span>
       </div>
       <ul className="space-y-2">
         {flags.map((c, i) => (

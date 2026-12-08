@@ -1,4 +1,3 @@
-import { Link } from "@tanstack/react-router";
 import { Calendar } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import type { User } from "@supabase/supabase-js";
@@ -26,16 +25,8 @@ export function PlanHeader({
       {generatedAt && (
         <p className="mt-1 inline-flex items-center gap-1 text-[12px] text-primary">
           <Calendar className="h-3 w-3" />
-          Created on {new Date(generatedAt).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}
+          Made {new Date(generatedAt).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}
         </p>
-      )}
-      {!user && (
-        <Link
-          to="/auth"
-          className="mt-3 pop-btn inline-flex items-center justify-center rounded-full bg-pink px-5 py-2.5 font-display text-[14px] font-bold uppercase tracking-wide text-primary-foreground"
-        >
-          Sign In to receive plan via text/email
-        </Link>
       )}
       <p className="mt-3 text-[14px] leading-relaxed text-muted-foreground">
         {user && (
@@ -50,10 +41,13 @@ export function PlanHeader({
       </p>
       <div className="mt-3">
         <div className="mb-1 flex items-center justify-between">
-          <span className="text-[12px] font-semibold uppercase tracking-wider text-pink">{done} of {total} steps completed</span>
+          <span className="text-[12px] font-semibold uppercase tracking-wider text-pink">{done} of {total} steps done</span>
           <span className="text-[12px] font-semibold text-pink">{total ? Math.round((done / total) * 100) : 0}%</span>
         </div>
         <Progress value={total ? (done / total) * 100 : 0} className="h-2.5 bg-pink/15 [&>[role=progressbar]]:bg-pink" />
+        <p className="mt-2 text-[14px] leading-relaxed text-muted-foreground">
+          <strong className="font-semibold text-foreground">One step at a time. You don't have to do it all at once.</strong> Check off each step when it's done. Change a week's date if you need more time.
+        </p>
       </div>
     </div>
   );
