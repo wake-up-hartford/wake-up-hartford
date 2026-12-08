@@ -12,8 +12,6 @@ import {
   Tooltip,
   Legend,
   CartesianGrid,
-  BarChart,
-  Bar,
   PieChart,
   Pie,
   Cell,
@@ -44,6 +42,26 @@ function tractLabel(fips: string): string {
   const short = fips.length >= 6 ? fips.slice(-6) : fips;
   const match = TARGET_TRACTS.find((t) => t.tract === short);
   return match ? `${match.neighborhood} (${match.tractName})` : `Tract ${fips}`;
+}
+
+// Name above a bar, so long names wrap instead of crowding out the bars on a phone.
+function BarList({ items, color }: { items: Array<{ name: string; count: number }>; color: string }) {
+  const max = Math.max(1, ...items.map((i) => i.count));
+  return (
+    <ul className="space-y-3">
+      {items.map((i) => (
+        <li key={i.name} className="text-sm">
+          <div className="flex items-start justify-between gap-3">
+            <span className="min-w-0 break-words">{i.name}</span>
+            <span className="shrink-0 font-mono font-semibold">{i.count}</span>
+          </div>
+          <div className="mt-1 h-2 rounded-full bg-muted">
+            <div className="h-2 rounded-full" style={{ width: `${(i.count / max) * 100}%`, background: color }} />
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 function downloadCsv(filename: string, rows: Array<Record<string, unknown>>) {
@@ -153,17 +171,7 @@ function AdminReportingPage() {
             {geoTop.length === 0 ? (
               <div className="text-sm text-muted-foreground text-center py-8">No tract data yet.</div>
             ) : (
-              <div className="h-80">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={geoTop} layout="vertical" margin={{ left: 100 }}>
-                    <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
-                    <XAxis type="number" fontSize={11} allowDecimals={false} />
-                    <YAxis type="category" dataKey="name" fontSize={11} width={180} />
-                    <Tooltip />
-                    <Bar dataKey="count" fill={COLORS[0]} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
+              <BarList items={geoTop} color={COLORS[0]} />
             )}
           </Card>
 
@@ -229,17 +237,7 @@ function AdminReportingPage() {
             {resourcesTop.length === 0 ? (
               <div className="text-sm text-muted-foreground text-center py-8">No resource references yet.</div>
             ) : (
-              <div className="h-80">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={resourcesTop} layout="vertical" margin={{ left: 100 }}>
-                    <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
-                    <XAxis type="number" fontSize={11} allowDecimals={false} />
-                    <YAxis type="category" dataKey="name" fontSize={11} width={220} />
-                    <Tooltip />
-                    <Bar dataKey="count" fill={COLORS[2]} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
+              <BarList items={resourcesTop} color={COLORS[2]} />
             )}
           </Card>
         </div>
