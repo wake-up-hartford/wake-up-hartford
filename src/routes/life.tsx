@@ -531,7 +531,7 @@ function IntroScreen({ onBegin }: { onBegin: () => void }) {
         </span>
       </h1>
       <p className="mt-3 text-[13px] leading-snug text-foreground/80">
-        Life gets hard. Answer a few questions — about 5 to 8 minutes — and we'll build you a free Action Plan for the next 30 days, with real Connecticut resources to help you move forward.
+        <strong className="font-semibold text-foreground">Hard times aren't a personal failing. Many are built into where we live.</strong> Answer a few questions, about 5 to 8 minutes, and get a free 30-day plan with Hartford help that fits your life. No sign-in needed.
       </p>
 
       <div className="pop-card pop-pink mt-6 rounded-2xl bg-card p-4">
