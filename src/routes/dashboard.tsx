@@ -69,8 +69,8 @@ function DashboardPage() {
           </span>
         </span>
       </h1>
-      <p className="mt-3 text-[12.5px] leading-snug text-foreground/80">
-        This app is built for Hartford residents — to help you understand your home, your neighborhood, and your options. Then take ACTION to make change.
+      <p className="mt-3 text-[15px] text-muted-foreground">
+        <strong className="font-semibold text-foreground">Poverty by ZIP code isn't an accident. It was built, and it can be changed.</strong> Start with your home, your block or your life. Each one shows what you're up against and what you can do about it.
       </p>
 
       <p className="mb-2 mt-4 text-[14px] font-semibold text-foreground/85">Tap one to get started:</p>
