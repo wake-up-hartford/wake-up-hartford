@@ -99,7 +99,7 @@ function AnalyticsPage() {
           <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
             <Stat label="Unique visitors" value={d.visitors} sub="Used the site or looked something up" />
             <Stat label="Sign-ups" value={d.signups} sub="New accounts with an email" />
-            <Stat label="Plans made" value={d.plans.made} sub={`${d.plans.stepsCheckedOff} steps checked off`} />
+            <Stat label="Plans made" value={d.plans.made} sub={`${d.plans.stepsCheckedOff} ${d.plans.stepsCheckedOff === 1 ? "step" : "steps"} checked off`} />
             <Stat label="Plans started" value={d.plans.started} sub="At least one step checked off" />
             <Stat label="Plans completed" value={d.plans.completed} sub="Every step checked off" />
             <Stat label="Feedback surveys" value={d.feedback} sub={`"Got 30 seconds?" answers`} />
