@@ -1023,6 +1023,7 @@ function SummaryScreen({
         <PlanGenerator
           scores={Object.fromEntries(ranked.map(({ s, score }) => [s.id, score === "high" ? "high" : score === "moderate" ? "moderate" : "stable"]))}
           priorities={priorities}
+          answers={answers}
         />
       </div>
 
@@ -1046,9 +1047,11 @@ const BENEFIT_OPTIONS = ["SNAP", "HUSKY/Medicaid", "WIC", "Section 8 or a housin
 function PlanGenerator({
   scores,
   priorities,
+  answers,
 }: {
   scores: Record<string, "high" | "moderate" | "stable">;
   priorities: string[];
+  answers: Answers;
 }) {
   const { user, loading } = useAuth();
   const nav = useNavigate();
@@ -1079,6 +1082,10 @@ function PlanGenerator({
       const result = await genFn({
         data: {
           survey: { scores, priorities },
+          // What they picked, by question, so the plan can match specific needs.
+          answers: SECTIONS.flatMap((s) => s.questions)
+            .filter((q) => (answers[q.id] ?? []).length > 0)
+            .map((q) => ({ question: q.text, answers: answers[q.id] })),
           followup: {
             adults,
             children,

@@ -11,6 +11,7 @@
 import archivedResources from "@/data/ct-resources.json";
 import { FIXED_RESOURCES } from "@/data/fixed-resources";
 import { NAVIGATOR_URL as NAVIGATOR_HOME, type PlanResource } from "@/lib/plan-types";
+import { rankListingsForPlan, type Need } from "@/lib/plan-needs";
 
 export const NAVIGATOR_ID_PREFIX = "nav:";
 
@@ -84,6 +85,8 @@ export type NavigatorPlanCandidate = {
   name: string;
   organization: string | null;
   domains: string[];
+  /** The person's specific needs this listing fits. */
+  fits: string[];
   about: string | null;
   city: string | null;
   phone: string | null;
@@ -95,47 +98,41 @@ export type NavigatorPlanCandidate = {
 const shorten = (s: string | null, max: number) =>
   s && s.length > max ? `${s.slice(0, max - 1).trimEnd()}…` : s;
 
-// Listings for the plan areas that need attention, taken in turn from each
-// area so one busy area doesn't crowd out the rest. Hartford first.
-export async function pickNavigatorForPlan(domains: string[], limit = 40): Promise<NavigatorPlanCandidate[]> {
-  if (domains.length === 0) return [];
+// The listings the plan writer sees: first those that fit the person's
+// specific needs, then the best of each plan area that needs attention.
+// See rankListingsForPlan in plan-needs.ts.
+export async function pickNavigatorForPlan(
+  domains: string[],
+  needs: Need[],
+  opts: { spanish?: boolean; limit?: number } = {},
+): Promise<NavigatorPlanCandidate[]> {
+  if (domains.length === 0 && needs.length === 0) return [];
   const db = await admin();
   const { data, error } = await db
     .from("navigator_resources")
-    .select("id, name, organization, description, plan_domains, city, phone, service_languages, eligibility_text, cost")
-    .overlaps("plan_domains", domains);
+    .select("id, name, organization, description, categories, help_tags, plan_domains, city, phone, service_languages, eligibility_text, cost");
   if (error) {
     console.error("Couldn't load Navigator listings", error.message);
     return [];
   }
-  const rows = (data ?? []).sort((a, b) => {
-    const ah = a.city?.toLowerCase() === "hartford" ? 0 : 1;
-    const bh = b.city?.toLowerCase() === "hartford" ? 0 : 1;
-    return ah - bh || a.name.localeCompare(b.name);
+  const ranked = rankListingsForPlan(data ?? [], { domains, needs, spanish: opts.spanish, limit: opts.limit ?? 60 });
+
+  return ranked.map(({ listing: r, fits }) => {
+    const inArea = r.plan_domains.filter((d) => domains.includes(d));
+    return {
+      id: `${NAVIGATOR_ID_PREFIX}${r.id}`,
+      name: r.name,
+      organization: r.organization,
+      domains: inArea.length ? inArea : r.plan_domains,
+      fits: fits.map((n) => n.label),
+      about: shorten(r.description, 160),
+      city: r.city,
+      phone: r.phone,
+      languages: r.service_languages,
+      eligibility: shorten(r.eligibility_text, 120),
+      cost: shorten(r.cost, 60),
+    };
   });
-
-  const queues = domains.map((d) => rows.filter((r) => r.plan_domains.includes(d)));
-  const picked = new Map<string, (typeof rows)[number]>();
-  for (let i = 0; picked.size < limit && queues.some((q) => i < q.length); i++) {
-    for (const q of queues) {
-      if (picked.size >= limit) break;
-      const r = q[i];
-      if (r && !picked.has(r.id)) picked.set(r.id, r);
-    }
-  }
-
-  return [...picked.values()].map((r) => ({
-    id: `${NAVIGATOR_ID_PREFIX}${r.id}`,
-    name: r.name,
-    organization: r.organization,
-    domains: r.plan_domains.filter((d) => domains.includes(d)),
-    about: shorten(r.description, 180),
-    city: r.city,
-    phone: r.phone,
-    languages: r.service_languages,
-    eligibility: shorten(r.eligibility_text, 120),
-    cost: shorten(r.cost, 60),
-  }));
 }
 
 // Turns the resource ids saved on plan steps into what the plan page and PDF
