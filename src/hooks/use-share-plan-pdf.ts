@@ -1,10 +1,13 @@
 import { useCallback, useState } from "react";
 import { generatePlanPdf, type PlanPdfInput } from "@/lib/plan-pdf";
 
+export type ShareVia = "text" | "email";
+
 interface ShareOptions {
   title: string;
   text: string;
   filename: string;
+  via: ShareVia;
 }
 
 interface SharePlanPdfState {
@@ -28,6 +31,10 @@ function openMailto(subject: string, body: string) {
   window.location.href = href;
 }
 
+function openSms(body: string) {
+  window.location.href = `sms:?&body=${encodeURIComponent(body)}`;
+}
+
 export function useSharePlanPdf() {
   const [state, setState] = useState<SharePlanPdfState>({ loading: false, error: null });
 
@@ -44,19 +51,28 @@ export function useSharePlanPdf() {
         const file = new File([blob], opts.filename, { type: "application/pdf" });
         const shareData: ShareData = { title: opts.title, text: opts.text, files: [file] };
 
-        // Preferred path: native share sheet with the PDF file (mobile Mail/Gmail/etc).
+        // Preferred path: the phone's share sheet with the PDF file (Messages, Mail, Gmail, etc).
         if (typeof navigator !== "undefined" && navigator.canShare && navigator.canShare({ files: [file] })) {
           await navigator.share(shareData);
           setState({ loading: false, error: null });
           return;
         }
 
-        // Desktop / unsupported clients: download the PDF and open a mailto asking the user to attach it.
+        // Desktop / unsupported clients: download the PDF, then open a text or email to attach it to.
         downloadPdf(blob, opts.filename);
-        const body = `${opts.text}\n\nI've downloaded my plan as a PDF; please attach it to this email if it wasn't added automatically.`;
-        openMailto(opts.title, body);
+        if (opts.via === "text") {
+          openSms(`${opts.text} I'll send you the PDF.`);
+        } else {
+          const body = `${opts.text}\n\nI've downloaded my plan as a PDF; please attach it to this email if it wasn't added automatically.`;
+          openMailto(opts.title, body);
+        }
         setState({ loading: false, error: null });
       } catch (err) {
+        // Closing the share sheet without sending isn't an error.
+        if ((err as Error)?.name === "AbortError") {
+          setState({ loading: false, error: null });
+          return;
+        }
         const message = (err as Error)?.message ?? "Couldn't prepare the PDF.";
         setState({ loading: false, error: message });
       }

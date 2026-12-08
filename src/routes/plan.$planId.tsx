@@ -21,9 +21,9 @@ export const Route = createFileRoute("/plan/$planId")({
   head: () => ({
     meta: [
       { title: "Your 30-Day Plan — Wake Up Hartford" },
-      { name: "description", content: "Your personalized 30-day stabilization plan with step-by-step actions." },
+      { name: "description", content: "Your free 30-day plan, with steps you can start this week." },
       { property: "og:title", content: "Your 30-Day Plan — Wake Up Hartford" },
-      { property: "og:description", content: "Your personalized 30-day stabilization plan with step-by-step actions." },
+      { property: "og:description", content: "Your free 30-day plan, with steps you can start this week." },
       { property: "og:url", content: siteUrl("/plan") },
       { property: "og:image", content: siteUrl("/og-image.jpg") },
     ],
@@ -85,7 +85,7 @@ function PlanPage() {
         </p>
         <p className="text-sm text-muted-foreground mb-4">
           {signedIn
-            ? "This plan isn't on your account — it may have been made while you were browsing as a guest."
+            ? "This plan isn't on your account. It may have been made as a guest on another phone or browser."
             : "If this plan is on your account, sign in to view it."}
         </p>
         <div className="flex flex-wrap gap-3">
@@ -131,7 +131,7 @@ function PlanPage() {
       <div id="print-plan">
 
       <Link to="/plans" className="no-print mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-        <ChevronLeft className="h-4 w-4" /> All plans
+        <ChevronLeft className="h-4 w-4" /> Back to Your Plans
       </Link>
 
       <PlanHeader
@@ -191,10 +191,10 @@ function PlanPage() {
             }}
             className="mt-6 flex w-full items-center justify-center pop-btn rounded-full bg-pink px-5 py-3 font-display text-[14px] font-bold uppercase tracking-wide text-primary-foreground"
           >
-            Sign in to return to this plan
+            Save this plan
           </Link>
           <p className="mt-2 text-center text-[12px] text-muted-foreground">
-            Create an account so you can return to track your progress.
+            Sign in or create a free account to come back to it on any phone or computer.
           </p>
         </div>
       )}
