@@ -108,12 +108,12 @@ function AboutPage() {
           <ul className="mt-1 list-disc space-y-1 pl-5 text-[13px] text-muted-foreground">
             <li>CT Data Collaborative</li>
             <li>U.S. Census / American Community Survey</li>
-            <li>[[ADD OTHERS]]</li>
+            <li>City of Hartford Open Data (code enforcement, 311 requests, property records)</li>
+            <li>Hartford Navigator (resource listings)</li>
           </ul>
         </CollapsibleSection>
 
         <CollapsibleSection id="data" title="Data Sources & Methodology" open={!!openSections["data"]} onOpenChange={(open) => handleOpenChange("data", open)}>
-          <p className="text-[13px] text-muted-foreground italic">[[TO EDIT]]</p>
           <p>
             The data powering this platform comes from public records, city systems, and research infrastructure maintained by the CT Data Collaborative. Neighborhood-level data is updated quarterly. Property and landlord data reflects the most current available records. All data has limitations — we are transparent about those limitations and committed to improving accuracy over time. If you believe something is incorrect, contact us.
           </p>
@@ -135,9 +135,11 @@ function AboutPage() {
           <p>
             If you represent a community, organization, or funder interested in bringing this model to your city, we want to hear from you. Replication requires partnership — this platform cannot simply be copied or deployed without the community infrastructure, data relationships, and local trust that make it work. Any replication must be done in collaboration with NAACP Greater Hartford Branch.
           </p>
+          {/* Hidden until there's a contact email:
           <p className="text-[13px] text-muted-foreground italic">
             To start a conversation: [contact email]
           </p>
+          */}
         </CollapsibleSection>
 
         <CollapsibleSection id="funding" title="Federal Funding Disclosure" open={!!openSections["funding"]} onOpenChange={(open) => handleOpenChange("funding", open)}>
@@ -146,11 +148,13 @@ function AboutPage() {
           </p>
         </CollapsibleSection>
 
+        {/* Contact section hidden until its email, website and social links are filled in:
         <CollapsibleSection id="contact" title="Contact" open={!!openSections["contact"]} onOpenChange={(open) => handleOpenChange("contact", open)}>
           <p className="text-[13px] text-muted-foreground italic">[Organization contact email]</p>
           <p className="text-[13px] text-muted-foreground italic">[NAACP Greater Hartford Branch website or address]</p>
           <p className="text-[13px] text-muted-foreground italic">[Wake Up Wednesday social media links]</p>
         </CollapsibleSection>
+        */}
       </div>
     </AppShell>
   );

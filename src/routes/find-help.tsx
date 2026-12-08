@@ -61,7 +61,7 @@ const NEEDS: NeedOption[] = [
   { id: "education", label: "Education / GED / ESL", hint: "Finish high school, learn English, college prep" },
   { id: "youth", label: "Kids & youth", hint: "Support for children, students, and young adults" },
   { id: "legal", label: "Legal help", hint: "Free civil legal aid — housing, benefits, family" },
-  { id: "civic", label: "Civic / voting / city issues", hint: "Voter registration, report blight, organize neighbors" },
+  { id: "civic", label: "Civic / voting / city issues", hint: "Voter registration, report vacant or neglected buildings, organize neighbors" },
 ];
 
 function FindHelpPage() {
