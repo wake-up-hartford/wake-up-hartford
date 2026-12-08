@@ -4,6 +4,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { FIXED_RESOURCES, type FixedResource } from "@/data/fixed-resources";
 import { GEMINI_CHAT_URL, GEMINI_MODEL } from "@/lib/gemini";
 import { getNavigatorFreshness, pickNavigatorForPlan, resolvePlanResources } from "@/lib/navigator-resources";
+import { NEEDS, needsFromAnswers } from "@/lib/plan-needs";
 
 const DOMAIN_KEYS = [
   "housing",
@@ -32,9 +33,17 @@ const FollowupSchema = z.object({
   county: z.string().default("Hartford"),
 });
 
+// The answers they picked, by question. Used to pick resources and shown to
+// the plan writer; not saved.
+const AnswersSchema = z
+  .array(z.object({ question: z.string().max(200), answers: z.array(z.string().max(200)).max(10) }))
+  .max(40)
+  .default([]);
+
 const Input = z.object({
   survey: ScoreSchema,
   followup: FollowupSchema,
+  answers: AnswersSchema,
   tractFips: z.string().optional(),
 });
 
@@ -82,7 +91,8 @@ Plan structure rules:
 - Respect transportation: don't send someone with no car to an in-person office across the state.
 - Respect language: prefer resources matching the user's language.
 - Don't suggest benefits the user already has.
-- Cover the user's red/yellow domains first.`;
+- Cover the user's red/yellow domains first.
+- A resource's "fits" lists the person's specific needs it serves. Prefer resources that fit what they told you over general ones.`;
 
 export const generateStabilizationPlan = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -95,11 +105,18 @@ export const generateStabilizationPlan = createServerFn({ method: "POST" })
     // Hartford County residents get Hartford Navigator's listings while our
     // weekly copy is current. Everyone gets the matching fixed resources.
     const reds = needsAttention(data.survey);
+    const needs = needsFromAnswers(data.answers.flatMap((a) => a.answers));
+    if (data.followup.transport === "none") {
+      const ride = NEEDS.find((n) => n.id === "transportation");
+      if (ride && !needs.includes(ride)) needs.push(ride);
+    }
     const isHartford = data.followup.county.toLowerCase().includes("hartford");
     const local = pickFixedResources(reds);
     const fixedNames = new Set(local.map((r) => r.name.toLowerCase()));
     const navigator = (
-      isHartford && (await getNavigatorFreshness()).fresh ? await pickNavigatorForPlan(reds) : []
+      isHartford && (await getNavigatorFreshness()).fresh
+        ? await pickNavigatorForPlan(reds, needs, { spanish: data.followup.language === "es" })
+        : []
     ).filter((r) => !fixedNames.has(r.name.toLowerCase()));
 
     // The AI sees short refs ("r1", "r2", ...) instead of real ids, and only
@@ -127,6 +144,7 @@ export const generateStabilizationPlan = createServerFn({ method: "POST" })
         name: r.name,
         organization: r.organization ?? undefined,
         domain: r.domains.join(", "),
+        fits: r.fits.length ? r.fits.join("; ") : undefined,
         about: r.about ?? undefined,
         phone: r.phone ?? undefined,
         town: r.city ?? undefined,
@@ -140,6 +158,9 @@ export const generateStabilizationPlan = createServerFn({ method: "POST" })
 
     const userPrompt = `SURVEY RESULTS (per domain): ${JSON.stringify(data.survey.scores)}
 USER STATED PRIORITIES: ${data.survey.priorities.join("; ") || "(none stated)"}
+WHAT THEY TOLD US:
+${data.answers.map((a) => `- ${a.question} ${a.answers.join("; ")}`).join("\n") || "(not available)"}
+SPECIFIC NEEDS: ${needs.map((n) => n.label).join("; ") || "(none found)"}
 HOUSEHOLD: ${data.followup.adults} adult(s), ${data.followup.children} child(ren)
 HOURS PER WEEK AVAILABLE: ${data.followup.hoursPerWeek}
 TRANSPORTATION: ${data.followup.transport}
