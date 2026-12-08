@@ -100,7 +100,7 @@ function FindHelpPage() {
         <h1 className="font-display text-[26px] font-extrabold uppercase leading-tight text-foreground">
           Find help <span className="font-script normal-case text-pink"><ScriptWord>near you</ScriptWord></span>
         </h1>
-        <p className="mt-3 text-[15px] text-muted-foreground">Check what you need. We'll show Hartford programs and Connecticut hotlines that can help.</p>
+        <p className="mt-3 text-[15px] text-muted-foreground"><strong className="font-semibold text-foreground">Asking for help isn't a weakness. These programs exist because so many families face the same hard choices.</strong> Check what you need, and we'll show Hartford programs and Connecticut hotlines that can help.</p>
       </header>
 
       <Card className="mb-5">
