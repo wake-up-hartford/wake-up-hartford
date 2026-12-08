@@ -12,10 +12,10 @@ import { toast } from "sonner";
 export const Route = createFileRoute("/plans")({
   head: () => ({
     meta: [
-      { title: "My Plans — Wake Up Hartford" },
-      { name: "description", content: "View and manage your 30-day stabilization plans." },
-      { property: "og:title", content: "My Plans — Wake Up Hartford" },
-      { property: "og:description", content: "View and manage your 30-day stabilization plans." },
+      { title: "Your Plans — Wake Up Hartford" },
+      { name: "description", content: "View and manage your 30-day plans." },
+      { property: "og:title", content: "Your Plans — Wake Up Hartford" },
+      { property: "og:description", content: "View and manage your 30-day plans." },
       { property: "og:url", content: siteUrl("/plans") },
       { property: "og:image", content: siteUrl("/og-image.jpg") },
     ],
@@ -36,6 +36,8 @@ const DOMAIN_COLORS: Record<string, string> = {
   safety: "bg-pink/15 text-pink ring-1 ring-pink/40",
   support: "bg-accent/15 text-accent ring-1 ring-accent/40",
 };
+// Plans store the Community area as "support"; show it by the survey's name.
+const domainLabel = (d: string) => (d.toLowerCase() === "support" ? "community" : d);
 const domainClass = (d: string) =>
   DOMAIN_COLORS[d.toLowerCase()] ?? "bg-accent/15 text-accent ring-1 ring-accent/20";
 
@@ -87,7 +89,9 @@ function PlansPage() {
         <ChevronLeft className="h-4 w-4" /> Back to Dashboard
       </Link>
       <h1 className="font-display text-3xl text-foreground">Your plans</h1>
-      <p className="mt-2 text-[14px] text-muted-foreground">Plans you've generated from the Your Life Survey.</p>
+      <p className="mt-2 text-[14px] text-muted-foreground">
+        <strong className="font-semibold text-foreground">Change takes time. Come back to your plan, check off steps and keep going.</strong> Plans you made from the Your Life survey are saved here.
+      </p>
 
       <div className="mt-5 space-y-3">
         {isLoading && <p className="text-muted-foreground">Loading…</p>}
@@ -117,7 +121,7 @@ function PlansPage() {
                 className="flex flex-col gap-2 p-4 pr-12"
               >
                 <p className="font-display text-[16px] font-bold leading-tight text-card-foreground">
-                  Plan Created {new Date(p.generated_at).toLocaleDateString()}
+                  Made {new Date(p.generated_at).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}
                 </p>
                 {p.totalWeeks > 0 && (
                   <div className="flex flex-col gap-1.5">
@@ -139,7 +143,7 @@ function PlansPage() {
                   <div className="flex flex-wrap gap-1.5">
                     {p.priority_domains.map((d) => (
                       <span key={d} className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium capitalize ${domainClass(d)}`}>
-                        {d}
+                        {domainLabel(d)}
                       </span>
                     ))}
                   </div>
