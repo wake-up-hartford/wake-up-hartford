@@ -56,6 +56,10 @@ type Question = {
   text: string;
   type: QType;
   options: string[];
+  /** Answers that mark this area as needing attention soon. Any answer not listed counts as stable. */
+  moderate?: string[];
+  /** Answers that mark this area as urgent. */
+  high?: string[];
   maxSelect?: number;
 };
 type Section = {
@@ -86,37 +90,48 @@ const SECTIONS: Section[] = [
       {
         id: "h1",
         type: "single",
-        text: "What best describes your current housing situation?",
+        text: "Where are you living right now?",
         options: [
-          "I own or rent a stable home",
-          "I rent but worried about losing it",
-          "I'm staying with family or friends temporarily",
-          "I'm in a shelter or transitional housing",
-          "I'm experiencing homelessness",
+          "In a home I own or rent, and it feels stable",
+          "In a home I rent, but I'm worried about losing it",
+          "With family or friends for now",
+          "In a shelter or transitional housing",
+          "I don't have a place to stay",
         ],
+        moderate: ["In a home I rent, but I'm worried about losing it", "With family or friends for now"],
+        high: ["In a shelter or transitional housing", "I don't have a place to stay"],
       },
       {
         id: "h2",
         type: "single",
-        text: "Is your housing at immediate risk in the next 30 days?",
+        text: "Could you lose your home in the next 30 days?",
         options: [
           "No",
-          "Possibly — I'm behind on rent or mortgage",
-          "Yes — I have an eviction notice or must leave soon",
+          "Maybe. I'm behind on rent or mortgage",
+          "Yes. I have an eviction notice or have to leave soon",
         ],
+        moderate: ["Maybe. I'm behind on rent or mortgage"],
+        high: ["Yes. I have an eviction notice or have to leave soon"],
       },
       {
         id: "h3",
         type: "multi",
-        text: "What housing help do you need?",
+        text: "What housing help would make a difference?",
         options: [
           "Help paying rent or mortgage",
           "Finding a new place to live",
           "Emergency shelter",
           "Housing vouchers or subsidized housing",
-          "Repairs or habitability issues",
+          "Repairs or unsafe conditions",
           "Nothing right now",
         ],
+        moderate: [
+          "Help paying rent or mortgage",
+          "Finding a new place to live",
+          "Housing vouchers or subsidized housing",
+          "Repairs or unsafe conditions",
+        ],
+        high: ["Emergency shelter"],
       },
     ],
   },
@@ -132,25 +147,27 @@ const SECTIONS: Section[] = [
       {
         id: "f1",
         type: "single",
-        text: "How often do you have enough food to eat?",
+        text: "In the past month, has your household had enough to eat?",
         options: [
-          "Always — food is not a concern",
-          "Usually, but occasionally skip meals due to cost",
-          "Often worried about running out of food",
-          "Frequently going without enough food",
+          "Yes, always",
+          "Mostly, but sometimes we skip meals to save money",
+          "We often worry about running out",
+          "Often we don't have enough",
         ],
+        moderate: ["Mostly, but sometimes we skip meals to save money", "We often worry about running out"],
+        high: ["Often we don't have enough"],
       },
       {
         id: "f2",
         type: "multi",
-        text: "Are you currently using any food assistance programs?",
+        text: "Do you get any food help now?",
         options: [
-          "SNAP / Food Stamps",
+          "SNAP (food stamps)",
           "Food pantry or food bank",
           "WIC",
           "School meals program",
           "None",
-          "I don't know what's available",
+          "I'm not sure what's out there",
         ],
       },
     ],
@@ -167,39 +184,51 @@ const SECTIONS: Section[] = [
       {
         id: "he1",
         type: "single",
-        text: "Do you currently have health insurance?",
+        text: "Do you have health insurance?",
         options: [
-          "Yes — employer-provided",
-          "Yes — Medicaid or Medicare",
-          "Yes — marketplace plan",
-          "No insurance but I pay out of pocket",
-          "No insurance and I avoid care due to cost",
+          "Yes, through work",
+          "Yes, HUSKY (Medicaid) or Medicare",
+          "Yes, through Access Health CT",
+          "No, and I pay out of pocket",
+          "No, and I put off care because of the cost",
         ],
+        moderate: ["No, and I pay out of pocket"],
+        high: ["No, and I put off care because of the cost"],
       },
       {
         id: "he2",
         type: "multi",
-        text: "Are there health needs going unaddressed?",
+        text: "Are there health needs you haven't been able to take care of?",
         options: [
-          "Physical health or chronic conditions",
-          "Mental health or emotional wellbeing",
-          "Substance use support",
+          "Physical health or a long-term condition",
+          "Mental health or stress",
+          "Help with alcohol or drug use",
           "Dental care",
           "Vision care",
-          "Prescriptions I can't afford",
-          "None currently",
+          "Medicines I can't afford",
+          "None right now",
+        ],
+        moderate: [
+          "Physical health or a long-term condition",
+          "Mental health or stress",
+          "Help with alcohol or drug use",
+          "Dental care",
+          "Vision care",
+          "Medicines I can't afford",
         ],
       },
       {
         id: "he3",
         type: "single",
-        text: "How urgent are your health needs right now?",
+        text: "How soon do you need care?",
         options: [
-          "Not urgent — things are stable",
-          "Moderate — needs attention within months",
-          "High — needs attention within weeks",
-          "Crisis — needs immediate attention",
+          "It can wait",
+          "In the next few months",
+          "In the next few weeks",
+          "Right away",
         ],
+        moderate: ["In the next few months"],
+        high: ["In the next few weeks", "Right away"],
       },
     ],
   },
@@ -215,38 +244,49 @@ const SECTIONS: Section[] = [
       {
         id: "i1",
         type: "single",
-        text: "What is your current primary income source?",
+        text: "Where does most of your money come from right now?",
         options: [
-          "Full-time employment",
-          "Part-time employment",
-          "Self-employment or gig work",
-          "Government benefits (SSI, SSDI, unemployment, etc.)",
+          "A full-time job",
+          "A part-time job",
+          "My own business or gig work",
+          "Benefits like SSI, SSDI or unemployment",
           "No income right now",
         ],
+        high: ["No income right now"],
       },
       {
         id: "i2",
         type: "single",
-        text: "How would you describe your income stability?",
+        text: "Is your income enough to cover the basics?",
         options: [
-          "Stable and predictable",
-          "Variable but manageable",
-          "Often not enough to cover basics",
-          "I have no income",
+          "Yes, and it's steady",
+          "It goes up and down, but I get by",
+          "Often not enough for the basics",
+          "I have no income right now",
         ],
+        moderate: ["Often not enough for the basics"],
+        high: ["I have no income right now"],
       },
       {
         id: "i3",
         type: "multi",
-        text: "What barriers to work or income do you face?",
+        text: "What makes it hard to work or earn more?",
         options: [
-          "Lack of transportation",
-          "Childcare needs",
-          "Disability or health issues",
-          "Criminal record",
-          "Lack of skills or credentials",
+          "No reliable ride",
+          "Childcare",
+          "A disability or health condition",
+          "A criminal record",
+          "I need training or a credential",
           "Immigration status",
-          "No barriers right now",
+          "Nothing right now",
+        ],
+        moderate: [
+          "No reliable ride",
+          "Childcare",
+          "A disability or health condition",
+          "A criminal record",
+          "I need training or a credential",
+          "Immigration status",
         ],
       },
     ],
@@ -263,18 +303,20 @@ const SECTIONS: Section[] = [
       {
         id: "d1",
         type: "single",
-        text: "How would you describe your debt situation?",
+        text: "How are you doing with debt and bills?",
         options: [
-          "Minimal debt — I can manage it",
-          "Moderate debt — it's stressful but manageable",
-          "Heavy debt — I'm struggling to keep up",
-          "In crisis — facing collections, lawsuits, or garnishments",
+          "I can keep up",
+          "It's stressful, but I'm keeping up",
+          "I'm falling behind",
+          "I'm facing collections, a lawsuit or wage garnishment",
         ],
+        moderate: ["It's stressful, but I'm keeping up"],
+        high: ["I'm falling behind", "I'm facing collections, a lawsuit or wage garnishment"],
       },
       {
         id: "d2",
         type: "multi",
-        text: "What types of debt do you have?",
+        text: "What kinds of debt do you have?",
         options: [
           "Medical bills",
           "Credit card debt",
@@ -282,7 +324,7 @@ const SECTIONS: Section[] = [
           "Back rent or utilities",
           "Car loan or repossession",
           "Tax debt",
-          "Child support arrears",
+          "Back child support",
           "Payday loans",
           "No significant debt",
         ],
@@ -290,8 +332,10 @@ const SECTIONS: Section[] = [
       {
         id: "d3",
         type: "single",
-        text: "Has your debt affected your ability to rent housing, get a job, or access services?",
-        options: ["No", "Somewhat", "Yes — significantly"],
+        text: "Has debt made it harder to rent a home, get a job or get services?",
+        options: ["No", "A little", "Yes, a lot"],
+        moderate: ["A little"],
+        high: ["Yes, a lot"],
       },
     ],
   },
@@ -307,28 +351,38 @@ const SECTIONS: Section[] = [
       {
         id: "l1",
         type: "multi",
-        text: "Are you dealing with any legal issues?",
+        text: "Are you dealing with any of these?",
         options: [
-          "Criminal record or pending charges",
+          "A criminal record or open charges",
           "Eviction or housing court",
-          "Child custody or family court",
-          "Immigration proceedings",
+          "Custody or family court",
+          "An immigration case",
           "Debt lawsuits or collections",
-          "Benefits appeals",
+          "Appealing a denied benefit",
           "Domestic violence or restraining order",
-          "No legal issues",
+          "None of these",
         ],
+        moderate: [
+          "A criminal record or open charges",
+          "Custody or family court",
+          "An immigration case",
+          "Debt lawsuits or collections",
+          "Appealing a denied benefit",
+        ],
+        high: ["Eviction or housing court", "Domestic violence or restraining order"],
       },
       {
         id: "l2",
         type: "single",
-        text: "Do you have access to legal help?",
+        text: "Can you get legal help?",
         options: [
-          "Yes — I have an attorney",
-          "I've used legal aid before",
-          "No — I can't afford an attorney",
-          "I didn't know free legal help existed",
+          "I don't need legal help",
+          "Yes, I have a lawyer",
+          "I've used free legal aid before",
+          "No, I can't afford a lawyer",
+          "I didn't know free legal help exists",
         ],
+        moderate: ["No, I can't afford a lawyer", "I didn't know free legal help exists"],
       },
     ],
   },
@@ -344,25 +398,29 @@ const SECTIONS: Section[] = [
       {
         id: "s1",
         type: "single",
-        text: "Do you feel safe in your current living situation?",
+        text: "Do you feel safe where you live?",
         options: [
-          "Yes — I feel safe",
-          "Mostly, but some concerns",
-          "No — I feel unsafe at home",
-          "I'm in an unsafe situation right now",
+          "Yes",
+          "Mostly, but I have some worries",
+          "No, I don't feel safe at home",
+          "I'm in danger right now",
         ],
+        moderate: ["Mostly, but I have some worries"],
+        high: ["No, I don't feel safe at home", "I'm in danger right now"],
       },
       {
         id: "s2",
         type: "multi",
-        text: "If you don't feel safe, what type of safety concern is it?",
+        text: "If not, what makes you feel unsafe?",
         options: [
-          "Domestic violence or abuse",
-          "Neighborhood violence",
-          "Unsafe housing conditions",
-          "Stalking or harassment",
-          "I feel safe — skip this",
+          "Someone at home is hurting or threatening me",
+          "Violence in the neighborhood",
+          "Unsafe conditions in the building",
+          "Someone is stalking or harassing me",
+          "I feel safe",
         ],
+        moderate: ["Violence in the neighborhood", "Unsafe conditions in the building"],
+        high: ["Someone at home is hurting or threatening me", "Someone is stalking or harassing me"],
       },
     ],
   },
@@ -378,39 +436,40 @@ const SECTIONS: Section[] = [
       {
         id: "su1",
         type: "single",
-        text: "How would you describe your personal support network?",
+        text: "Who can you count on when things get hard?",
         options: [
-          "Strong — family or friends I can rely on",
-          "Some support, but limited",
-          "Very little — mostly on my own",
-          "None — completely isolated",
+          "Family or friends I can rely on",
+          "A few people, but not much help",
+          "I'm mostly on my own",
+          "No one right now",
         ],
+        moderate: ["A few people, but not much help", "I'm mostly on my own", "No one right now"],
       },
       {
         id: "su2",
         type: "single",
-        text: "Do you have children or dependents you are caring for?",
+        text: "Are you caring for anyone?",
         options: [
           "No",
-          "Yes — children under 18",
-          "Yes — elderly or disabled adult",
-          "Yes — both",
+          "Yes, children under 18",
+          "Yes, an older adult or an adult with a disability",
+          "Yes, both",
         ],
       },
       {
         id: "su3",
         type: "multi",
-        text: "What feels most urgent to you right now?",
+        text: "What matters most to you right now?",
         maxSelect: 3,
         options: [
-          "Getting stable housing",
-          "Having enough food",
-          "Medical or mental health care",
-          "Steady income or employment",
-          "Managing debt",
-          "Resolving a legal issue",
+          "A stable place to live",
+          "Enough food",
+          "Health or mental health care",
+          "Steady income or a job",
+          "Getting debt under control",
+          "Sorting out a legal problem",
           "Feeling safe",
-          "Emotional support or connection",
+          "Support and connection",
         ],
       },
     ],
@@ -418,6 +477,18 @@ const SECTIONS: Section[] = [
 ];
 
 type Answers = Record<string, string[]>;
+
+/** Keep only saved answers that still match a question's options, so old wording can't slip through. */
+function keepCurrentAnswers(saved: Answers): Answers {
+  const out: Answers = {};
+  for (const section of SECTIONS) {
+    for (const q of section.questions) {
+      const kept = (saved[q.id] ?? []).filter((a) => q.options.includes(a));
+      if (kept.length > 0) out[q.id] = kept;
+    }
+  }
+  return out;
+}
 
 /* ---------- Top component ---------- */
 
@@ -437,7 +508,7 @@ function LifePage() {
       const raw = window.localStorage.getItem(LIFE_STATE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as { answers?: Answers; stage?: "intro" | "survey" | "summary" };
-        if (parsed.answers) setAnswers(parsed.answers);
+        if (parsed.answers) setAnswers(keepCurrentAnswers(parsed.answers));
         if (parsed.stage) setStage(parsed.stage);
       }
     } catch {
@@ -648,9 +719,8 @@ function SurveyScreen({
 
   const toggle = (opt: string) => {
     if (question.type === "single") {
-      if (selected.includes(opt)) return; // already selected
+      // Pick or change the answer; the survey moves on only when they press Continue.
       setAnswers((prev) => ({ ...prev, [question.id]: [opt] }));
-      goNext();
       return;
     }
     setAnswers((prev) => {
@@ -823,23 +893,15 @@ function SurveyScreen({
 
 /* ---------- Summary ---------- */
 
-const HIGH_KW = ["crisis", "immediate", "unsafe", "eviction", "no income", "frequently"];
-const MOD_KW = ["worried", "often", "high", "moderate"];
-
 function scoreSection(section: Section, answers: Answers): "high" | "moderate" | "stable" {
-  let high = 0;
-  let mod = 0;
+  let level: "high" | "moderate" | "stable" = "stable";
   for (const q of section.questions) {
-    const sel = answers[q.id] ?? [];
-    for (const a of sel) {
-      const lower = a.toLowerCase();
-      if (HIGH_KW.some((k) => lower.includes(k))) high++;
-      else if (MOD_KW.some((k) => lower.includes(k))) mod++;
+    for (const a of answers[q.id] ?? []) {
+      if (q.high?.includes(a)) return "high";
+      if (q.moderate?.includes(a)) level = "moderate";
     }
   }
-  if (high > 0) return "high";
-  if (mod > 0) return "moderate";
-  return "stable";
+  return level;
 }
 
 function SummaryScreen({
