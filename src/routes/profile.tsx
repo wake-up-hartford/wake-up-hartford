@@ -288,7 +288,7 @@ function ProfilePage() {
           {/* Admin link */}
           {admin.data?.isAdmin && (
             <Link
-              to="/admin"
+              to="/admin/analytics"
               className="pop-card pop-purple mt-4 flex items-center gap-3 rounded-2xl bg-card p-4 text-card-foreground transition-transform active:scale-[0.99]"
             >
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary">
@@ -296,7 +296,7 @@ function ProfilePage() {
               </div>
               <div className="min-w-0 flex-1">
                 <p className="font-display text-[15px] text-card-foreground">Admin</p>
-                <p className="text-[12px] text-card-foreground/70">View survey results and analytics.</p>
+                <p className="text-[12px] text-card-foreground/70">See analytics, survey results and admins.</p>
               </div>
               <ChevronRight className="h-4 w-4 text-card-foreground/60" />
             </Link>

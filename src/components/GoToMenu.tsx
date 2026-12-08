@@ -1,6 +1,10 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { Building2, ChevronDown, HeartHandshake, Home, Trees, User } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
+import { useQuery } from "@tanstack/react-query";
+import { Building2, ChevronDown, HeartHandshake, Home, ShieldCheck, Trees, User } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
+import { useAuth } from "@/hooks/use-auth";
+import { checkIsAdmin } from "@/lib/admin.functions";
 
 const SECTIONS = [
   { to: "/dashboard", label: "Start", icon: Home },
@@ -9,6 +13,9 @@ const SECTIONS = [
   { to: "/neighborhood", label: "Your Block", icon: Trees },
   { to: "/profile", label: "You", icon: User },
 ] as const;
+
+// Shown only to admins, after the five sections.
+const ADMIN_SECTION = { to: "/admin/analytics", label: "Admin", icon: ShieldCheck } as const;
 
 // The site's main navigation: a button in the header that opens a list of the
 // five sections. It replaced the bottom tab bar, which Netlify's free-plan
@@ -20,7 +27,17 @@ export function GoToMenu() {
   const buttonRef = useRef<HTMLButtonElement>(null);
   const panelId = useId();
 
-  const current = SECTIONS.find((s) => s.to === pathname);
+  const { user, isAnonymous } = useAuth();
+  const checkAdmin = useServerFn(checkIsAdmin);
+  const admin = useQuery({
+    queryKey: ["is-admin", user?.id],
+    queryFn: () => checkAdmin({}),
+    enabled: !!user && !isAnonymous,
+    staleTime: 5 * 60_000,
+  });
+  const sections = admin.data?.isAdmin ? [...SECTIONS, ADMIN_SECTION] : SECTIONS;
+
+  const current = sections.find((s) => s.to === pathname);
 
   // Close after moving to another page.
   useEffect(() => setOpen(false), [pathname]);
@@ -67,7 +84,7 @@ export function GoToMenu() {
         className="pop-card absolute right-0 z-50 mt-2 w-72 rounded-2xl bg-card p-2 text-card-foreground"
       >
         <ul>
-          {SECTIONS.map(({ to, label, icon: Icon }) => {
+          {sections.map(({ to, label, icon: Icon }) => {
             const active = pathname === to;
             return (
               <li key={to}>
