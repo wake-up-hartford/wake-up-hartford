@@ -103,7 +103,7 @@ function ActionsPage() {
         accent="pink"
         pop="pop-pink"
         title="Find help near me"
-        body="Tell us what you need — housing, food, health, legal, jobs — and we'll show vetted Connecticut organizations that can help."
+        body="Tell us what you need — housing, food, health, legal, jobs — and we'll show Hartford programs and Connecticut hotlines that can help."
         cta={
           <Link to="/find-help" search={{ neighborhood }} className={primaryBtn}>
             Start checklist <ArrowRight className="h-4 w-4" />
@@ -119,8 +119,8 @@ function ActionsPage() {
           title="Write a letter to your landlord"
           body={
             rentBurdenRed
-              ? "Rent burden is high here. If your unit has problems, a formal complaint creates a paper trail and your legal protection."
-              : "Much of the housing stock here is older. A formal complaint creates a paper trail and your legal protection if there are habitability issues."
+              ? "Rent burden is high here. If your unit has problems, a formal complaint creates a paper trail and your legal protection. If neighbors in your building have the same problem, write together. Landlords take group complaints more seriously."
+              : "Much of the housing stock here is older. A formal complaint creates a paper trail and your legal protection if there are habitability issues. If neighbors in your building have the same problem, write together. Landlords take group complaints more seriously."
           }
           cta={
             <Link to="/landlord-letter" className={primaryBtn}>

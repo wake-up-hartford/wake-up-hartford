@@ -81,7 +81,7 @@ function DashboardPage() {
           progress={pct}
         />
         <PillarCard num="02" to="/home" icon={Building2} title="Your Home" body="Code issues & landlords" tone="home" time="~30 sec" />
-        <PillarCard num="03" to="/neighborhood" icon={Trees} title="Your Block" body="Report card for your neighborhood" tone="block" time="~1 min" />
+        <PillarCard num="03" to="/neighborhood" icon={Trees} title="Your Block" body="How your neighborhood compares, and why" tone="block" time="~1 min" />
       </div>
 
 

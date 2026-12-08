@@ -136,7 +136,7 @@ export const FIXED_RESOURCES: FixedResource[] = [
   {
     id: "hartford-311",
     name: "Hartford 311",
-    description: "Report potholes, trash, streetlights, blight, housing code problems and other city issues.",
+    description: "Report potholes, trash, streetlights, vacant or neglected buildings, housing code problems and other city issues.",
     phone: "311",
     url: "https://www.hartfordct.gov/Government/Departments/311-Customer-Service",
     hours: "Mon–Fri; online any time",

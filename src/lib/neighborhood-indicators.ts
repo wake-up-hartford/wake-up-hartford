@@ -122,7 +122,7 @@ export function buildNeighborhoodIndicators(
       value: fmtPct(n.childPovertyPct),
       raw: n.childPovertyPct,
       severity: tier(n.childPovertyPct, 10, 25),
-      note: "Share of children under 18 below the federal poverty line.",
+      note: "Share of children under 18 below the federal poverty line. That line is set far below what it costs to live in Connecticut.",
       stateAverage: avg(
         fmtPct(ct.childPovertyPct),
         ct.childPovertyPct,
@@ -213,7 +213,7 @@ export function buildNeighborhoodIndicators(
       value: fmtPct(n.pre1960Pct, 0),
       raw: n.pre1960Pct,
       severity: tier(n.pre1960Pct, 20, 50),
-      note: "Older homes are more likely to contain lead paint.",
+      note: "Older homes are more likely to contain lead paint. Connecticut law requires landlords to keep homes safe and fit to live in.",
       stateAverage: avg(
         fmtPct(ct.pre1960Pct, 0),
         ct.pre1960Pct,
@@ -229,7 +229,7 @@ export function buildNeighborhoodIndicators(
       value: fmtPct(n.severeRentPct),
       raw: n.severeRentPct,
       severity: tier(n.severeRentPct, 15, 30),
-      note: "Renters spending more than half of their income on rent.",
+      note: "Renters spending more than half of their income on rent. A typical Hartford-area renter earns far less than it takes to afford a two-bedroom apartment.",
       stateAverage: avg(
         fmtPct(ct.severeRentPct),
         ct.severeRentPct,

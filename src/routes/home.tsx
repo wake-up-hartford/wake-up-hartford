@@ -666,6 +666,9 @@ function LandlordCard({ data }: { data: Found }) {
             <Mail className="h-4 w-4" />
             Write a Letter of Complaint to your Landlord
           </Link>
+          <p className="mt-2 text-center text-xs text-muted-foreground">
+            Neighbors dealing with the same problems? Share this report with them, and write to the landlord together.
+          </p>
         </div>
       </div>
     </Card>

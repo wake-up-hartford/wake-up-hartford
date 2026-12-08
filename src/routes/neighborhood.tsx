@@ -259,7 +259,6 @@ function slideBg(s: Indicator["severity"] | null): React.CSSProperties {
 
 function NeighborhoodShare({ place, indicators }: { place: Neighborhood; indicators: Indicator[] }) {
   const slides = [
-    { eyebrow: "Coming soon", title: "[[this slide show to be replaced by videos of neighborhoods]]", body: "", compare: null as string | null, severity: null as Indicator["severity"] | null },
     { eyebrow: "Wake Up Hartford", title: `See the story of ${place.name}, told in data.`, body: "Hartford, Connecticut", compare: null as string | null, severity: null as Indicator["severity"] | null },
     ...indicators.map((ind) => ({
       eyebrow: ind.label,
