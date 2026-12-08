@@ -89,7 +89,7 @@ function NeighborhoodPage() {
             </span>
           </h1>
           <p className="mt-3 text-[13px] leading-snug text-foreground/80">
-            <strong className="font-semibold text-foreground">Enter an address or tap a neighborhood on the map.</strong> Data covers all 17 City of Hartford neighborhoods, supplied by the CT Data Collaborative.
+            <strong className="font-semibold text-foreground">Where a child lives shouldn't decide their future. See what your neighborhood is up against.</strong> Compare income, rent, health care and schooling with the state average. Data from the CT Data Collaborative.
           </p>
           <div id="neighborhood-lookup">
             <Card className="pop-orange mb-5 mt-6">
