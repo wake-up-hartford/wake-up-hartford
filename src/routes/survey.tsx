@@ -11,10 +11,10 @@ import { submitSurvey } from "@/lib/survey.functions";
 export const Route = createFileRoute("/survey")({
   head: () => ({
     meta: [
-      { title: "Quick Survey — Wake Up Wednesday" },
-      { name: "description", content: "Help us improve Wake Up Wednesday by sharing your feedback." },
-      { property: "og:title", content: "Quick Survey — Wake Up Wednesday" },
-      { property: "og:description", content: "Help us improve Wake Up Wednesday by sharing your feedback." },
+      { title: "Quick Survey — Wake Up Hartford" },
+      { name: "description", content: "Help us improve Wake Up Hartford by sharing your feedback." },
+      { property: "og:title", content: "Quick Survey — Wake Up Hartford" },
+      { property: "og:description", content: "Help us improve Wake Up Hartford by sharing your feedback." },
       { property: "og:url", content: siteUrl("/survey") },
       { property: "og:image", content: siteUrl("/og-image.jpg") },
     ],

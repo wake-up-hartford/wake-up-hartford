@@ -26,13 +26,13 @@ export const Route = createFileRoute("/find-help")({
   validateSearch: zodValidator(search),
   head: () => ({
     meta: [
-      { title: "Find Help — Wake Up Wednesday" },
+      { title: "Find Help — Wake Up Hartford" },
       {
         name: "description",
         content:
           "Tell us what you need and we'll show Hartford programs and Connecticut hotlines that can help.",
       },
-      { property: "og:title", content: "Find Help — Wake Up Wednesday" },
+      { property: "og:title", content: "Find Help — Wake Up Hartford" },
       { property: "og:description", content: "Tell us what you need and we'll show Hartford programs and Connecticut hotlines that can help." },
       { property: "og:url", content: siteUrl("/find-help") },
       { property: "og:image", content: siteUrl("/og-image.jpg") },

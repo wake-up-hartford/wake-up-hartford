@@ -9,8 +9,8 @@ import { AppShell } from "@/components/AppShell";
 export const Route = createFileRoute("/reset-password")({
   head: () => ({
     meta: [
-      { title: "Set a new password — Wake Up Wednesday" },
-      { name: "description", content: "Reset your Wake Up Wednesday account password." },
+      { title: "Set a new password — Wake Up Hartford" },
+      { name: "description", content: "Reset your Wake Up Hartford account password." },
       { name: "robots", content: "noindex, nofollow" },
     ],
     links: [

@@ -20,9 +20,9 @@ import { NAVIGATOR_CREDIT, NAVIGATOR_URL, type PlanShape, type StepRow } from "@
 export const Route = createFileRoute("/plan/$planId")({
   head: () => ({
     meta: [
-      { title: "Your 30-Day Plan — Wake Up Wednesday" },
+      { title: "Your 30-Day Plan — Wake Up Hartford" },
       { name: "description", content: "Your personalized 30-day stabilization plan with step-by-step actions." },
-      { property: "og:title", content: "Your 30-Day Plan — Wake Up Wednesday" },
+      { property: "og:title", content: "Your 30-Day Plan — Wake Up Hartford" },
       { property: "og:description", content: "Your personalized 30-day stabilization plan with step-by-step actions." },
       { property: "og:url", content: siteUrl("/plan") },
       { property: "og:image", content: siteUrl("/og-image.jpg") },

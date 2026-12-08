@@ -9,13 +9,13 @@ import { usePropertyOwner } from "@/hooks/use-property-owner";
 export const Route = createFileRoute("/landlord-letter")({
   head: () => ({
     meta: [
-      { title: "Letter of Complaint to Your Landlord — Wake Up Wednesday" },
+      { title: "Letter of Complaint to Your Landlord — Wake Up Hartford" },
       {
         name: "description",
         content:
           "Generate a clear, written letter of complaint to your landlord about unsafe or unhealthy conditions in your home.",
       },
-      { property: "og:title", content: "Letter of Complaint to Your Landlord — Wake Up Wednesday" },
+      { property: "og:title", content: "Letter of Complaint to Your Landlord — Wake Up Hartford" },
       { property: "og:description", content: "Generate a clear, written letter of complaint to your landlord about unsafe or unhealthy conditions in your home." },
       { property: "og:url", content: siteUrl("/landlord-letter") },
       { property: "og:image", content: siteUrl("/og-image.jpg") },

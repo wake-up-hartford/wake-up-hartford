@@ -12,9 +12,9 @@ import { toast } from "sonner";
 export const Route = createFileRoute("/plans")({
   head: () => ({
     meta: [
-      { title: "My Plans — Wake Up Wednesday" },
+      { title: "My Plans — Wake Up Hartford" },
       { name: "description", content: "View and manage your 30-day stabilization plans." },
-      { property: "og:title", content: "My Plans — Wake Up Wednesday" },
+      { property: "og:title", content: "My Plans — Wake Up Hartford" },
       { property: "og:description", content: "View and manage your 30-day stabilization plans." },
       { property: "og:url", content: siteUrl("/plans") },
       { property: "og:image", content: siteUrl("/og-image.jpg") },

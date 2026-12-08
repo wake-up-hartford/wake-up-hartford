@@ -1,6 +1,6 @@
 {
-  "name": "Wake Up Wednesday",
-  "short_name": "Wake Up Wed",
+  "name": "Wake Up Hartford",
+  "short_name": "Wake Up HFD",
   "description": "Plain-language information about your home, neighborhood, and life resources in Hartford, CT.",
   "start_url": "/",
   "scope": "/",

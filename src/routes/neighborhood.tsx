@@ -29,9 +29,9 @@ const HartfordNeighborhoodMap = lazy(() => import("@/components/HartfordNeighbor
 export const Route = createFileRoute("/neighborhood")({
   head: () => ({
     meta: [
-      { title: "Your Neighborhood — Wake Up Wednesday" },
+      { title: "Your Neighborhood — Wake Up Hartford" },
       { name: "description", content: "A plain-language report card for each of Hartford's 17 neighborhoods." },
-      { property: "og:title", content: "Your Neighborhood — Wake Up Wednesday" },
+      { property: "og:title", content: "Your Neighborhood — Wake Up Hartford" },
       { property: "og:description", content: "A plain-language report card for each of Hartford's 17 neighborhoods." },
       { property: "og:url", content: siteUrl("/neighborhood") },
       { property: "og:image", content: siteUrl("/og-image.jpg") },
@@ -274,8 +274,8 @@ function NeighborhoodShare({ place, indicators }: { place: Neighborhood; indicat
 
   const handleShare = async () => {
     const concerns = indicators.filter((c) => c.severity === "concern").map((c) => c.label).join(", ");
-    const text = `${place.name} — ${concerns ? `concerns: ${concerns}.` : "neighborhood report card."} See more on Wake Up Wednesday.`;
-    const result = await shareOrCopy({ title: "Wake Up Wednesday", text });
+    const text = `${place.name} — ${concerns ? `concerns: ${concerns}.` : "neighborhood report card."} See more on Wake Up Hartford.`;
+    const result = await shareOrCopy({ title: "Wake Up Hartford", text });
     if (result) {
       setShareStatus(result);
       setTimeout(() => setShareStatus(null), 2500);
@@ -336,11 +336,11 @@ function NeighborhoodShare({ place, indicators }: { place: Neighborhood; indicat
 
       {(() => {
         const concerns = indicators.filter((c) => c.severity === "concern").map((c) => c.label).join(", ");
-        const text = `${place.name} — ${concerns ? `concerns: ${concerns}.` : "neighborhood report card."} See more on Wake Up Wednesday.`;
+        const text = `${place.name} — ${concerns ? `concerns: ${concerns}.` : "neighborhood report card."} See more on Wake Up Hartford.`;
         const url = typeof window !== "undefined" ? window.location.href : "";
         const payload = `${text}\n${url}`;
         const sms = `sms:?&body=${encodeURIComponent(payload)}`;
-        const mailto = `mailto:?subject=${encodeURIComponent("Wake Up Wednesday — " + place.name)}&body=${encodeURIComponent(payload)}`;
+        const mailto = `mailto:?subject=${encodeURIComponent("Wake Up Hartford — " + place.name)}&body=${encodeURIComponent(payload)}`;
         return (
           <div className="grid grid-cols-2 gap-2">
             <a
@@ -386,7 +386,7 @@ function NeighborhoodPrint({ place, indicators }: { place: Neighborhood; indicat
           `<tr><td><strong>${escapeHtml(ind.value)}</strong></td><td>${escapeHtml(ind.label)}</td><td>${escapeHtml(ind.note)}</td><td><span class="pill ${ind.severity}">${ind.severity}</span></td></tr>`,
       )
       .join("");
-    const html = `<!doctype html><html><head><meta charset="utf-8"><title>Wake Up Wednesday — ${escapeHtml(place.name)}</title>
+    const html = `<!doctype html><html><head><meta charset="utf-8"><title>Wake Up Hartford — ${escapeHtml(place.name)}</title>
 <style>
   @page { size: letter; margin: 0.6in; }
   * { box-sizing: border-box; }
@@ -408,7 +408,7 @@ function NeighborhoodPrint({ place, indicators }: { place: Neighborhood; indicat
 </style></head><body>
   <div class="header">
     <div class="titles">
-      <p class="eyebrow">Wake Up Wednesday · Greater Hartford Branch NAACP</p>
+      <p class="eyebrow">Wake Up Hartford · Greater Hartford Branch NAACP</p>
       <h1>${escapeHtml(place.name)}</h1>
       <p class="sub">Hartford, Connecticut</p>
     </div>

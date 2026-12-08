@@ -120,7 +120,7 @@ export function InstallPrompt() {
           </div>
           <div className="min-w-0 flex-1">
             <p className="font-display text-sm font-semibold text-foreground">
-              Add Wake Up Wednesday to your home screen
+              Add Wake Up Hartford to your home screen
             </p>
             {iosMode ? (
               <p className="mt-1 text-[13px] leading-snug text-muted-foreground break-words">

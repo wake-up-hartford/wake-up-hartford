@@ -14,10 +14,10 @@ import { checkIsAdmin } from "@/lib/admin.functions";
 export const Route = createFileRoute("/profile")({
   head: () => ({
     meta: [
-      { title: "Your Account — Wake Up Wednesday" },
-      { name: "description", content: "Manage your Wake Up Wednesday profile and saved plans." },
-      { property: "og:title", content: "Your Account — Wake Up Wednesday" },
-      { property: "og:description", content: "Manage your Wake Up Wednesday profile and saved plans." },
+      { title: "Your Account — Wake Up Hartford" },
+      { name: "description", content: "Manage your Wake Up Hartford profile and saved plans." },
+      { property: "og:title", content: "Your Account — Wake Up Hartford" },
+      { property: "og:description", content: "Manage your Wake Up Hartford profile and saved plans." },
       { property: "og:url", content: siteUrl("/profile") },
       { property: "og:image", content: siteUrl("/og-image.jpg") },
     ],
