@@ -118,7 +118,7 @@ function NeighborhoodPage() {
         <>
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Hartford neighborhood</p>
           <h1 className="mt-1 font-display text-3xl font-extrabold uppercase leading-none tracking-tight text-foreground sm:text-4xl">{place.name}</h1>
-          <p className="mt-2 text-[13px] leading-snug text-foreground/80">Indicators for this neighborhood, from the CT Data Collaborative (2024 ACS 5-year estimates).</p>
+          <p className="mt-2 text-[13px] leading-snug text-foreground/80">How {place.name} compares with Connecticut. Red marks show where it's been left behind, not where its people fell short. Data: CT Data Collaborative, 2024 Census estimates.</p>
 
 
           {indicators.length > 0 && (
