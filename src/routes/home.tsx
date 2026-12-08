@@ -180,7 +180,7 @@ function HomePage() {
             </span>
           </h1>
           <p className="mt-3 text-[13px] leading-snug text-foreground/80">
-            Type an address (yours, a friend's, a place you might rent) or drop a pin on the map.
+            See any Hartford building's code violations, 311 complaints and owner. Then print the report or write to the landlord.
           </p>
 
 
