@@ -79,7 +79,7 @@ function ActionsPage() {
         </span>
       </h1>
       <p className="mt-3 text-[13px] leading-snug text-foreground/80">
-        Things you can do right now, tailored to what the data shows about this neighborhood.
+        <strong className="font-semibold text-foreground">The numbers on your report didn't happen by chance, and they can change.</strong> Start with one step for your family, then bring your neighbors along.
       </p>
 
       {/* For you */}
