@@ -1,5 +1,6 @@
-import { useCallback, useState } from "react";
-import { generatePlanPdf, type PlanPdfInput } from "@/lib/plan-pdf";
+import { useCallback, useEffect, useState } from "react";
+import { generatePlanPdf, loadPdfLogo, type PlanPdfInput } from "@/lib/plan-pdf";
+import wuwLogo from "@/assets/wake-up-hartford.png";
 
 export type ShareVia = "text" | "email";
 
@@ -38,6 +39,12 @@ function openSms(body: string) {
 export function useSharePlanPdf() {
   const [state, setState] = useState<SharePlanPdfState>({ loading: false, error: null });
 
+  // Load the logo when the page opens. Phones only allow the share sheet right
+  // after a tap, so the logo should be ready before someone taps Text or Email.
+  useEffect(() => {
+    void loadPdfLogo(wuwLogo);
+  }, []);
+
   const share = useCallback(
     async (planData: PlanPdfInput | null, opts: ShareOptions) => {
       if (!planData) {
@@ -47,7 +54,9 @@ export function useSharePlanPdf() {
       setState({ loading: true, error: null });
 
       try {
-        const blob = generatePlanPdf(planData);
+        // If the logo can't load, the PDF still works, with the name as text instead.
+        const logo = await loadPdfLogo(wuwLogo);
+        const blob = generatePlanPdf(planData, logo);
         const file = new File([blob], opts.filename, { type: "application/pdf" });
         const shareData: ShareData = { title: opts.title, text: opts.text, files: [file] };
 
