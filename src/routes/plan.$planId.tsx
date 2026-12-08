@@ -5,6 +5,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { ChevronLeft } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
+import wuwLogo from "@/assets/wake-up-hartford.png";
 import { CrisisFlags } from "@/components/plan/CrisisFlags";
 import { PlanFooterActions } from "@/components/plan/PlanFooterActions";
 import { PlanHeader } from "@/components/plan/PlanHeader";
@@ -129,6 +130,14 @@ function PlanPage() {
   return (
     <AppShell>
       <div id="print-plan">
+      {/* The site header isn't printed, so the printed plan gets its own logo. */}
+      <img
+        src={wuwLogo}
+        alt="Wake Up Hartford"
+        width={1600}
+        height={600}
+        className="mb-4 hidden h-16 w-auto print:block"
+      />
 
       <Link to="/plans" className="no-print mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
         <ChevronLeft className="h-4 w-4" /> Back to Your Plans
