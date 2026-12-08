@@ -29,6 +29,7 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SurveyRouteImport } from './routes/survey'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminAdminsRouteImport } from './routes/admin.admins'
+import { Route as AdminAnalyticsRouteImport } from './routes/admin.analytics'
 import { Route as AdminReportingRouteImport } from './routes/admin.reporting'
 import { Route as AdminSurveyResultsRouteImport } from './routes/admin.survey-results'
 import { Route as AdminSurveysRouteImport } from './routes/admin.surveys'
@@ -135,6 +136,11 @@ const AdminAdminsRoute = AdminAdminsRouteImport.update({
   path: '/admins',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminAnalyticsRoute = AdminAnalyticsRouteImport.update({
+  id: '/analytics',
+  path: '/analytics',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminReportingRoute = AdminReportingRouteImport.update({
   id: '/reporting',
   path: '/reporting',
@@ -181,6 +187,7 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/survey': typeof SurveyRoute
   '/admin/admins': typeof AdminAdminsRoute
+  '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/reporting': typeof AdminReportingRoute
   '/admin/survey-results': typeof AdminSurveyResultsRoute
   '/admin/surveys': typeof AdminSurveysRoute
@@ -207,6 +214,7 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/survey': typeof SurveyRoute
   '/admin/admins': typeof AdminAdminsRoute
+  '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/reporting': typeof AdminReportingRoute
   '/admin/survey-results': typeof AdminSurveyResultsRoute
   '/admin/surveys': typeof AdminSurveysRoute
@@ -235,6 +243,7 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/survey': typeof SurveyRoute
   '/admin/admins': typeof AdminAdminsRoute
+  '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/reporting': typeof AdminReportingRoute
   '/admin/survey-results': typeof AdminSurveyResultsRoute
   '/admin/surveys': typeof AdminSurveysRoute
@@ -264,6 +273,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/survey'
     | '/admin/admins'
+    | '/admin/analytics'
     | '/admin/reporting'
     | '/admin/survey-results'
     | '/admin/surveys'
@@ -290,6 +300,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/survey'
     | '/admin/admins'
+    | '/admin/analytics'
     | '/admin/reporting'
     | '/admin/survey-results'
     | '/admin/surveys'
@@ -317,6 +328,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/survey'
     | '/admin/admins'
+    | '/admin/analytics'
     | '/admin/reporting'
     | '/admin/survey-results'
     | '/admin/surveys'
@@ -490,6 +502,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAdminsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/analytics': {
+      id: '/admin/analytics'
+      path: '/analytics'
+      fullPath: '/admin/analytics'
+      preLoaderRoute: typeof AdminAnalyticsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/reporting': {
       id: '/admin/reporting'
       path: '/reporting'
@@ -530,6 +549,7 @@ declare module '@tanstack/react-router' {
 
 interface AdminRouteChildren {
   AdminAdminsRoute: typeof AdminAdminsRoute
+  AdminAnalyticsRoute: typeof AdminAnalyticsRoute
   AdminReportingRoute: typeof AdminReportingRoute
   AdminSurveyResultsRoute: typeof AdminSurveyResultsRoute
   AdminSurveysRoute: typeof AdminSurveysRoute
@@ -538,6 +558,7 @@ interface AdminRouteChildren {
 
 const AdminRouteChildren: AdminRouteChildren = {
   AdminAdminsRoute: AdminAdminsRoute,
+  AdminAnalyticsRoute: AdminAnalyticsRoute,
   AdminReportingRoute: AdminReportingRoute,
   AdminSurveyResultsRoute: AdminSurveyResultsRoute,
   AdminSurveysRoute: AdminSurveysRoute,

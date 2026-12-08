@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { resolvePlanResources } from "@/lib/navigator-resources";
+import { summarizeAnalytics, type AnalyticsRows } from "@/lib/analytics-summary";
 
 const GrantAdminInput = z.object({
   email: z.string().trim().toLowerCase().email("Invalid email").max(320),
@@ -166,7 +167,11 @@ export const getUsageStats = createServerFn({ method: "GET" })
         const uniqueByEvent = (name: string) =>
           new Set((events.data ?? []).filter((e) => e.event_name === name).map((e) => e.user_id));
         const neighborhoodAddress = uniqueByEvent("neighborhood_address_submit");
-        const neighborhoodMap = uniqueByEvent("neighborhood_map_tract_click");
+        // The map logs "neighborhood_map_click"; older events used the tract name.
+        const neighborhoodMap = new Set([
+          ...uniqueByEvent("neighborhood_map_click"),
+          ...uniqueByEvent("neighborhood_map_tract_click"),
+        ]);
         const homeAddress = uniqueByEvent("home_address_submit");
         const homeMap = uniqueByEvent("home_map_address_click");
         const lifeSurveyStart = uniqueByEvent("life_survey_start");
@@ -191,7 +196,7 @@ export const getUsageStats = createServerFn({ method: "GET" })
           { label: "Signed up", count: signedUp.size },
           { label: "Entered Phone # in profile", count: Array.from(phoneUsers).filter((id) => signedUp.has(id)).length },
           { label: "Entered address in Neighborhood Lookup", count: neighborhoodAddress.size },
-          { label: "Clicked a tract on Neighborhood map", count: neighborhoodMap.size },
+          { label: "Clicked a neighborhood on Neighborhood map", count: neighborhoodMap.size },
           { label: "Entered address in Your Home Lookup", count: homeAddress.size },
           { label: "Clicked an address on Your Home map", count: homeMap.size },
           { label: "Started Life Survey", count: lifeSurveyStart.size },
@@ -418,4 +423,68 @@ export const getReportingData = createServerFn({ method: "GET" })
       resources,
       excludedAdmins: ex ? adminIds.size : 0,
     };
+  });
+
+// ----- Analytics -----
+
+const AnalyticsInput = z.object({
+  range: z.enum(["today", "7d", "all"]).default("today"),
+  excludeAdmins: z.boolean().default(true),
+});
+
+type PageResult<T> = PromiseLike<{ data: T[] | null; error: { message: string } | null }>;
+
+// Supabase returns at most 1,000 rows per request, so read in pages.
+async function fetchAll<T>(page: (from: number, to: number) => PageResult<T>): Promise<T[]> {
+  const size = 1000;
+  const rows: T[] = [];
+  for (let from = 0; from < 100_000; from += size) {
+    const { data, error } = await page(from, from + size - 1);
+    if (error) throw new Error(error.message);
+    rows.push(...(data ?? []));
+    if (!data || data.length < size) break;
+  }
+  return rows;
+}
+
+export const getAnalytics = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => AnalyticsInput.parse(d ?? {}))
+  .handler(async ({ context, data: input }) => {
+    await assertAdmin(context.userId);
+
+    const authUsers: AnalyticsRows["authUsers"] = [];
+    for (let page = 1; page < 100; page += 1) {
+      const { data, error } = await supabaseAdmin.auth.admin.listUsers({ page, perPage: 1000 });
+      if (error) throw new Error(error.message);
+      authUsers.push(...(data?.users ?? []));
+      if (!data || data.users.length < 1000) break;
+    }
+
+    const [roles, events, intakes, plans, steps, feedback] = await Promise.all([
+      supabaseAdmin.from("user_roles").select("user_id").eq("role", "admin"),
+      fetchAll((a, b) =>
+        supabaseAdmin.from("user_events").select("user_id, event_name, metadata, created_at").range(a, b),
+      ),
+      fetchAll((a, b) =>
+        supabaseAdmin.from("intake_responses").select("user_id, created_at, survey_scores, followup").range(a, b),
+      ),
+      fetchAll((a, b) => supabaseAdmin.from("stabilization_plans").select("id, user_id, generated_at").range(a, b)),
+      fetchAll((a, b) => supabaseAdmin.from("plan_steps").select("plan_id, user_id, completed_at").range(a, b)),
+      fetchAll((a, b) => supabaseAdmin.from("app_usage_survey_responses").select("user_id, created_at").range(a, b)),
+    ]);
+    if (roles.error) throw new Error(roles.error.message);
+
+    return summarizeAnalytics(
+      {
+        authUsers,
+        adminIds: new Set((roles.data ?? []).map((r) => r.user_id)),
+        events,
+        intakes,
+        plans,
+        steps,
+        feedback,
+      },
+      input,
+    );
   });

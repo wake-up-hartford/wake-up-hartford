@@ -2,7 +2,7 @@ import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, ReactNode } from "react";
-import { BarChart3, LayoutDashboard, ShieldAlert, Users, ClipboardList, ChevronLeft } from "lucide-react";
+import { Activity, BarChart3, LayoutDashboard, ShieldAlert, Users, ClipboardList, ChevronLeft } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { useAuth } from "@/hooks/use-auth";
 import { checkIsAdmin } from "@/lib/admin.functions";
@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/select";
 
 const NAV: ReadonlyArray<{ to: string; label: string; icon: typeof LayoutDashboard; exact?: boolean }> = [
+  { to: "/admin/analytics", label: "Analytics", icon: Activity },
   { to: "/admin", label: "Overview", icon: LayoutDashboard, exact: true },
   { to: "/admin/reporting", label: "Reporting", icon: BarChart3 },
   { to: "/admin/surveys", label: "Surveys", icon: ClipboardList },
