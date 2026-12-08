@@ -6,7 +6,7 @@ import { ScriptWord } from "@/components/ScriptWord";
 export const Route = createFileRoute("/home-actions")({
   head: () => ({
     meta: [
-      { title: "Take Action on Your Home — Wake Up Wednesday" },
+      { title: "Take Action on Your Home — Wake Up Hartford" },
       { name: "description", content: "Concrete steps you can take to improve your housing situation in Hartford." },
     ],
   }),

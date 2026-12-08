@@ -28,9 +28,9 @@ const AddressStreetView = lazy(() =>
 export const Route = createFileRoute("/home")({
   head: () => ({
     meta: [
-      { title: "Your Home — Wake Up Wednesday" },
+      { title: "Your Home — Wake Up Hartford" },
       { name: "description", content: "Look up any Hartford address. See code violations and 311 complaints from city records." },
-      { property: "og:title", content: "Your Home — Wake Up Wednesday" },
+      { property: "og:title", content: "Your Home — Wake Up Hartford" },
       { property: "og:description", content: "Look up any Hartford address and see code violations and 311 complaints in plain language." },
       { property: "og:url", content: siteUrl("/home") },
       { property: "og:image", content: siteUrl("/og-image.jpg") },
@@ -492,7 +492,7 @@ function PrintReport({ data }: { data: Found }) {
       const QRCode = (await import("qrcode")).default;
       qrDataUrl = await QRCode.toDataURL(shareUrl, { margin: 1, width: 240, color: { dark: "#14213d", light: "#ffffff" } });
     } catch {}
-    const html = `<!doctype html><html><head><meta charset="utf-8"><title>Wake Up Wednesday — ${escapeHtml(data.address.display)}</title>
+    const html = `<!doctype html><html><head><meta charset="utf-8"><title>Wake Up Hartford — ${escapeHtml(data.address.display)}</title>
 <style>
   @page { size: letter; margin: 0.6in; }
   * { box-sizing: border-box; }
@@ -522,7 +522,7 @@ function PrintReport({ data }: { data: Found }) {
 </style></head><body>
   <div class="header">
     <div class="titles">
-      <p class="eyebrow">Wake Up Wednesday · Greater Hartford Branch NAACP</p>
+      <p class="eyebrow">Wake Up Hartford · Greater Hartford Branch NAACP</p>
       <h1>${escapeHtml(data.address.display)}</h1>
       <p class="sub">Hartford, CT · Owner: ${escapeHtml(owner)} · ${escapeHtml(buildingFacts(data))}</p>
     </div>

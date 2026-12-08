@@ -7,10 +7,10 @@ import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@/component
 export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
-      { title: "About This Tool — Wake Up Wednesday" },
-      { name: "description", content: "Learn about the Wake Up Wednesday tool from the Greater Hartford Branch NAACP." },
-      { property: "og:title", content: "About This Tool — Wake Up Wednesday" },
-      { property: "og:description", content: "Learn about the Wake Up Wednesday tool from the Greater Hartford Branch NAACP." },
+      { title: "About This Tool — Wake Up Hartford" },
+      { name: "description", content: "Learn about the Wake Up Hartford tool from the Greater Hartford Branch NAACP." },
+      { property: "og:title", content: "About This Tool — Wake Up Hartford" },
+      { property: "og:description", content: "Learn about the Wake Up Hartford tool from the Greater Hartford Branch NAACP." },
     ],
   }),
   component: AboutPage,

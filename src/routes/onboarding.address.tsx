@@ -7,7 +7,7 @@ import { AppShell } from "@/components/AppShell";
 export const Route = createFileRoute("/onboarding/address")({
   head: () => ({
     meta: [
-      { title: "Add your address — Wake Up Wednesday" },
+      { title: "Add your address — Wake Up Hartford" },
       { name: "description", content: "Tell us where you live so we can tailor your Life Plan to your Hartford neighborhood." },
       { name: "robots", content: "noindex, nofollow" },
     ],

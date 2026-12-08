@@ -25,13 +25,13 @@ export const Route = createFileRoute("/neighborhood-actions")({
   validateSearch: zodValidator(search),
   head: () => ({
     meta: [
-      { title: "Take Action — Wake Up Wednesday" },
+      { title: "Take Action — Wake Up Hartford" },
       {
         name: "description",
         content:
           "Concrete actions you can take based on what the data shows about your neighborhood.",
       },
-      { property: "og:title", content: "Take Action — Wake Up Wednesday" },
+      { property: "og:title", content: "Take Action — Wake Up Hartford" },
       { property: "og:description", content: "Concrete actions you can take based on what the data shows about your neighborhood." },
       { property: "og:url", content: siteUrl("/neighborhood-actions") },
       { property: "og:image", content: siteUrl("/og-image.jpg") },

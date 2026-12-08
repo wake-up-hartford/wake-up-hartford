@@ -9,13 +9,13 @@ import { usePropertyOwner } from "@/hooks/use-property-owner";
 export const Route = createFileRoute("/security-deposit-letter")({
   head: () => ({
     meta: [
-      { title: "Security Deposit Demand Letter — Wake Up Wednesday" },
+      { title: "Security Deposit Demand Letter — Wake Up Hartford" },
       {
         name: "description",
         content:
           "Generate a letter demanding the return of your security deposit, with interest, under Connecticut law.",
       },
-      { property: "og:title", content: "Security Deposit Demand Letter — Wake Up Wednesday" },
+      { property: "og:title", content: "Security Deposit Demand Letter — Wake Up Hartford" },
       { property: "og:description", content: "Generate a letter demanding the return of your security deposit, with interest, under Connecticut law." },
       { property: "og:url", content: siteUrl("/security-deposit-letter") },
       { property: "og:image", content: siteUrl("/og-image.jpg") },

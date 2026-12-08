@@ -8,13 +8,13 @@ import wakeUpLogo from "@/assets/wake-up-hartford.png";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Wake Up Wednesday — Know Your Home. Know Your Block." },
+      { title: "Wake Up Hartford — Know Your Home. Know Your Block." },
       {
         name: "description",
         content:
           "A community guide from the Greater Hartford Branch NAACP. Plain-language data about your home, your neighborhood, and your life.",
       },
-      { property: "og:title", content: "Wake Up Wednesday — Know Your Home. Know Your Block." },
+      { property: "og:title", content: "Wake Up Hartford — Know Your Home. Know Your Block." },
       {
         property: "og:description",
         content: "See the facts. Find the resources. Build the plan.",

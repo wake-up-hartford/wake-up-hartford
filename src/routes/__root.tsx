@@ -81,20 +81,20 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Wake Up Wednesday — Greater Hartford Branch NAACP" },
+      { title: "Wake Up Hartford — Greater Hartford Branch NAACP" },
       { name: "description", content: "Plain-language information about your home, neighborhood, and life resources in Hartford, CT." },
       { name: "theme-color", content: "#2a2a5c" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
       { name: "apple-mobile-web-app-title", content: "Wake Up Wed" },
-      { property: "og:title", content: "Wake Up Wednesday — Greater Hartford Branch NAACP" },
+      { property: "og:title", content: "Wake Up Hartford — Greater Hartford Branch NAACP" },
       { property: "og:description", content: "Plain-language information about your home, neighborhood, and life resources in Hartford, CT." },
       { property: "og:type", content: "website" },
-      { property: "og:site_name", content: "Wake Up Wednesday" },
+      { property: "og:site_name", content: "Wake Up Hartford" },
 
       { name: "twitter:card", content: "summary" },
-      { name: "twitter:title", content: "Wake Up Wednesday — Greater Hartford Branch NAACP" },
+      { name: "twitter:title", content: "Wake Up Hartford — Greater Hartford Branch NAACP" },
       { name: "twitter:description", content: "Plain-language information about your home, neighborhood, and life resources in Hartford, CT." },
       { property: "og:image", content: siteUrl("/og-image.jpg") },
       { name: "twitter:image", content: siteUrl("/og-image.jpg") },
@@ -117,7 +117,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         children: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "WebSite",
-          name: "Wake Up Wednesday",
+          name: "Wake Up Hartford",
           url: SITE_URL,
           description: "Plain-language information about your home, neighborhood, and life resources in Hartford, CT.",
           publisher: {

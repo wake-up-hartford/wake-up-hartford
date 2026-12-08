@@ -12,9 +12,9 @@ import { listMyPlans } from "@/lib/stabilization-plan.functions";
 export const Route = createFileRoute("/dashboard")({
   head: () => ({
     meta: [
-      { title: "Your Dashboard — Wake Up Wednesday" },
+      { title: "Your Dashboard — Wake Up Hartford" },
       { name: "description", content: "Your dashboard: look up your home, your neighborhood, and your life — in plain language, with a path forward." },
-      { property: "og:title", content: "Your Dashboard — Wake Up Wednesday" },
+      { property: "og:title", content: "Your Dashboard — Wake Up Hartford" },
       { property: "og:description", content: "Your dashboard: look up your home, your neighborhood, and your life." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

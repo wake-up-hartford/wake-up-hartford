@@ -12,10 +12,10 @@ import wakeUpMovement from "@/assets/wake-up-movement.png";
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "Sign in — Wake Up Wednesday" },
-      { name: "description", content: "Sign in or create an account on Wake Up Wednesday." },
-      { property: "og:title", content: "Sign in — Wake Up Wednesday" },
-      { property: "og:description", content: "Sign in or create an account on Wake Up Wednesday." },
+      { title: "Sign in — Wake Up Hartford" },
+      { name: "description", content: "Sign in or create an account on Wake Up Hartford." },
+      { property: "og:title", content: "Sign in — Wake Up Hartford" },
+      { property: "og:description", content: "Sign in or create an account on Wake Up Hartford." },
       { property: "og:url", content: siteUrl("/auth") },
       { property: "og:image", content: siteUrl("/og-image.jpg") },
       { name: "robots", content: "noindex, nofollow" },
