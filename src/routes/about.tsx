@@ -63,6 +63,9 @@ function AboutPage() {
         <ChevronLeft className="h-4 w-4" /> Back
       </Link>
       <h1 className="font-display text-3xl text-foreground">About This Tool</h1>
+      <p className="mt-3 text-[15px] text-muted-foreground">
+        <strong className="font-semibold text-foreground">Hartford's poorest neighborhoods didn't get that way by accident, and the people who live there deserve the facts.</strong> Wake Up Hartford is a free tool from the NAACP Greater Hartford Branch. It grew out of Wake Up Wednesday, our weekly tent at Unity Plaza.
+      </p>
 
       <div className="mt-6 space-y-3">
         <CollapsibleSection id="what" title="What is this web tool?" open={!!openSections["what"]} onOpenChange={(open) => handleOpenChange("what", open)}>
