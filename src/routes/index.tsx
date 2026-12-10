@@ -1,3 +1,4 @@
+import { NewPageIcon } from "@/components/NewPageIcon";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { siteUrl } from "@/lib/site";
 import { ArrowRight, Calendar } from "lucide-react";
@@ -158,7 +159,7 @@ function Landing() {
                   rel="noopener noreferrer"
                   className="underline hover:text-gold"
                 >
-                  Unity Plaza · Barbour Street · Hartford
+                  Unity Plaza · Barbour Street · Hartford <NewPageIcon className="h-3 w-3" />
                 </a>
                 . Coffee, conversation, and your neighbors.
               </p>

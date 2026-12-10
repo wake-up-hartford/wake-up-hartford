@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, ChevronLeft, FileText, Phone, Scale, ShieldCheck, ClipboardList, Landmark, DollarSign } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
+import { NewPageIcon } from "@/components/NewPageIcon";
 import { ScriptWord } from "@/components/ScriptWord";
 
 export const Route = createFileRoute("/home-actions")({
@@ -164,7 +165,7 @@ function ActionCard({ action }: { action: Action }) {
                 // Outer <a>/<Link> wraps the card; render the primary CTA as a non-interactive pill.
                 <span className={primaryPillClass.replace(" hover:bg-foreground/85", "")}>
                   {primary.label}
-                  <ArrowRight className="h-3.5 w-3.5" />
+                  <LinkIcon link={primary} />
                 </span>
               ) : (
                 <PillLink link={primary} className={primaryPillClass} />
@@ -188,6 +189,10 @@ function ActionCard({ action }: { action: Action }) {
   return <div className={cardClass}>{inner}</div>;
 }
 
+function LinkIcon({ link }: { link: ActionLink }) {
+  return link.href?.startsWith("http") ? <NewPageIcon /> : <ArrowRight className="h-3.5 w-3.5" />;
+}
+
 function PillLink({
   link,
   className,
@@ -200,7 +205,7 @@ function PillLink({
   const content = (
     <>
       {link.label}
-      <ArrowRight className="h-3.5 w-3.5" />
+      <LinkIcon link={link} />
     </>
   );
   if (link.to) {

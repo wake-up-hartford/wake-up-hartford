@@ -5,6 +5,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { ChevronLeft } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
+import { NewPageIcon } from "@/components/NewPageIcon";
 import wuwLogo from "@/assets/wake-up-hartford.png";
 import { CrisisFlags } from "@/components/plan/CrisisFlags";
 import { PlanFooterActions } from "@/components/plan/PlanFooterActions";
@@ -181,7 +182,7 @@ function PlanPage() {
       {navigatorUsed && (
         <p className="mt-4 text-center text-[12px] text-muted-foreground">
           <a href={NAVIGATOR_URL} target="_blank" rel="noopener noreferrer" className="underline">
-            {NAVIGATOR_CREDIT}
+            {NAVIGATOR_CREDIT} <NewPageIcon className="h-3 w-3" />
           </a>
           {navigatorOutdated && ". Some listings may have changed; check Hartford Navigator for current details."}
         </p>

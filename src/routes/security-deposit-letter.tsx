@@ -1,3 +1,4 @@
+import { NewPageIcon } from "@/components/NewPageIcon";
 import { createFileRoute } from "@tanstack/react-router";
 import { siteUrl } from "@/lib/site";
 import { useEffect, useMemo, useState } from "react";
@@ -115,7 +116,7 @@ ${today}
             rel="noopener noreferrer"
             className="underline"
           >
-            CTLawHelp.org
+            CTLawHelp.org <NewPageIcon className="h-3 w-3" />
           </a>
           . This is a template — it is not legal advice.
         </>

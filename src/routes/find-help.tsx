@@ -5,6 +5,7 @@ import { z } from "zod";
 import { ChevronLeft, Phone, ExternalLink, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { AppShell, Card } from "@/components/AppShell";
+import { NewPageIcon } from "@/components/NewPageIcon";
 import { ScriptWord } from "@/components/ScriptWord";
 import { Button } from "@/components/ui/button";
 import { FIXED_RESOURCES, type FixedResource, type HelpNeed } from "@/data/fixed-resources";
@@ -301,7 +302,7 @@ function NavigatorSection({ selected, fixed }: { selected: Set<HelpNeed>; fixed:
 
   const credit = (
     <a href={NAVIGATOR_URL} target="_blank" rel="noreferrer" className="underline">
-      {NAVIGATOR_CREDIT}
+      {NAVIGATOR_CREDIT} <NewPageIcon className="h-3 w-3" />
     </a>
   );
 
@@ -314,7 +315,7 @@ function NavigatorSection({ selected, fixed }: { selected: Set<HelpNeed>; fixed:
         <p className="text-sm text-card-foreground">
           Find more Hartford programs on{" "}
           <a href={NAVIGATOR_URL} target="_blank" rel="noreferrer" className="font-semibold text-pink-deep underline">
-            Hartford Navigator
+            Hartford Navigator <NewPageIcon />
           </a>
           .
         </p>

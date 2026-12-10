@@ -3,6 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { Building2, Trees, HeartHandshake, FileText, ChevronRight, Phone, LifeBuoy } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
+import { NewPageIcon } from "@/components/NewPageIcon";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { listMyPlans } from "@/lib/stabilization-plan.functions";
@@ -99,7 +100,7 @@ function DashboardPage() {
 
       <h3 className="mb-3 mt-10 text-[13px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">Quick Tools</h3>
       <div className="grid grid-cols-2 gap-3">
-        <ToolCard href="https://www.211ct.org/" icon={Phone} label="Crisis & 211 Help" sub="Get immediate support and local resources." />
+        <ToolCard skipLeavingAlert href="https://www.211ct.org/" icon={Phone} label="Crisis & 211 Help" sub="Get immediate support and local resources." />
         <ToolCard to="/find-help" icon={LifeBuoy} label="Find Local Help" sub="Connect with trusted Hartford organizations." />
         <ToolCard to="/landlord-letter" icon={FileText} label="Repair Letter" sub="Request needed repairs from your landlord." />
         <ToolCard to="/security-deposit-letter" icon={FileText} label="Security Deposit Letter" sub="Get your deposit back." />
@@ -152,17 +153,17 @@ function PillarCard({
 }
 
 function ToolCard({
-  to, href, icon: Icon, label, sub,
-}: { to?: "/landlord-letter" | "/security-deposit-letter" | "/find-help"; href?: string; icon: React.ComponentType<{ className?: string; strokeWidth?: number }>; label: string; sub: string }) {
+  to, href, icon: Icon, label, sub, skipLeavingAlert,
+}: { to?: "/landlord-letter" | "/security-deposit-letter" | "/find-help"; href?: string; icon: React.ComponentType<{ className?: string; strokeWidth?: number }>; label: string; sub: string; skipLeavingAlert?: boolean }) {
   const cls = "tool-card flex items-start gap-2 rounded-xl bg-card px-3 py-2.5";
   const body = (<>
     <Icon className="mt-0.5 h-4 w-4 shrink-0 text-primary-deep" strokeWidth={2.5} />
     <span className="min-w-0">
       <span className="block text-[13px] font-semibold leading-tight text-card-foreground">{label}</span>
-      <span className="mt-0.5 block text-[11px] leading-snug text-card-foreground/70">{sub}</span>
+      <span className="mt-0.5 block text-[11px] leading-snug text-card-foreground/70">{sub}{href && <> <NewPageIcon className="h-3 w-3" /></>}</span>
     </span>
   </>);
-  return href ? <a href={href} target="_blank" rel="noopener noreferrer" className={cls}>{body}</a> : <Link to={to!} className={cls}>{body}</Link>;
+  return href ? <a href={href} target="_blank" rel="noopener noreferrer" data-skip-leaving-alert={skipLeavingAlert || undefined} className={cls}>{body}</a> : <Link to={to!} className={cls}>{body}</Link>;
 }
 
 function Footer() {

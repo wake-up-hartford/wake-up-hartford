@@ -16,6 +16,7 @@ import { supabase } from "@/integrations/supabase/client";
 import appCss from "../styles.css?url";
 import { Toaster } from "@/components/ui/sonner";
 import { InstallPrompt } from "@/components/InstallPrompt";
+import { LeavingSiteDialog } from "@/components/LeavingSiteDialog";
 
 
 
@@ -183,6 +184,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <AuthListener />
       <InstallPrompt />
+      <LeavingSiteDialog />
 
       <Outlet />
       
