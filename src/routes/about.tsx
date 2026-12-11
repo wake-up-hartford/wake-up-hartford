@@ -124,7 +124,7 @@ function AboutPage() {
 
         <CollapsibleSection id="privacy" title="Privacy & Data Use" open={!!openSections["privacy"]} onOpenChange={(open) => handleOpenChange("privacy", open)}>
           <p>
-            We collect only what we need to run this tool, and we will never sell your data. If you look up an address while signed in, or after starting a Your Life plan, we save that search to understand how the tool is used. Your Life answers and your plan are saved so you can come back to them. Your answers are sent to Google's Gemini AI to write the plan. If you create an account, we use your email to sign you in and, only if you check the box, to send updates from the NAACP Greater Hartford Branch.
+            We collect only what we need to run this tool, and we will never sell your data. When you look up an address or a neighborhood, we save that search to understand how the tool is used. If you haven't signed in, we save it without your name. Your Life answers and your plan are saved so you can come back to them. Your answers are sent to Google's Gemini AI to write the plan. If you create an account, we save your email and any name, address or phone number you give us. We use your email to sign you in and, only if you check the box, to send updates from the NAACP Greater Hartford Branch.
           </p>
         </CollapsibleSection>
 
