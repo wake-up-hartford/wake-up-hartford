@@ -167,7 +167,7 @@ function ActionsPage() {
         body="Your first-hand knowledge makes this website better for everyone. Tell us how we can make it better."
         cta={
           <a
-            href={`mailto:hello@wakeupwednesday.org?subject=${encodeURIComponent(
+            href={`mailto:info@greaterhartfordnaacp.org?subject=${encodeURIComponent(
               `Ground-truth: ${label}`,
             )}&body=${encodeURIComponent(
               `${label} — what the data gets wrong:\n\n`,
