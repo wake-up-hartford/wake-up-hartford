@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
-import { Building2, Trees, HeartHandshake, FileText, ChevronRight, Phone, LifeBuoy } from "lucide-react";
+import { Building2, Trees, HeartHandshake, ChevronRight, Phone, LifeBuoy } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { NewPageIcon } from "@/components/NewPageIcon";
 import { supabase } from "@/integrations/supabase/client";
@@ -99,11 +99,9 @@ function DashboardPage() {
       </div>
 
       <h3 className="mb-3 mt-10 text-[13px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">Quick Tools</h3>
-      <div className="grid grid-cols-2 gap-3">
-        <ToolCard skipLeavingAlert href="https://www.211ct.org/" icon={Phone} label="Crisis & 211 Help" sub="Get immediate support and local resources." />
-        <ToolCard to="/find-help" icon={LifeBuoy} label="Find Local Help" sub="Connect with trusted Hartford organizations." />
-        <ToolCard to="/landlord-letter" icon={FileText} label="Repair Letter" sub="Request needed repairs from your landlord." />
-        <ToolCard to="/security-deposit-letter" icon={FileText} label="Security Deposit Letter" sub="Get your deposit back." />
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <ToolCard href="https://www.211ct.org/" icon={Phone} tone="pink" label="Crisis & 211 Help" sub="Get immediate support and local resources." />
+        <ToolCard to="/find-help" icon={LifeBuoy} tone="accent" label="Find Local Help" sub="Connect with trusted Hartford organizations." />
       </div>
     </AppShell>
   );
@@ -148,17 +146,28 @@ function PillarCard({
   return <Link to={to!} className="block">{inner}</Link>;
 }
 
+// Icon tile colors for the Quick Tools cards.
+const TOOL_TONES = {
+  pink: "bg-pink/15 text-pink-deep",
+  accent: "bg-accent/15 text-accent",
+} as const;
+
 function ToolCard({
-  to, href, icon: Icon, label, sub, skipLeavingAlert,
-}: { to?: "/landlord-letter" | "/security-deposit-letter" | "/find-help"; href?: string; icon: React.ComponentType<{ className?: string; strokeWidth?: number }>; label: string; sub: string; skipLeavingAlert?: boolean }) {
-  const cls = "tool-card flex items-start gap-2 rounded-xl bg-card px-3 py-2.5";
+  to, href, icon: Icon, tone, label, sub,
+}: { to?: "/find-help"; href?: string; icon: React.ComponentType<{ className?: string; strokeWidth?: number }>; tone: keyof typeof TOOL_TONES; label: string; sub: string }) {
+  const cls = "tool-card group flex items-center gap-3 rounded-2xl bg-card p-4";
   const body = (<>
-    <Icon className="mt-0.5 h-4 w-4 shrink-0 text-primary-deep" strokeWidth={2.5} />
-    <span className="min-w-0">
-      <span className="block text-[13px] font-semibold leading-tight text-card-foreground">{label}</span>
-      <span className="mt-0.5 block text-[11px] leading-snug text-card-foreground/70">{sub}{href && <> <NewPageIcon className="h-3 w-3" /></>}</span>
+    <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${TOOL_TONES[tone]}`}>
+      <Icon className="h-5 w-5" strokeWidth={2.25} />
     </span>
+    <span className="min-w-0 flex-1">
+      <span className="block text-[15px] font-semibold leading-tight text-card-foreground">{label}</span>
+      <span className="mt-1 block text-[13px] leading-snug text-card-foreground/70">{sub}</span>
+    </span>
+    {href
+      ? <NewPageIcon className="h-4 w-4 shrink-0 text-card-foreground/50" />
+      : <ChevronRight className="h-5 w-5 shrink-0 text-card-foreground/50 transition-transform group-hover:translate-x-0.5" />}
   </>);
-  return href ? <a href={href} target="_blank" rel="noopener noreferrer" data-skip-leaving-alert={skipLeavingAlert || undefined} className={cls}>{body}</a> : <Link to={to!} className={cls}>{body}</Link>;
+  return href ? <a href={href} target="_blank" rel="noopener noreferrer" className={cls}>{body}</a> : <Link to={to!} className={cls}>{body}</Link>;
 }
 
