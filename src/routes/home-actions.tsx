@@ -85,10 +85,10 @@ const ACTIONS: Action[] = [
     links: [{ label: "Learn your rights", href: "https://ctlawhelp.org/en/housing/landlord-tenant/renters-rights" }],
   },
   {
-    title: "Contact your city council member",
-    desc: "Tell your elected official what's happening in your building. Find yours by address.",
+    title: "Contact the City Council",
+    desc: "Hartford's council members are elected citywide, so every one of them represents you. Tell them what's happening in your building.",
     icon: Landmark,
-    links: [{ label: "Find your council member", href: "https://hartford.civicweb.net/portal/members.aspx?id=10" }],
+    links: [{ label: "See council members", href: "https://hartford.civicweb.net/portal/members.aspx?id=10" }],
   },
 ];
 
