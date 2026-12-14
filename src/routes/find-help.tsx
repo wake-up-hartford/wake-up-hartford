@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { siteUrl } from "@/lib/site";
 import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { z } from "zod";
-import { ChevronLeft, Phone, ExternalLink, Search } from "lucide-react";
+import { BedDouble, ChevronLeft, Phone, ExternalLink, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { AppShell, Card } from "@/components/AppShell";
 import { NewPageIcon } from "@/components/NewPageIcon";
@@ -14,6 +14,7 @@ import { useQuery } from "@tanstack/react-query";
 import { findNavigatorHelp } from "@/lib/navigator.functions";
 import type { NavigatorHelpListing } from "@/lib/navigator-resources";
 import { NAVIGATOR_CREDIT, NAVIGATOR_URL } from "@/lib/plan-types";
+import { isTwoOneOneShelter } from "@/lib/shelter-intake";
 
 const search = z.object({
   state: fallback(z.string().regex(/^\d{2}$/), "09").default("09"),
@@ -158,6 +159,7 @@ function FindHelpPage() {
 
       {hasSelection ? (
         <>
+          {selected.has("housing") && <ShelterNotice />}
           {grouped.length > 0 && (
             <h3 className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
               Hotlines and city services
@@ -206,6 +208,37 @@ function FindHelpPage() {
         </Link>
       </div>
     </AppShell>
+  );
+}
+
+// Shelters in Connecticut take new guests only through 2-1-1 (Unified Intake),
+// so people looking for a bed shouldn't call shelters one by one.
+function ShelterNotice() {
+  return (
+    <div className="mb-6 rounded-2xl border-2 border-pink bg-card p-4 text-card-foreground">
+      <div className="flex items-start gap-3">
+        <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-pink/15 text-pink-deep">
+          <BedDouble className="h-5 w-5" />
+        </div>
+        <div className="min-w-0">
+          <p className="font-display text-[17px] font-bold leading-snug">Need a place to stay tonight? Call 2-1-1.</p>
+          <p className="mt-1 text-sm text-card-foreground/80">
+            In Connecticut, shelters take new guests only through 2-1-1. Calling a shelter directly won't get you a bed.
+            2-1-1 is free and answers 24 hours a day.
+          </p>
+          <a
+            href="tel:211"
+            className="mt-3 inline-flex items-center gap-2 rounded-full bg-pink px-5 py-2.5 text-sm font-bold text-primary-foreground hover:opacity-90"
+          >
+            <Phone className="h-4 w-4" /> Call 2-1-1
+          </a>
+          <p className="mt-3 text-xs text-card-foreground/70">
+            Not safe at home? Call CT Safe Connect at{" "}
+            <a href="tel:8887742900" className="font-semibold text-pink-deep underline">888-774-2900</a>, any time.
+          </p>
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -381,6 +414,12 @@ function NavigatorRow({ listing }: { listing: NavigatorHelpListing }) {
   return (
     <div className="rounded-xl border border-border bg-card p-3 text-card-foreground">
       <p className="font-semibold text-card-foreground">{listing.name}</p>
+      {isTwoOneOneShelter(listing) && (
+        <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-pink/15 px-2.5 py-1 text-xs font-semibold text-pink-deep">
+          <BedDouble className="h-3.5 w-3.5" /> For a bed, call{" "}
+          <a href="tel:211" className="underline">2-1-1</a>
+        </p>
+      )}
       {listing.organization && <p className="text-xs text-card-muted-foreground">{listing.organization}</p>}
       {listing.description && <p className="mt-1 text-xs text-card-muted-foreground">{listing.description}</p>}
       {(listing.address || listing.cost) && (
