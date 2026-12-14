@@ -92,14 +92,14 @@ function OnboardingAddressPage() {
 
   if (checking) {
     return (
-      <AppShell>
+      <AppShell footer={false}>
         <p className="mt-8 text-center text-[14px] text-muted-foreground">Loading…</p>
       </AppShell>
     );
   }
 
   return (
-    <AppShell>
+    <AppShell footer={false}>
       <div className="mt-6 space-y-2">
         <p className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">Step 1 of 1</p>
         <h1 className="font-display text-3xl leading-tight text-foreground">Where do you live?</h1>

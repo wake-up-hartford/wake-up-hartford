@@ -5,6 +5,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { clearSavedData } from "@/lib/clear-device";
 import { useQueryClient } from "@tanstack/react-query";
 import wuwLogo from "@/assets/wake-up-hartford.png";
+import { SiteFooter } from "@/components/SiteFooter";
 import { GoToMenu } from "@/components/GoToMenu";
 
 const ROTATING_MESSAGES = [
@@ -57,7 +58,8 @@ function RotatingMessages() {
   );
 }
 
-export function AppShell({ children }: { children: ReactNode }) {
+// footer={false} keeps sign-in and setup pages short and focused.
+export function AppShell({ children, footer = true }: { children: ReactNode; footer?: boolean }) {
   const { pathname } = useLocation();
   return (
     <div className="min-h-dvh overflow-x-hidden bg-background bg-grain">
@@ -84,11 +86,11 @@ export function AppShell({ children }: { children: ReactNode }) {
         {pathname !== "/" && <RotatingMessages />}
       </header>
 
-      {/* pb-24 leaves room at the end of the page for Netlify's badge in the bottom corner. */}
-      <main className="mx-auto w-full max-w-xl lg:max-w-4xl px-4 pb-24 pt-6 sm:px-5">
+      <main className="mx-auto w-full max-w-xl lg:max-w-4xl px-4 pb-16 pt-6 sm:px-5">
         {children}
         <LogoutButton />
       </main>
+      {footer && <SiteFooter />}
     </div>
   );
 }

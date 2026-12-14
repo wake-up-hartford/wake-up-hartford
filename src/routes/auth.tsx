@@ -370,7 +370,7 @@ function AuthPage() {
   // ===== Pending (check your email) =====
   if (view === "pending") {
     return (
-      <AppShell>
+      <AppShell footer={false}>
         <button
           onClick={() => {
             const target = peekPostAuthRedirect();
@@ -421,7 +421,7 @@ function AuthPage() {
   // ===== Forgot password =====
   if (view === "forgot") {
     return (
-      <AppShell>
+      <AppShell footer={false}>
         <button
           onClick={() => { setView("signin"); setError(null); }}
           className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
@@ -459,7 +459,7 @@ function AuthPage() {
   // ===== Choose: Create Account vs Sign In =====
   if (view === "choose") {
     return (
-      <AppShell>
+      <AppShell footer={false}>
         <button
           onClick={() => {
             const target = peekPostAuthRedirect();
@@ -538,7 +538,7 @@ function AuthPage() {
   // ===== Sign in =====
   if (view === "signin") {
     return (
-      <AppShell>
+      <AppShell footer={false}>
         <button
           onClick={() => { setView("choose"); setError(null); }}
           className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
@@ -612,7 +612,7 @@ function AuthPage() {
 
   // ===== Sign up =====
   return (
-    <AppShell>
+    <AppShell footer={false}>
       <button
         onClick={() => { setView("choose"); setError(null); }}
         className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
