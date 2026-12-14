@@ -2,6 +2,7 @@ import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { LogOut } from "lucide-react";
 import { ReactNode, useEffect, useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
+import { clearSavedData } from "@/lib/clear-device";
 import { useQueryClient } from "@tanstack/react-query";
 import wuwLogo from "@/assets/wake-up-hartford.png";
 import { GoToMenu } from "@/components/GoToMenu";
@@ -103,6 +104,7 @@ function LogoutButton() {
     await qc.cancelQueries();
     qc.clear();
     await signOut();
+    clearSavedData(); // so the next person on a shared device sees nothing
     nav({ to: "/auth", replace: true });
   };
 

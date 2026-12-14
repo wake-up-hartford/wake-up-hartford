@@ -5,6 +5,7 @@ import { Building2, ChevronDown, HeartHandshake, Home, ShieldCheck, Trees, User 
 import { useEffect, useId, useRef, useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { checkIsAdmin } from "@/lib/admin.functions";
+import { StartOverButton } from "@/components/StartOverButton";
 
 const SECTIONS = [
   { to: "/dashboard", label: "Start", icon: Home },
@@ -103,6 +104,9 @@ export function GoToMenu() {
             );
           })}
         </ul>
+        <div className="mt-1 border-t border-card-foreground/10 pt-1">
+          <StartOverButton onOpen={() => setOpen(false)} />
+        </div>
       </nav>
     </div>
   );
