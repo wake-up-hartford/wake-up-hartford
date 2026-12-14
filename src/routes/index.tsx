@@ -1,4 +1,5 @@
 import { NewPageIcon } from "@/components/NewPageIcon";
+import { SiteFooter } from "@/components/SiteFooter";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { siteUrl } from "@/lib/site";
 import { ArrowRight, Calendar } from "lucide-react";
@@ -169,21 +170,7 @@ function Landing() {
       </section>
 
 
-      <footer className="border-t border-border/60 px-6 py-8 text-center text-[13px] text-foreground/70">
-        <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Developed by</p>
-        <p className="mt-1 font-semibold text-foreground">
-          Greater Hartford Branch NAACP
-        </p>
-        <p className="mt-1 text-[11px] text-muted-foreground">
-          in collaboration with Farnam Associates, LLC.
-        </p>
-        <Link
-          to="/about"
-          className="mt-4 inline-block text-[13px] text-muted-foreground underline hover:text-foreground"
-        >
-          About This Tool
-        </Link>
-      </footer>
+      <SiteFooter />
     </main>
   );
 }

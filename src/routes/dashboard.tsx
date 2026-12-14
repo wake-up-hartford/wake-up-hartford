@@ -105,10 +105,6 @@ function DashboardPage() {
         <ToolCard to="/landlord-letter" icon={FileText} label="Repair Letter" sub="Request needed repairs from your landlord." />
         <ToolCard to="/security-deposit-letter" icon={FileText} label="Security Deposit Letter" sub="Get your deposit back." />
       </div>
-      <Footer />
-      <Link to="/about" className="mt-4 block text-center text-[13px] text-muted-foreground underline hover:text-foreground">
-        About This Tool
-      </Link>
     </AppShell>
   );
 }
@@ -166,11 +162,3 @@ function ToolCard({
   return href ? <a href={href} target="_blank" rel="noopener noreferrer" data-skip-leaving-alert={skipLeavingAlert || undefined} className={cls}>{body}</a> : <Link to={to!} className={cls}>{body}</Link>;
 }
 
-function Footer() {
-  return (
-    <footer className="mt-12 space-y-3 text-center text-[13px] text-foreground/70">
-      <p>Presented by <strong className="font-semibold text-foreground">Greater Hartford Branch NAACP</strong></p>
-      <p>Data partnership with CT Data Collaborative and Hartford Navigator</p>
-    </footer>
-  );
-}

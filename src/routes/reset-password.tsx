@@ -92,7 +92,7 @@ function ResetPasswordPage() {
 
   if (!ready) {
     return (
-      <AppShell>
+      <AppShell footer={false}>
         <p className="mt-10 text-center text-[14px] text-muted-foreground">Loading…</p>
       </AppShell>
     );
@@ -100,7 +100,7 @@ function ResetPasswordPage() {
 
   if (!hasRecovery) {
     return (
-      <AppShell>
+      <AppShell footer={false}>
         <Link to="/auth" className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
           <ChevronLeft className="h-4 w-4" /> Back to sign in
         </Link>
@@ -119,7 +119,7 @@ function ResetPasswordPage() {
   }
 
   return (
-    <AppShell>
+    <AppShell footer={false}>
       <h2 className="font-display text-3xl leading-tight text-foreground">Set a new password</h2>
       <p className="mt-2 text-[14px] leading-relaxed text-muted-foreground">
         Choose a strong password you haven't used elsewhere.

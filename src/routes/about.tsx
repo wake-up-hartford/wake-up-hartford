@@ -1,7 +1,7 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useLocation } from "@tanstack/react-router";
 import { AppShell } from "@/components/AppShell";
 import { ChevronLeft, ChevronDown } from "lucide-react";
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@/components/ui/collapsible";
 
 export const Route = createFileRoute("/about")({
@@ -30,7 +30,7 @@ function CollapsibleSection({
   children: React.ReactNode;
 }) {
   return (
-    <div id={id} className="scroll-mt-24">
+    <div id={id} className="scroll-mt-40">
       <Collapsible open={open} onOpenChange={onOpenChange}>
         <CollapsibleTrigger asChild>
           <button className="flex w-full items-center justify-between rounded-xl border border-border px-4 py-3 text-left transition-colors hover:bg-muted/20">
@@ -56,6 +56,18 @@ function AboutPage() {
   const handleOpenChange = useCallback((id: string, open: boolean) => {
     setOpenSections(open ? { [id]: true } : {});
   }, []);
+
+  // Links like /about#privacy (from the footer) open that section and scroll to it.
+  const hash = useLocation({ select: (l) => l.hash });
+  useEffect(() => {
+    if (!hash) return;
+    const el = document.getElementById(hash);
+    if (!el) return;
+    setOpenSections({ [hash]: true });
+    // Wait a moment so the router's own scroll-to-top doesn't undo this.
+    const t = setTimeout(() => el.scrollIntoView({ block: "start" }), 300);
+    return () => clearTimeout(t);
+  }, [hash]);
 
   return (
     <AppShell>
