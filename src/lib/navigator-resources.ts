@@ -227,20 +227,39 @@ export type NavigatorHelpListing = {
   cost: string | null;
 };
 
-// Listings for the needs picked on the Find Help page.
+/**
+ * Best fit first: listings that cover more of the picked needs, then ones in
+ * Hartford, then a random order, so the same names don't top every list.
+ */
+export function orderForHelp<T extends { help_tags: string[]; city: string | null }>(
+  rows: T[],
+  tags: string[],
+  random: () => number = Math.random,
+): T[] {
+  return rows
+    .map((r) => ({
+      r,
+      matches: r.help_tags.filter((t) => tags.includes(t)).length,
+      hartford: r.city?.trim().toLowerCase() === "hartford" ? 1 : 0,
+      tiebreak: random(),
+    }))
+    .sort((a, b) => b.matches - a.matches || b.hartford - a.hartford || a.tiebreak - b.tiebreak)
+    .map(({ r }) => r);
+}
+
+// Listings for the needs picked on the Find Help page, best fit first.
 export async function listNavigatorForHelp(tags: string[]): Promise<NavigatorHelpListing[]> {
   if (tags.length === 0) return [];
   const db = await admin();
   const { data, error } = await db
     .from("navigator_resources")
     .select("id, url, name, organization, description, help_tags, phone, website, address, city, cost")
-    .overlaps("help_tags", tags)
-    .order("name");
+    .overlaps("help_tags", tags);
   if (error) {
     console.error("Couldn't load Navigator listings", error.message);
     return [];
   }
-  return (data ?? []).map((r) => ({
+  return orderForHelp(data ?? [], tags).map((r) => ({
     id: r.id,
     name: r.name,
     organization: r.organization && r.organization !== r.name ? r.organization : null,
