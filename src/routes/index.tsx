@@ -175,7 +175,7 @@ function Landing() {
           Greater Hartford Branch NAACP
         </p>
         <p className="mt-1 text-[11px] text-muted-foreground">
-          in collaboration with Farnam Associates, LLC. and CT Data Collaborative 
+          in collaboration with Farnam Associates, LLC.
         </p>
         <Link
           to="/about"
