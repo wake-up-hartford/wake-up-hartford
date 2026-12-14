@@ -170,7 +170,7 @@ function Footer() {
   return (
     <footer className="mt-12 space-y-3 text-center text-[13px] text-foreground/70">
       <p>Presented by <strong className="font-semibold text-foreground">Greater Hartford Branch NAACP</strong></p>
-      <p>Data partnership with CT Data Collaborative</p>
+      <p>Data partnership with CT Data Collaborative and Hartford Navigator</p>
     </footer>
   );
 }
