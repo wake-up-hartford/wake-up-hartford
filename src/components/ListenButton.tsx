@@ -3,6 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { Loader2, Pause, Play, Volume2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { synthesizeStory } from "@/lib/tts.functions";
+import { withSession } from "@/lib/track-event";
 
 type Props = {
   text: string | null | undefined;
@@ -14,7 +15,7 @@ type Props = {
 const audioCache = new Map<string, string>(); // cacheKey -> object URL
 
 export function ListenButton({ text, cacheKey, language = "en" }: Props) {
-  const synth = useServerFn(synthesizeStory);
+  const synth = withSession(useServerFn(synthesizeStory));
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [status, setStatus] = useState<"idle" | "loading" | "playing" | "paused" | "error">("idle");
   const [errMsg, setErrMsg] = useState<string | null>(null);

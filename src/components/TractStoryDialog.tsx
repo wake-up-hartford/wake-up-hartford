@@ -15,6 +15,7 @@ import { ListenButton } from "@/components/ListenButton";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { useLanguage } from "@/lib/language";
 import { generateTractStory, type Tone } from "@/lib/tract-story.functions";
+import { withSession } from "@/lib/track-event";
 import type { Indicator } from "@/lib/neighborhood-indicators";
 
 
@@ -69,7 +70,7 @@ export function TractStoryDialog({ tractName, neighborhood, indicators, stateFip
   const [language] = useLanguage();
   const tone: Tone = TONE;
   
-  const generate = useServerFn(generateTractStory);
+  const generate = withSession(useServerFn(generateTractStory));
 
   // Cache key includes tract + state + tone + language + a fingerprint of the
   // indicators so the cache invalidates if the underlying data changes.

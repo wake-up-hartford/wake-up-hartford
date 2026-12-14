@@ -18,8 +18,10 @@ const DOMAIN_KEYS = [
 ] as const;
 
 const ScoreSchema = z.object({
-  scores: z.record(z.string(), z.enum(["high", "moderate", "stable"])),
-  priorities: z.array(z.string()).default([]),
+  scores: z
+    .record(z.string().max(40), z.enum(["high", "moderate", "stable"]))
+    .refine((s) => Object.keys(s).length <= 20, "Too many survey areas"),
+  priorities: z.array(z.string().max(60)).max(20).default([]),
 });
 
 const FollowupSchema = z.object({
@@ -27,10 +29,10 @@ const FollowupSchema = z.object({
   children: z.number().int().min(0).max(20).default(0),
   hoursPerWeek: z.number().int().min(1).max(40).default(5),
   transport: z.enum(["car", "bus", "walking", "none"]).default("bus"),
-  language: z.string().default("en"),
-  benefits: z.array(z.string()).default([]),
+  language: z.string().max(10).default("en"),
+  benefits: z.array(z.string().max(80)).max(20).default([]),
   worry: z.string().max(280).default(""),
-  county: z.string().default("Hartford"),
+  county: z.string().max(80).default("Hartford"),
 });
 
 // The answers they picked, by question. Used to pick resources and shown to
@@ -44,7 +46,7 @@ const Input = z.object({
   survey: ScoreSchema,
   followup: FollowupSchema,
   answers: AnswersSchema,
-  tractFips: z.string().optional(),
+  tractFips: z.string().max(20).optional(),
 });
 
 const PlanStep = z.object({
@@ -101,6 +103,9 @@ export const generateStabilizationPlan = createServerFn({ method: "POST" })
     const { supabase, userId } = context;
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) throw new Error("AI service is not configured.");
+    const { checkPlanLimit } = await import("@/lib/usage-limits.server");
+    const limitError = await checkPlanLimit(userId);
+    if (limitError) throw new Error(limitError);
 
     // Hartford County residents get Hartford Navigator's listings while our
     // weekly copy is current. Everyone gets the matching fixed resources.

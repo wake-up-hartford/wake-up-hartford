@@ -3,24 +3,27 @@ import { z } from "zod";
 import { GEMINI_CHAT_URL, GEMINI_MODEL } from "@/lib/gemini";
 
 
+// Generous size limits (well above what the app sends) keep anyone from
+// sending the AI long text of their own.
+const count = z.number().int().min(0).max(100_000);
 const Input = z.object({
-  address: z.string(),
-  neighborhood: z.string().optional().nullable(),
-  yearBuilt: z.number().optional().nullable(),
-  units: z.number().optional().nullable(),
-  landlord: z.string().optional().nullable(),
+  address: z.string().max(300),
+  neighborhood: z.string().max(200).optional().nullable(),
+  yearBuilt: z.number().int().min(1600).max(2100).optional().nullable(),
+  units: z.number().int().min(0).max(10_000).optional().nullable(),
+  landlord: z.string().max(400).optional().nullable(),
   language: z.enum(["en", "es"]).optional().default("en"),
   building: z.object({
-    openCodeViolations: z.number(),
-    closedCodeViolations12mo: z.number(),
-    recentViolations: z.array(z.string()).max(10),
-    complaints311_12mo: z.number(),
-    topComplaintCategory: z.string().optional().nullable(),
+    openCodeViolations: count,
+    closedCodeViolations12mo: count,
+    recentViolations: z.array(z.string().max(1000)).max(10),
+    complaints311_12mo: count,
+    topComplaintCategory: z.string().max(300).optional().nullable(),
   }),
   landlordPortfolio: z.object({
-    propertiesInHartford: z.number(),
-    totalOpenCodeViolations: z.number(),
-    totalComplaints311_12mo: z.number(),
+    propertiesInHartford: count,
+    totalOpenCodeViolations: count,
+    totalComplaints311_12mo: count,
   }).optional().nullable(),
 });
 
@@ -29,6 +32,9 @@ export const generateBuildingStory = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) return { story: null, error: "AI service is not configured." };
+    const { claimUse } = await import("@/lib/usage-limits.server");
+    const limitError = await claimUse("building_story");
+    if (limitError) return { story: null, error: limitError };
 
     const b = data.building;
     const p = data.landlordPortfolio;
