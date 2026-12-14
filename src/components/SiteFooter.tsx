@@ -84,6 +84,9 @@ export function SiteFooter() {
             <Link to="/about" hash="privacy" className={linkClass + " !text-[13px]"}>
               Privacy
             </Link>
+            <Link to="/accessibility" className={linkClass + " !text-[13px]"}>
+              Accessibility
+            </Link>
           </div>
         </div>
       </div>
