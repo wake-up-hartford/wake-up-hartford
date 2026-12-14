@@ -16,6 +16,7 @@ import { LanguageToggle } from "@/components/LanguageToggle";
 import { useLanguage } from "@/lib/language";
 
 import { generateBuildingStory } from "@/lib/building-story.functions";
+import { withSession } from "@/lib/track-event";
 import type { LookupResult } from "@/lib/address-lookup.functions";
 
 type Found = Extract<LookupResult, { status: "found" }>;
@@ -25,7 +26,7 @@ export function BuildingStoryDialog({ data }: { data: Found }) {
   const [copied, setCopied] = useState(false);
   const [language] = useLanguage();
 
-  const generate = useServerFn(generateBuildingStory);
+  const generate = withSession(useServerFn(generateBuildingStory));
 
   const mutation = useMutation({
     mutationFn: () =>

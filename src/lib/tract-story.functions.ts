@@ -3,25 +3,27 @@ import { z } from "zod";
 import { GEMINI_CHAT_URL, GEMINI_MODEL } from "@/lib/gemini";
 
 
+// Generous size limits (well above what the app sends) keep anyone from
+// sending the AI long text of their own.
 const IndicatorInput = z.object({
-  key: z.string(),
-  label: z.string(),
-  value: z.string(),
-  severity: z.string(),
-  note: z.string().optional().default(""),
+  key: z.string().max(100),
+  label: z.string().max(400),
+  value: z.string().max(200),
+  severity: z.string().max(40),
+  note: z.string().max(1000).optional().default(""),
   stateAverage: z
-    .object({ value: z.string(), label: z.string() })
+    .object({ value: z.string().max(200), label: z.string().max(400) })
     .nullable()
     .optional(),
 });
 
 const Input = z.object({
-  tractName: z.string(),
-  neighborhood: z.string(),
+  tractName: z.string().max(200),
+  neighborhood: z.string().max(200),
   stateFips: z.string().regex(/^\d{2}$/).optional(),
   tone: z.enum(["warm", "direct"]).optional().default("warm"),
   language: z.enum(["en", "es"]).optional().default("en"),
-  indicators: z.array(IndicatorInput).min(1),
+  indicators: z.array(IndicatorInput).min(1).max(30),
 });
 
 export type Tone = "warm" | "direct";
@@ -65,6 +67,9 @@ export const generateTractStory = createServerFn({ method: "POST" })
     if (!apiKey) {
       return { story: null, error: "AI service is not configured." };
     }
+    const { claimUse } = await import("@/lib/usage-limits.server");
+    const limitError = await claimUse("tract_story");
+    if (limitError) return { story: null, error: limitError };
 
     const stateInfo = data.stateFips ? STATE_BY_FIPS[data.stateFips] : undefined;
     const isCT = data.stateFips === "09" || !data.stateFips;

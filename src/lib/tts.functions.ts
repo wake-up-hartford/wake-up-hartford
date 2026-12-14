@@ -2,9 +2,10 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 
+// Stories run about 1,000-1,700 characters; the cap leaves room without letting
+// anyone turn long text of their own into paid audio. The voice is fixed.
 const InputSchema = z.object({
-  text: z.string().min(1).max(5000),
-  voiceId: z.string().min(1).max(64).optional(),
+  text: z.string().min(1).max(4000),
   language: z.enum(["en", "es"]).optional().default("en"),
 });
 
@@ -85,9 +86,11 @@ export const synthesizeStory = createServerFn({ method: "POST" })
     if (!apiKey) {
       return { error: "Text-to-speech is not configured." };
     }
+    const { claimUse } = await import("@/lib/usage-limits.server");
+    const limitError = await claimUse("audio");
+    if (limitError) return { error: limitError };
 
-    const voiceId =
-      data.voiceId ?? (data.language === "es" ? DEFAULT_VOICE_ES : DEFAULT_VOICE_EN);
+    const voiceId = data.language === "es" ? DEFAULT_VOICE_ES : DEFAULT_VOICE_EN;
     // The English number-to-words expander would mispronounce in Spanish; pass
     // the raw text through and let the multilingual voice handle digits.
     const spokenText = data.language === "es" ? data.text : spokenifyNumbers(data.text);

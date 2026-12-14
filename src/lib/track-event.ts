@@ -15,7 +15,7 @@ let pendingGuest: Promise<string | undefined> | null = null;
 
 // Visitors who haven't signed in get a guest session, so the admin Analytics
 // page can count every visitor and lookup. Guest sessions hold no name or email.
-async function currentUserId(): Promise<string | undefined> {
+export async function currentUserId(): Promise<string | undefined> {
   const { data } = await supabase.auth.getSession();
   if (data.session) return data.session.user.id;
   pendingGuest ??= supabase.auth
@@ -42,4 +42,15 @@ export function trackEvent(eventName: TrackedEventName, metadata: JsonMetadata =
       // Swallow analytics errors silently.
     }
   })();
+}
+
+/**
+ * Wraps a call to a server function that needs a session (the AI stories and
+ * audio), starting a guest session first if the visitor has none.
+ */
+export function withSession<A extends unknown[], R>(fn: (...args: A) => Promise<R>) {
+  return async (...args: A): Promise<R> => {
+    await currentUserId();
+    return fn(...args);
+  };
 }
