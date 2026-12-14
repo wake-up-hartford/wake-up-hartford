@@ -43,7 +43,7 @@ const domainClass = (d: string) =>
 
 function PlansPage() {
   const nav = useNavigate();
-  const { user, loading, signOut } = useAuth();
+  const { user, loading } = useAuth();
   const fetchPlans = useServerFn(listMyPlans);
   const removePlan = useServerFn(deletePlan);
   const qc = useQueryClient();
@@ -166,11 +166,6 @@ function PlansPage() {
         <FilePlus className="h-4 w-4" /> Start a new survey
       </Link>
 
-      {user && (
-        <button onClick={signOut} className="mt-8 w-full text-center text-[13px] text-muted-foreground hover:text-foreground">
-          Sign out
-        </button>
-      )}
     </AppShell>
   );
 }
