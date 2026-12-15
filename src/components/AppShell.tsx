@@ -114,7 +114,7 @@ function LogoutButton() {
     <div className="mt-10 flex justify-center">
       <button
         onClick={handleSignOut}
-        className="pop-btn inline-flex items-center gap-2 rounded-full bg-card px-4 py-2 text-[13px] font-medium text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
+        className="pop-btn inline-flex items-center gap-2 rounded-full bg-card px-4 py-2 text-[13px] font-medium text-card-foreground/75 hover:text-card-foreground transition-colors"
         aria-label="Log out"
       >
         <LogOut className="h-4 w-4" />
