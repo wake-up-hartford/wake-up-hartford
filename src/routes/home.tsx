@@ -7,6 +7,7 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { BackLink } from "@/components/BackLink";
+import { NewPageIcon } from "@/components/NewPageIcon";
 import { AppShell, Card, SeverityPill } from "@/components/AppShell";
 import { ScriptWord } from "@/components/ScriptWord";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -15,6 +16,7 @@ import { BuildingStoryDialog } from "@/components/BuildingStoryDialog";
 import { useStoredAddress } from "@/lib/address-store";
 import { getCityDataDates, lookupHartfordAddress, suggestHartfordAddresses, type LookupResult } from "@/lib/address-lookup.functions";
 import { getOpenHomeReport, setOpenHomeReport } from "@/lib/back-trail";
+import { ownershipExplorerUrl } from "@/lib/ctdata-ownership";
 import { trackEvent } from "@/lib/track-event";
 
 const PickAddressMap = lazy(() =>
@@ -628,7 +630,7 @@ function buildingFacts(data: Found): string {
 }
 
 function LandlordCard({ data }: { data: Found }) {
-  const { owner, ownerSource, ownerMailingAddress } = data.address;
+  const { owner, ownerSource, ownerMailingAddress, ownerIsOrganization } = data.address;
   const p = data.portfolio;
   const severalOwners = (data.building?.ownerCount ?? 0) > 1;
   return (
@@ -673,6 +675,27 @@ function LandlordCard({ data }: { data: Found }) {
                 {p.totalUnits ? <PortfolioStat value={p.totalUnits} label="total units" /> : <PortfolioStatNA label="total units" />}
               </div>
               <p className="mt-2 text-xs text-muted-foreground">Counts every Hartford address in our records with this exact owner name.</p>
+            </div>
+          )}
+
+          {/* Companies and organizations only, so we don't send people to look up a neighbor who owns their home. */}
+          {owner && ownerIsOrganization && !severalOwners && (
+            <div className="mt-4">
+              <h3 className="font-display text-base leading-tight">Who's really behind this owner?</h3>
+              <p className="mt-1 text-sm text-card-foreground/80">
+                Landlords often own buildings through companies. CTData's free tool looks for the people behind them and other properties they may own.
+              </p>
+              <a
+                href={ownershipExplorerUrl(data.address.display)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="pop-btn mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-card px-5 py-2.5 text-[15px] font-semibold text-card-foreground"
+              >
+                See who's behind it <NewPageIcon className="h-4 w-4" />
+              </a>
+              <p className="mt-2 text-xs text-card-foreground/75">
+                Opens CTData's page for this street. Find the building in the list and tap it. It may be under a range, like 106-108. Some matches are best guesses, so check before you act on them.
+              </p>
             </div>
           )}
 

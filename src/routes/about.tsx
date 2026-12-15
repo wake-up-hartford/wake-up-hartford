@@ -1,6 +1,8 @@
 import { createFileRoute, useLocation } from "@tanstack/react-router";
 import { BackLink } from "@/components/BackLink";
 import { AppShell } from "@/components/AppShell";
+import { NewPageIcon } from "@/components/NewPageIcon";
+import { OWNERSHIP_EXPLORER_URL } from "@/lib/ctdata-ownership";
 import { ChevronDown } from "lucide-react";
 import { useState, useCallback, useEffect } from "react";
 import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@/components/ui/collapsible";
@@ -130,6 +132,13 @@ function AboutPage() {
         <CollapsibleSection id="data" title="Data Sources & Methodology" open={!!openSections["data"]} onOpenChange={(open) => handleOpenChange("data", open)}>
           <p>
             Building data (code violations, 311 complaints and owners) comes from City of Hartford Open Data and is refreshed every night. Neighborhood numbers come from the CT Data Collaborative, using the Census Bureau's 2024 estimates, which come out once a year. Resource listings come from Hartford Navigator and are refreshed every week. Public records have gaps and mistakes, and we say so where we know of them. If something looks wrong, tell us at a Wake Up Wednesday.
+          </p>
+          <p className="mt-2">
+            For buildings owned by a company or organization, Your Home links to the{" "}
+            <a href={OWNERSHIP_EXPLORER_URL} target="_blank" rel="noopener noreferrer" className="font-semibold underline underline-offset-2">
+              Neighborhood Property Ownership Explorer <NewPageIcon />
+            </a>
+            . The CT Data Collaborative runs that tool, not us. Its violation and complaint counts may not match ours.
           </p>
         </CollapsibleSection>
 
