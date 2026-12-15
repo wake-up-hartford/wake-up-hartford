@@ -252,15 +252,12 @@ function ProfilePage() {
                 maxLength={14}
                 placeholder="(555) 123-4567"
                 aria-invalid={!phoneValid}
-                aria-describedby={!phoneValid ? "phone-error" : "phone-dev-note"}
+                aria-describedby={!phoneValid ? "phone-error" : undefined}
                 className={`w-full rounded-full border-[1.5px] bg-step-resource px-4 py-2.5 text-[14px] text-step-resource-foreground placeholder:text-step-resource-muted focus:outline-none focus:ring-2 focus:ring-primary/20 ${
                   phoneValid ? "border-pop-border focus:border-primary" : "border-destructive focus:border-destructive"
                 }`}
               />
             </Field>
-            <p id="phone-dev-note" className="text-[12px] italic text-muted-foreground">
-              development note: SMS provider needs to be connected
-            </p>
             {!phoneValid && (
               <p id="phone-error" className="text-[12px] text-destructive">
                 Please enter a 10-digit US phone number.

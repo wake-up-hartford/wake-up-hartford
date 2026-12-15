@@ -9,6 +9,7 @@ import { BackLink } from "@/components/BackLink";
 import { AppShell } from "@/components/AppShell";
 import { useAuth } from "@/hooks/use-auth";
 import { claimGuestPlans } from "@/lib/stabilization-plan.functions";
+import { holdEmailChoice, saveHeldEmailChoice } from "@/lib/email-choice";
 import wakeUpMovement from "@/assets/wake-up-movement.png";
 
 export const Route = createFileRoute("/auth")({
@@ -210,7 +211,10 @@ function AuthPage() {
       if (!error && data.user && !data.user.is_anonymous) {
         await claimGuestPlansFor();
         const target = await resolveDestinationForUser(data.user.id, consumePostAuthRedirect());
-        nav({ to: target, replace: true });
+        await nav({ to: target, replace: true });
+        // After leaving this page: saving updates the session, which would
+        // make the listener above redirect again.
+        await saveHeldEmailChoice(data.user);
       }
     });
     return () => subscription.unsubscribe();
@@ -233,6 +237,7 @@ function AuthPage() {
 
   const handleGoogle = async () => {
     setError(null);
+    holdEmailChoice(optIn ? true : optOut ? false : null);
     await stashGuestClaim();
     // Supabase's own Google sign-in. Google returns to this page, whose
     // auth listener moves any guest plan and then sends the visitor to the
@@ -243,6 +248,7 @@ function AuthPage() {
     });
     if (error) {
       clearGuestClaim();
+      holdEmailChoice(null);
       setError(error.message);
     }
   };
@@ -250,6 +256,7 @@ function AuthPage() {
 
   const handleEmail = async (e: React.FormEvent) => {
     e.preventDefault();
+    holdEmailChoice(null);
     setBusy(true);
     setError(null);
     try {
