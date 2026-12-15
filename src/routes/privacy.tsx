@@ -158,6 +158,11 @@ function PrivacyPage() {
             <Term>The U.S. Census Bureau</Term> gets the address you type in Your Block, to find your neighborhood.
           </li>
           <li>
+            <Term>CT Data Collaborative</Term> gets the street name when you look up a building owned by a company or organization, so
+            we can link to that building in its ownership tool. We don't send it anything about you. If you tap the link, its website
+            gets the building's address.
+          </li>
+          <li>
             <Term>Supabase</Term> stores our database and sign-ins. <Term>Netlify</Term> runs the website.
           </li>
         </ul>
