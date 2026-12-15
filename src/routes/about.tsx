@@ -138,7 +138,7 @@ function AboutPage() {
             <a href={OWNERSHIP_EXPLORER_URL} target="_blank" rel="noopener noreferrer" className="font-semibold underline underline-offset-2">
               Neighborhood Property Ownership Explorer <NewPageIcon />
             </a>
-            . The CT Data Collaborative runs that tool, not us. Its violation and complaint counts may not match ours.
+            . The CT Data Collaborative runs that tool, not us. Its owners and its violation and complaint counts may not match ours.
           </p>
         </CollapsibleSection>
 
