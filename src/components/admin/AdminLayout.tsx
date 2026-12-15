@@ -73,7 +73,7 @@ export function AdminLayout({ children, title }: { children: ReactNode; title: s
             className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors"
           >
             <ChevronLeft className="h-4 w-4" />
-            Dashboard
+            Back to Dashboard
           </Link>
           <div className="h-4 w-px bg-border" />
           <Select

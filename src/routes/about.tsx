@@ -1,6 +1,7 @@
-import { createFileRoute, Link, useLocation } from "@tanstack/react-router";
+import { createFileRoute, useLocation } from "@tanstack/react-router";
+import { BackLink } from "@/components/BackLink";
 import { AppShell } from "@/components/AppShell";
-import { ChevronLeft, ChevronDown } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { useState, useCallback, useEffect } from "react";
 import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@/components/ui/collapsible";
 
@@ -71,9 +72,7 @@ function AboutPage() {
 
   return (
     <AppShell>
-      <Link to="/dashboard" className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-        <ChevronLeft className="h-4 w-4" /> Back
-      </Link>
+      <BackLink />
       <h1 className="font-display text-3xl text-foreground">About This Tool</h1>
       <p className="mt-3 text-[15px] text-muted-foreground">
         <strong className="font-semibold text-foreground">Hartford's poorest neighborhoods didn't get that way by accident, and the people who live there deserve the facts.</strong> Wake Up Hartford is a free tool from the NAACP Greater Hartford Branch. It grew out of Wake Up Wednesday, our weekly tent at Unity Plaza.

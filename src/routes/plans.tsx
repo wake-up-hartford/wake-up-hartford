@@ -3,7 +3,8 @@ import { siteUrl } from "@/lib/site";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { ChevronLeft, ChevronRight, FilePlus, Trash2 } from "lucide-react";
+import { ChevronRight, FilePlus, Trash2 } from "lucide-react";
+import { BackLink } from "@/components/BackLink";
 import { AppShell } from "@/components/AppShell";
 import { listMyPlans, deletePlan } from "@/lib/stabilization-plan.functions";
 import { useAuth } from "@/hooks/use-auth";
@@ -82,12 +83,8 @@ function PlansPage() {
 
   return (
     <AppShell>
-      <Link
-        to="/dashboard"
-        className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-      >
-        <ChevronLeft className="h-4 w-4" /> Back to Dashboard
-      </Link>
+      {/* A plan's own back link comes here, so don't send people back to the plan. */}
+      <BackLink skip={(path) => path.startsWith("/plan/")} />
       <h1 className="font-display text-3xl text-foreground">Your plans</h1>
       <p className="mt-2 text-[14px] text-muted-foreground">
         <strong className="font-semibold text-foreground">Change takes time. Come back to your plan, check off steps and keep going.</strong> Plans you made from the Your Life survey are saved here.

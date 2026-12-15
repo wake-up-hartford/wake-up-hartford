@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, ChevronLeft, FileText, Phone, Scale, ShieldCheck, ClipboardList, Landmark, DollarSign } from "lucide-react";
+import { ArrowRight, FileText, Phone, Scale, ShieldCheck, ClipboardList, Landmark, DollarSign } from "lucide-react";
+import { BackLink } from "@/components/BackLink";
 import { AppShell } from "@/components/AppShell";
 import { NewPageIcon } from "@/components/NewPageIcon";
 import { ScriptWord } from "@/components/ScriptWord";
@@ -95,15 +96,7 @@ const ACTIONS: Action[] = [
 function HomeActionsPage() {
   return (
     <AppShell>
-      <div className="mb-3">
-        <Link
-          to="/home"
-          className="inline-flex items-center gap-1 text-sm font-semibold text-muted-foreground hover:text-foreground"
-        >
-          <ChevronLeft className="h-4 w-4" />
-          Back to Home
-        </Link>
-      </div>
+      <BackLink to="/home" />
 
       <header className="mb-2">
         <h1 className="font-display text-[26px] font-extrabold uppercase leading-tight text-foreground">

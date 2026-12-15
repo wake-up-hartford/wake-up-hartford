@@ -1,6 +1,6 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { ChevronLeft } from "lucide-react";
+import { createFileRoute } from "@tanstack/react-router";
 import type { ReactNode } from "react";
+import { BackLink } from "@/components/BackLink";
 import { AppShell } from "@/components/AppShell";
 
 const CONTACT_EMAIL = "info@greaterhartfordnaacp.org";
@@ -31,9 +31,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 function AccessibilityPage() {
   return (
     <AppShell>
-      <Link to="/dashboard" className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-        <ChevronLeft className="h-4 w-4" /> Back
-      </Link>
+      <BackLink />
       <h1 className="font-display text-3xl text-foreground">Accessibility</h1>
       <p className="mt-3 text-[15px] text-muted-foreground">
         <strong className="font-semibold text-foreground">Everyone in Hartford should be able to use this tool.</strong> That includes

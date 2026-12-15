@@ -19,6 +19,7 @@ import {
   FileText,
 } from "lucide-react";
 import { useMemo, useState, useEffect, type ComponentType } from "react";
+import { BackLink } from "@/components/BackLink";
 import { AppShell } from "@/components/AppShell";
 import { ScriptWord } from "@/components/ScriptWord";
 import { Button } from "@/components/ui/button";
@@ -532,12 +533,7 @@ function LifePage() {
   return (
     <AppShell>
       {stage === "intro" && (
-        <Link
-          to="/dashboard"
-          className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-        >
-          <ChevronLeft className="h-4 w-4" /> Back to Dashboard
-        </Link>
+        <BackLink to="/dashboard" />
       )}
       {stage === "summary" && (
         <button

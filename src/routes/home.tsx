@@ -1,11 +1,12 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { siteUrl } from "@/lib/site";
 
-import { AlertTriangle, Triangle, FileWarning, Phone, ChevronLeft, ChevronDown, Search, MapPin, ArrowRight, Megaphone, Printer, Building2, Mail, Briefcase, Loader2 } from "lucide-react";
+import { AlertTriangle, Triangle, FileWarning, Phone, ChevronDown, Search, MapPin, ArrowRight, Megaphone, Printer, Building2, Mail, Briefcase, Loader2 } from "lucide-react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
+import { BackLink } from "@/components/BackLink";
 import { AppShell, Card, SeverityPill } from "@/components/AppShell";
 import { ScriptWord } from "@/components/ScriptWord";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -13,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { BuildingStoryDialog } from "@/components/BuildingStoryDialog";
 import { useStoredAddress } from "@/lib/address-store";
 import { getCityDataDates, lookupHartfordAddress, suggestHartfordAddresses, type LookupResult } from "@/lib/address-lookup.functions";
+import { getOpenHomeReport, setOpenHomeReport } from "@/lib/back-trail";
 import { trackEvent } from "@/lib/track-event";
 
 const PickAddressMap = lazy(() =>
@@ -50,6 +52,7 @@ function HomePage() {
   const [query, setQuery] = useState(EXAMPLE_TEXT);
   const [active, setActive] = useState<string | null>(null);
   const [seeded, setSeeded] = useState(false);
+  const router = useRouter();
   const [suggestOpen, setSuggestOpen] = useState(false);
   const [debounced, setDebounced] = useState("");
 
@@ -82,9 +85,25 @@ function HomePage() {
       setActive(fromUrl);
       setQuery(fromUrl);
       save(fromUrl);
+    } else if (router.state.location.state.reopenReport) {
+      // Coming back from a page they opened from their report.
+      const address = getOpenHomeReport();
+      setActive(address);
+      if (address) setQuery(address);
     }
     setSeeded(true);
-  }, [seeded, save]);
+  }, [seeded, save, router]);
+
+  // Remember the open report, so back links and the browser's Back button can
+  // return to it. Runs only when a report opens or closes: reacting to the
+  // location would pull people back here as they leave.
+  useEffect(() => {
+    if (!seeded) return;
+    setOpenHomeReport(active);
+    if (!!active !== !!router.state.location.state.reopenReport) {
+      void router.navigate({ to: "/home", replace: true, resetScroll: false, state: active ? { reopenReport: true } : {} });
+    }
+  }, [seeded, active, router]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -158,9 +177,7 @@ function HomePage() {
   return (
     <AppShell>
       <div className="mb-4 flex items-center justify-between gap-3">
-        <Link to="/dashboard" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-          <ChevronLeft className="h-4 w-4" /> Back to Dashboard
-        </Link>
+        <BackLink to="/dashboard" className="" />
         {active && (
           <button
             onClick={handleReset}

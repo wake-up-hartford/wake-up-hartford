@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
-import { Link } from "@tanstack/react-router";
-import { ChevronLeft, Printer, Copy, Mail } from "lucide-react";
+import { Printer, Copy, Mail } from "lucide-react";
+import { BackLink } from "@/components/BackLink";
 import { AppShell, Card } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 
@@ -22,10 +22,6 @@ export function Field({ label, note, children }: { label: string; note?: ReactNo
 }
 
 type LetterPageProps = {
-  /** Route path for the back link. */
-  backTo: string;
-  /** Visible label for the back link, e.g. "Back to Your Home". */
-  backLabel: string;
   /** Small eyebrow above the title, e.g. "Tenant tools". */
   eyebrow: string;
   /** Page H1. */
@@ -40,8 +36,6 @@ type LetterPageProps = {
   emailSubject: string;
   /** Footer disclaimer / source attribution. */
   disclaimer: ReactNode;
-  /** Optional search params for the back link. */
-  backSearch?: Record<string, string>;
 };
 
 /**
@@ -50,8 +44,6 @@ type LetterPageProps = {
  * supply their form fields and the generated letter string.
  */
 export function LetterPage({
-  backTo,
-  backLabel,
   eyebrow,
   title,
   intro,
@@ -59,7 +51,6 @@ export function LetterPage({
   letter,
   emailSubject,
   disclaimer,
-  backSearch,
 }: LetterPageProps) {
   const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "error">("idle");
 
@@ -84,13 +75,7 @@ export function LetterPage({
 
   return (
     <AppShell>
-      <Link
-        to={backTo}
-        search={backSearch as never}
-        className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground print:hidden"
-      >
-        <ChevronLeft className="h-4 w-4" /> {backLabel}
-      </Link>
+      <BackLink />
 
       <header className="mb-6 print:hidden">
         <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-pink">
