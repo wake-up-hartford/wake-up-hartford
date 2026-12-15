@@ -2,6 +2,8 @@
 // "help paying rent"), and ranks Hartford Navigator listings by how well they
 // fit those needs. Pure code: no database, so it can be tested on its own.
 
+import { isJobsFirstStop } from "@/lib/jobs-first-stop";
+
 export type Need = {
   id: string;
   /** How the plan writer sees this need. */
@@ -103,7 +105,8 @@ const PER_NEED = 4;
  * 2. Then the best of each plan area, taken in turn so one busy area doesn't
  *    crowd out the rest.
  * Ties go to Hartford, then Spanish (if asked), then a random tiebreak, so the
- * same names don't win every plan.
+ * same names don't win every plan. For jobs, Capital Workforce Partners always
+ * comes first.
  */
 export function rankListingsForPlan<T extends RankableListing>(rows: T[], opts: RankOptions): RankedListing<T>[] {
   const { domains, needs, spanish = false, limit = 60, random = Math.random } = opts;
@@ -136,10 +139,11 @@ export function rankListingsForPlan<T extends RankableListing>(rows: T[], opts: 
     }
   };
 
+  const pinned = (r: Scored, n: Need) => (n.id === "jobs" && isJobsFirstStop(r.listing) ? 1 : 0);
   const needQueues = needs.map((n) =>
     scored
       .filter((r) => r.fit.has(n))
-      .sort((a, b) => b.fit.get(n)! - a.fit.get(n)! || b.base - a.base || a.tiebreak - b.tiebreak),
+      .sort((a, b) => pinned(b, n) - pinned(a, n) || b.fit.get(n)! - a.fit.get(n)! || b.base - a.base || a.tiebreak - b.tiebreak),
   );
   takeInTurn(needQueues, PER_NEED);
 

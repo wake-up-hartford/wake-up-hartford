@@ -12,6 +12,7 @@ import archivedResources from "@/data/ct-resources.json";
 import { FIXED_RESOURCES } from "@/data/fixed-resources";
 import { NAVIGATOR_URL as NAVIGATOR_HOME, type PlanResource } from "@/lib/plan-types";
 import { rankListingsForPlan, type Need } from "@/lib/plan-needs";
+import { isJobsFirstStop } from "@/lib/jobs-first-stop";
 
 export const NAVIGATOR_ID_PREFIX = "nav:";
 
@@ -230,8 +231,9 @@ export type NavigatorHelpListing = {
 /**
  * Best fit first: listings that cover more of the picked needs, then ones in
  * Hartford, then a random order, so the same names don't top every list.
+ * The exception is jobs, where Capital Workforce Partners always comes first.
  */
-export function orderForHelp<T extends { help_tags: string[]; city: string | null }>(
+export function orderForHelp<T extends { name: string; help_tags: string[]; city: string | null }>(
   rows: T[],
   tags: string[],
   random: () => number = Math.random,
@@ -239,11 +241,15 @@ export function orderForHelp<T extends { help_tags: string[]; city: string | nul
   return rows
     .map((r) => ({
       r,
+      pinned: tags.includes("jobs") && isJobsFirstStop(r) ? 1 : 0,
       matches: r.help_tags.filter((t) => tags.includes(t)).length,
       hartford: r.city?.trim().toLowerCase() === "hartford" ? 1 : 0,
       tiebreak: random(),
     }))
-    .sort((a, b) => b.matches - a.matches || b.hartford - a.hartford || a.tiebreak - b.tiebreak)
+    .sort(
+      (a, b) =>
+        b.pinned - a.pinned || b.matches - a.matches || b.hartford - a.hartford || a.tiebreak - b.tiebreak,
+    )
     .map(({ r }) => r);
 }
 

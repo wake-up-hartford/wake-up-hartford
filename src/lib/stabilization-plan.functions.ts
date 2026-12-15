@@ -5,6 +5,7 @@ import { FIXED_RESOURCES, type FixedResource } from "@/data/fixed-resources";
 import { GEMINI_CHAT_URL, GEMINI_MODEL } from "@/lib/gemini";
 import { getNavigatorFreshness, pickNavigatorForPlan, resolvePlanResources } from "@/lib/navigator-resources";
 import { NEEDS, needsFromAnswers } from "@/lib/plan-needs";
+import { isJobsFirstStop, putJobsFirstStopFirst } from "@/lib/jobs-first-stop";
 
 const DOMAIN_KEYS = [
   "housing",
@@ -94,7 +95,8 @@ Plan structure rules:
 - Respect language: prefer resources matching the user's language.
 - Don't suggest benefits the user already has.
 - Cover the user's red/yellow domains first.
-- A resource's "fits" lists the person's specific needs it serves. Prefer resources that fit what they told you over general ones.`;
+- A resource's "fits" lists the person's specific needs it serves. Prefer resources that fit what they told you over general ones.
+- If the person needs a job, steadier income or training and Capital Workforce Partners is in RESOURCES, make it the first job or training step, before any other job program.`;
 
 export const generateStabilizationPlan = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -132,6 +134,7 @@ export const generateStabilizationPlan = createServerFn({ method: "POST" })
       const ref = `r${idByRef.size + 1}`;
       idByRef.set(ref, id);
       resourceList.push({ ref, ...entry });
+      return ref;
     };
     for (const r of local) {
       addRef(r.id, {
@@ -144,8 +147,11 @@ export const generateStabilizationPlan = createServerFn({ method: "POST" })
         eligibility: r.eligibility,
       });
     }
+    const jobsNeed = needs.find((n) => n.id === "jobs");
+    const jobRefs = new Set<string>();
+    let jobsFirstRef: string | null = null;
     for (const r of navigator) {
-      addRef(r.id, {
+      const ref = addRef(r.id, {
         name: r.name,
         organization: r.organization ?? undefined,
         domain: r.domains.join(", "),
@@ -157,6 +163,10 @@ export const generateStabilizationPlan = createServerFn({ method: "POST" })
         eligibility: r.eligibility ?? undefined,
         cost: r.cost ?? undefined,
       });
+      if (jobsNeed && r.fits.includes(jobsNeed.label)) {
+        jobRefs.add(ref);
+        if (isJobsFirstStop(r)) jobsFirstRef = ref;
+      }
     }
     const toResourceId = (ref: string | null | undefined) =>
       ref ? (idByRef.get(ref.trim().toLowerCase()) ?? null) : null;
@@ -223,6 +233,13 @@ Return ONLY valid JSON, no markdown.`;
     } catch (e) {
       console.error("Plan parse failed", e, raw);
       throw new Error("AI returned an invalid plan. Try again.");
+    }
+    if (jobsFirstRef) {
+      parsed.weeks = putJobsFirstStopFirst(parsed.weeks, {
+        ref: jobsFirstRef,
+        jobRefs,
+        spanish: data.followup.language === "es",
+      });
     }
 
     // Save intake
