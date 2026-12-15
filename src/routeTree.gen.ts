@@ -23,6 +23,7 @@ import { Route as LifeRouteImport } from './routes/life'
 import { Route as NeighborhoodRouteImport } from './routes/neighborhood'
 import { Route as NeighborhoodActionsRouteImport } from './routes/neighborhood-actions'
 import { Route as PlansRouteImport } from './routes/plans'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SecurityDepositLetterRouteImport } from './routes/security-deposit-letter'
@@ -107,6 +108,11 @@ const PlansRoute = PlansRouteImport.update({
   path: '/plans',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProfileRoute = ProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
@@ -188,6 +194,7 @@ export interface FileRoutesByFullPath {
   '/neighborhood': typeof NeighborhoodRoute
   '/neighborhood-actions': typeof NeighborhoodActionsRoute
   '/plans': typeof PlansRoute
+  '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/reset-password': typeof ResetPasswordRoute
   '/security-deposit-letter': typeof SecurityDepositLetterRoute
@@ -216,6 +223,7 @@ export interface FileRoutesByTo {
   '/neighborhood': typeof NeighborhoodRoute
   '/neighborhood-actions': typeof NeighborhoodActionsRoute
   '/plans': typeof PlansRoute
+  '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/reset-password': typeof ResetPasswordRoute
   '/security-deposit-letter': typeof SecurityDepositLetterRoute
@@ -246,6 +254,7 @@ export interface FileRoutesById {
   '/neighborhood': typeof NeighborhoodRoute
   '/neighborhood-actions': typeof NeighborhoodActionsRoute
   '/plans': typeof PlansRoute
+  '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/reset-password': typeof ResetPasswordRoute
   '/security-deposit-letter': typeof SecurityDepositLetterRoute
@@ -277,6 +286,7 @@ export interface FileRouteTypes {
     | '/neighborhood'
     | '/neighborhood-actions'
     | '/plans'
+    | '/privacy'
     | '/profile'
     | '/reset-password'
     | '/security-deposit-letter'
@@ -305,6 +315,7 @@ export interface FileRouteTypes {
     | '/neighborhood'
     | '/neighborhood-actions'
     | '/plans'
+    | '/privacy'
     | '/profile'
     | '/reset-password'
     | '/security-deposit-letter'
@@ -334,6 +345,7 @@ export interface FileRouteTypes {
     | '/neighborhood'
     | '/neighborhood-actions'
     | '/plans'
+    | '/privacy'
     | '/profile'
     | '/reset-password'
     | '/security-deposit-letter'
@@ -364,6 +376,7 @@ export interface RootRouteChildren {
   NeighborhoodRoute: typeof NeighborhoodRoute
   NeighborhoodActionsRoute: typeof NeighborhoodActionsRoute
   PlansRoute: typeof PlansRoute
+  PrivacyRoute: typeof PrivacyRoute
   ProfileRoute: typeof ProfileRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SecurityDepositLetterRoute: typeof SecurityDepositLetterRoute
@@ -471,6 +484,13 @@ declare module '@tanstack/react-router' {
       path: '/plans'
       fullPath: '/plans'
       preLoaderRoute: typeof PlansRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/profile': {
@@ -602,6 +622,7 @@ const rootRouteChildren: RootRouteChildren = {
   NeighborhoodRoute: NeighborhoodRoute,
   NeighborhoodActionsRoute: NeighborhoodActionsRoute,
   PlansRoute: PlansRoute,
+  PrivacyRoute: PrivacyRoute,
   ProfileRoute: ProfileRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SecurityDepositLetterRoute: SecurityDepositLetterRoute,

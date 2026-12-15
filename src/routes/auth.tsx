@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { siteUrl } from "@/lib/site";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -103,6 +103,19 @@ const primaryBtn =
 
 const secondaryBtn =
   "pop-btn flex w-full items-center justify-center gap-2 rounded-full bg-card px-5 py-3 text-[14px] font-semibold text-card-foreground";
+
+function PrivacyNote() {
+  return (
+    <p className="text-[12px] leading-snug text-card-foreground/70">
+      See what we save and why in our{" "}
+      <Link to="/privacy" target="_blank" className="underline">
+        Privacy Policy
+        <span className="sr-only"> (opens a new page)</span>
+      </Link>
+      .
+    </p>
+  );
+}
 
 function AuthPage() {
   const nav = useNavigate();
@@ -485,6 +498,7 @@ function AuthPage() {
             <p className="text-[12px] leading-snug text-card-foreground/70">
               Change choice anytime from your "You" settings.
             </p>
+            <PrivacyNote />
           </div>
         </div>
 
@@ -735,6 +749,7 @@ function AuthPage() {
             {!phone.trim() && <span className="block text-[11px] italic">Add a cell phone above to enable.</span>}
           </span>
         </label>
+        <PrivacyNote />
         {error && <p className="text-[13px] text-destructive">{error}</p>}
         <button
           type="submit"

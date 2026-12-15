@@ -81,7 +81,7 @@ export function SiteFooter() {
         <div className="flex flex-col gap-3 border-t border-white/10 py-6 text-[13px] text-white/60 sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} Greater Hartford Branch NAACP</p>
           <div className="flex gap-5">
-            <Link to="/about" hash="privacy" className={linkClass + " !text-[13px]"}>
+            <Link to="/privacy" className={linkClass + " !text-[13px]"}>
               Privacy
             </Link>
             <Link to="/accessibility" className={linkClass + " !text-[13px]"}>

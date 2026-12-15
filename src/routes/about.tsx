@@ -1,4 +1,4 @@
-import { createFileRoute, useLocation } from "@tanstack/react-router";
+import { createFileRoute, Link, useLocation } from "@tanstack/react-router";
 import { BackLink } from "@/components/BackLink";
 import { AppShell } from "@/components/AppShell";
 import { ChevronDown } from "lucide-react";
@@ -58,7 +58,7 @@ function AboutPage() {
     setOpenSections(open ? { [id]: true } : {});
   }, []);
 
-  // Links like /about#privacy (from the footer) open that section and scroll to it.
+  // Links like /about#data (from the footer) open that section and scroll to it.
   const hash = useLocation({ select: (l) => l.hash });
   useEffect(() => {
     if (!hash) return;
@@ -135,7 +135,14 @@ function AboutPage() {
 
         <CollapsibleSection id="privacy" title="Privacy & Data Use" open={!!openSections["privacy"]} onOpenChange={(open) => handleOpenChange("privacy", open)}>
           <p>
-            We collect only what we need to run this tool, and we will never sell your data. When you look up an address or a neighborhood, we save that search to understand how the tool is used. If you haven't signed in, we save it without your name. Your Life answers and your plan are saved so you can come back to them. Your answers are sent to Google's Gemini AI to write the plan. If you create an account, we save your email and any name, address or phone number you give us. We use your email to sign you in and, only if you check the box, to send updates from the NAACP Greater Hartford Branch.
+            We don't sell your information, and you can use most of this site without an account. We save the addresses you look up, your plans and a summary of your survey answers. Google's Gemini AI uses your survey answers to write your plan. If you create an account, we save your email and any name, address or phone number you give us. We send NAACP updates only if you check the box.
+          </p>
+          <p>
+            Our{" "}
+            <Link to="/privacy" className="text-foreground underline">
+              Privacy Policy
+            </Link>{" "}
+            explains what we save, who can see it, and how to have it deleted.
           </p>
         </CollapsibleSection>
 
