@@ -82,7 +82,8 @@ function DashboardPage() {
           progress={pct}
         />
         <PillarCard num="02" to="/home" icon={Building2} title="Your Home" body="Code issues & landlords" tone="home" time="~30 sec" />
-        <PillarCard num="03" to="/neighborhood" icon={Trees} title="Your Block" body="How your neighborhood compares, and why" tone="block" time="~1 min" />
+        {/* \u00AD: where "neighborhood" may split, only if the card is too narrow for it */}
+        <PillarCard num="03" to="/neighborhood" icon={Trees} title="Your Block" body={"How your neighbor\u00ADhood compares, and why"} tone="block" time="~1 min" />
       </div>
 
 
@@ -127,7 +128,7 @@ function PillarCard({
   const t = PILLAR_TONES[tone];
   const inner = (
     <div
-      className={`pillar-card flex h-full flex-col rounded-2xl p-3 sm:p-4 ${t.bg}`}
+      className={`pillar-card flex h-full flex-col rounded-2xl px-2.5 py-3 sm:p-4 ${t.bg}`}
       style={{ "--pop-shadow": t.shadow } as React.CSSProperties}
     >
       <p className={`font-display font-extrabold uppercase leading-tight tracking-tight break-words flex min-h-[43px] items-end sm:min-h-[56px] ${t.fg} ${titleClass}`}><span>{title.split(" ")[0]}<br />{title.split(" ").slice(1).join(" ")}</span></p>
