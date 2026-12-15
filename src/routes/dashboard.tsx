@@ -116,7 +116,8 @@ const PILLAR_TONES = {
 
 function PillarCard({
   num, to, planId, title, body, progress, time, tone,
-  titleClass = "text-[17px] sm:text-xl",
+  // Grows with the screen so "BLOCK" still fits its card on small phones.
+  titleClass = "text-[clamp(17px,5.8vw,26px)] sm:text-[28px]",
 }: {
   num: string; to?: "/home" | "/neighborhood" | "/life"; planId?: string;
   icon: React.ComponentType<{ className?: string }>;
