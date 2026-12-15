@@ -117,13 +117,11 @@ const PILLAR_TONES = {
 
 function PillarCard({
   num, to, planId, title, body, progress, time, tone,
-  // Grows with the screen so "BLOCK" still fits its card on small phones.
-  titleClass = "text-[clamp(17px,5.8vw,26px)] sm:text-[28px]",
 }: {
   num: string; to?: "/home" | "/neighborhood" | "/life"; planId?: string;
   icon: React.ComponentType<{ className?: string }>;
   title: string; body: string; time: string; tone: keyof typeof PILLAR_TONES;
-  progress?: number | null; titleClass?: string;
+  progress?: number | null;
 }) {
   const t = PILLAR_TONES[tone];
   const inner = (
@@ -131,7 +129,11 @@ function PillarCard({
       className={`pillar-card flex h-full flex-col rounded-2xl px-2.5 py-3 sm:p-4 ${t.bg}`}
       style={{ "--pop-shadow": t.shadow } as React.CSSProperties}
     >
-      <p className={`font-display font-extrabold uppercase leading-tight tracking-tight break-words flex min-h-[43px] items-end justify-center text-center sm:min-h-[56px] ${t.fg} ${titleClass}`}><span>{title.split(" ")[0]}<br />{title.split(" ").slice(1).join(" ")}</span></p>
+      <p className={`text-center font-display font-extrabold uppercase tracking-tight ${t.fg}`}>
+        <span className="block text-[13px] leading-tight sm:text-[15px]">{title.split(" ")[0]}</span>{" "}
+        {/* Grows with the screen so "BLOCK" still fits its card on small phones. */}
+        <span className="block text-[clamp(19px,calc(9.5vw-11px),30px)] leading-[1.15] sm:text-[34px]">{title.split(" ").slice(1).join(" ")}</span>
+      </p>
       <p className={`mt-0.5 min-h-[2.4em] hyphens-none max-[359px]:hyphens-manual text-center text-[11px] leading-snug ${t.soft} sm:text-[13px]`}>{body}</p>
       {progress != null && (
         <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-pop-border/15" aria-label={`Plan ${progress}% complete`}>
