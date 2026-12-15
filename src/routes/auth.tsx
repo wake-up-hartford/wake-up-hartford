@@ -11,6 +11,7 @@ import { AppShell } from "@/components/AppShell";
 import { useAuth } from "@/hooks/use-auth";
 import { claimGuestPlans } from "@/lib/stabilization-plan.functions";
 import { holdEmailChoice, saveHeldEmailChoice } from "@/lib/email-choice";
+import { TEXTING_AVAILABLE } from "@/lib/texting";
 import wakeUpMovement from "@/assets/wake-up-movement.png";
 
 export const Route = createFileRoute("/auth")({
@@ -732,19 +733,21 @@ function AuthPage() {
         <p className="text-[12px] leading-snug text-card-foreground/70">
           You can change it anytime from your account settings.
         </p>
-        <label className={`flex items-start gap-2 text-[13px] leading-snug ${phone.trim() ? "text-card-foreground" : "text-card-foreground/60"}`}>
-          <input
-            type="checkbox"
-            checked={smsOptIn && !!phone.trim()}
-            onChange={(e) => setSmsOptIn(e.target.checked)}
-            disabled={!phone.trim()}
-            className="mt-0.5 h-4 w-4 rounded border-border accent-pink disabled:opacity-50"
-          />
-          <span>
-            It's OK to text me follow-ups about my plan and Hartford updates. Msg/data rates may apply.
-            {!phone.trim() && <span className="block text-[11px] italic">Add a cell phone above to enable.</span>}
-          </span>
-        </label>
+        {TEXTING_AVAILABLE && (
+          <label className={`flex items-start gap-2 text-[13px] leading-snug ${phone.trim() ? "text-card-foreground" : "text-card-foreground/60"}`}>
+            <input
+              type="checkbox"
+              checked={smsOptIn && !!phone.trim()}
+              onChange={(e) => setSmsOptIn(e.target.checked)}
+              disabled={!phone.trim()}
+              className="mt-0.5 h-4 w-4 rounded border-border accent-pink disabled:opacity-50"
+            />
+            <span>
+              It's OK to text me follow-ups about my plan and Hartford updates. Msg/data rates may apply.
+              {!phone.trim() && <span className="block text-[11px] italic">Add a cell phone above to enable.</span>}
+            </span>
+          </label>
+        )}
         {error && <p className="text-[13px] text-destructive">{error}</p>}
         <button
           type="submit"
