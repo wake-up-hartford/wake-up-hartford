@@ -82,7 +82,7 @@ function DashboardPage() {
           progress={pct}
         />
         <PillarCard num="02" to="/home" icon={Building2} title="Your Home" body="Code issues & landlords" tone="home" time="~30 sec" />
-        {/* \u00AD: where "neighborhood" may split, only if the card is too narrow for it */}
+        {/* \u00AD: where "neighborhood" splits on screens under 360px, which are too narrow for it */}
         <PillarCard num="03" to="/neighborhood" icon={Trees} title="Your Block" body={"How your neighbor\u00ADhood compares, and why"} tone="block" time="~1 min" />
       </div>
 
@@ -131,8 +131,8 @@ function PillarCard({
       className={`pillar-card flex h-full flex-col rounded-2xl px-2.5 py-3 sm:p-4 ${t.bg}`}
       style={{ "--pop-shadow": t.shadow } as React.CSSProperties}
     >
-      <p className={`font-display font-extrabold uppercase leading-tight tracking-tight break-words flex min-h-[43px] items-end sm:min-h-[56px] ${t.fg} ${titleClass}`}><span>{title.split(" ")[0]}<br />{title.split(" ").slice(1).join(" ")}</span></p>
-      <p className={`mt-0.5 min-h-[2.4em] text-[11px] leading-snug ${t.soft} sm:text-[13px]`}>{body}</p>
+      <p className={`font-display font-extrabold uppercase leading-tight tracking-tight break-words flex min-h-[43px] items-end justify-center text-center sm:min-h-[56px] ${t.fg} ${titleClass}`}><span>{title.split(" ")[0]}<br />{title.split(" ").slice(1).join(" ")}</span></p>
+      <p className={`mt-0.5 min-h-[2.4em] hyphens-none max-[359px]:hyphens-manual text-center text-[11px] leading-snug ${t.soft} sm:text-[13px]`}>{body}</p>
       {progress != null && (
         <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-pop-border/15" aria-label={`Plan ${progress}% complete`}>
           <div className="h-full" style={{ width: `${progress}%`, background: t.shadow }} />
