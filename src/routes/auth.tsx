@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { siteUrl } from "@/lib/site";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { User } from "@supabase/supabase-js";
 import { useServerFn } from "@tanstack/react-start";
 import { ChevronLeft, MailCheck } from "lucide-react";
 import { toast } from "sonner";
@@ -9,6 +10,8 @@ import { BackLink } from "@/components/BackLink";
 import { AppShell } from "@/components/AppShell";
 import { useAuth } from "@/hooks/use-auth";
 import { claimGuestPlans } from "@/lib/stabilization-plan.functions";
+import { holdEmailChoice, saveHeldEmailChoice } from "@/lib/email-choice";
+import { TEXTING_AVAILABLE } from "@/lib/texting";
 import wakeUpMovement from "@/assets/wake-up-movement.png";
 
 export const Route = createFileRoute("/auth")({
@@ -211,20 +214,30 @@ function AuthPage() {
     return "/dashboard";
   };
 
+  // Moves any guest plan, then sends the person on. One sign-in can be noticed
+  // up to three ways (the two checks below and the password form), but this
+  // must run once: the first run uses up the saved destination, so a second
+  // would send them away from the page they wanted.
+  const finishing = useRef<Promise<void> | null>(null);
+  const finishSignIn = (signedIn: User): Promise<void> => {
+    finishing.current ??= (async () => {
+      await claimGuestPlansFor();
+      const target = await resolveDestinationForUser(signedIn.id, consumePostAuthRedirect());
+      await nav({ to: target, replace: true });
+      await saveHeldEmailChoice(signedIn);
+    })();
+    return finishing.current;
+  };
+
   useEffect(() => {
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
-      if (session && !session.user.is_anonymous) {
-        await claimGuestPlansFor();
-        const target = await resolveDestinationForUser(session.user.id, consumePostAuthRedirect());
-        nav({ to: target, replace: true });
-      }
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!session || session.user.is_anonymous) return;
+      // Wait until Supabase is done with this event: it can lock up if it's
+      // called again from inside its own listener.
+      setTimeout(() => void finishSignIn(session.user), 0);
     });
-    supabase.auth.getUser().then(async ({ data, error }) => {
-      if (!error && data.user && !data.user.is_anonymous) {
-        await claimGuestPlansFor();
-        const target = await resolveDestinationForUser(data.user.id, consumePostAuthRedirect());
-        nav({ to: target, replace: true });
-      }
+    void supabase.auth.getUser().then(({ data, error }) => {
+      if (!error && data.user && !data.user.is_anonymous) void finishSignIn(data.user);
     });
     return () => subscription.unsubscribe();
   }, [nav]);
@@ -246,6 +259,7 @@ function AuthPage() {
 
   const handleGoogle = async () => {
     setError(null);
+    holdEmailChoice(optIn ? true : optOut ? false : null);
     await stashGuestClaim();
     // Supabase's own Google sign-in. Google returns to this page, whose
     // auth listener moves any guest plan and then sends the visitor to the
@@ -256,6 +270,7 @@ function AuthPage() {
     });
     if (error) {
       clearGuestClaim();
+      holdEmailChoice(null);
       setError(error.message);
     }
   };
@@ -263,6 +278,7 @@ function AuthPage() {
 
   const handleEmail = async (e: React.FormEvent) => {
     e.preventDefault();
+    holdEmailChoice(null);
     setBusy(true);
     setError(null);
     try {
@@ -325,12 +341,7 @@ function AuthPage() {
           clearGuestClaim();
           throw error;
         }
-        await claimGuestPlansFor();
-        const uid = data.user?.id;
-        const target = uid
-          ? await resolveDestinationForUser(uid, consumePostAuthRedirect())
-          : consumePostAuthRedirect();
-        nav({ to: target, replace: true });
+        await finishSignIn(data.user);
       }
     } catch (err) {
       setError(friendlyAuthError(err, view === "signup" ? "signup" : "signin"));
@@ -736,19 +747,21 @@ function AuthPage() {
         <p className="text-[12px] leading-snug text-card-foreground/70">
           You can change this anytime in Your Profile.
         </p>
-        <label className={`flex items-start gap-2 text-[13px] leading-snug ${phone.trim() ? "text-card-foreground" : "text-card-foreground/60"}`}>
-          <input
-            type="checkbox"
-            checked={smsOptIn && !!phone.trim()}
-            onChange={(e) => setSmsOptIn(e.target.checked)}
-            disabled={!phone.trim()}
-            className="mt-0.5 h-4 w-4 rounded border-border accent-pink disabled:opacity-50"
-          />
-          <span>
-            It's OK to text me follow-ups about my plan and Hartford updates. Msg/data rates may apply.
-            {!phone.trim() && <span className="block text-[11px] italic">Add a cell phone above to enable.</span>}
-          </span>
-        </label>
+        {TEXTING_AVAILABLE && (
+          <label className={`flex items-start gap-2 text-[13px] leading-snug ${phone.trim() ? "text-card-foreground" : "text-card-foreground/60"}`}>
+            <input
+              type="checkbox"
+              checked={smsOptIn && !!phone.trim()}
+              onChange={(e) => setSmsOptIn(e.target.checked)}
+              disabled={!phone.trim()}
+              className="mt-0.5 h-4 w-4 rounded border-border accent-pink disabled:opacity-50"
+            />
+            <span>
+              It's OK to text me follow-ups about my plan and Hartford updates. Msg/data rates may apply.
+              {!phone.trim() && <span className="block text-[11px] italic">Add a cell phone above to enable.</span>}
+            </span>
+          </label>
+        )}
         <PrivacyNote />
         {error && <p className="text-[13px] text-destructive">{error}</p>}
         <button

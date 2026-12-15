@@ -517,8 +517,9 @@ Cut-over copies the latest data across one final time and points the public at t
     - **Drafted in December 2026** (`src/routes/privacy.tsx`) from what the code and database do. It's linked from the footer, the sign-up form, Your Life and About. Tick this step once an NAACP leader has approved the wording.
     - Open items the draft turned up:
         - Fixed December 15 (#100): deleting an account now also deletes that person's `user_events` and survey response rows. To delete an account, use Supabase's **Authentication** page; the app has no button for it.
-        - Fixed December 15 (#100): people can change their email choice in Your Profile. Choosing "Yes" and then signing up with Google still doesn't save the choice.
+        - Fixed December 15 (#100): people can change their email choice in Your Profile. Signing up with Google keeps the choice too (#101).
         - Nothing is deleted on a schedule. Decide how long to keep address lookups and survey summaries.
+        - Texts are hidden until a texting service is connected (#103). To turn them on, set `TEXTING_AVAILABLE` in `src/lib/texting.ts` to true, and add texts and the service to the privacy policy.
 - [ ] **Publish the Google sign-in app in Google Cloud.** Until then it stays in Testing, and only listed test users can use Google sign-in. Do this once the subdomain and the privacy page are live. In the Google Cloud console, under the project email, open **Google Auth Platform**:
     1. On the **Branding** page, set the app home page to `https://hartford.wakeupwednesday.org`, add the privacy policy link, and add `wakeupwednesday.org` to **Authorized domains**.
     2. Click **Publish app** (on the **Audience** page in current versions of the console).

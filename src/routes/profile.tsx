@@ -9,8 +9,10 @@ import { BackLink } from "@/components/BackLink";
 import { AppShell } from "@/components/AppShell";
 import { ScriptWord } from "@/components/ScriptWord";
 import { useAuth } from "@/hooks/use-auth";
+import { supabase } from "@/integrations/supabase/client";
 import { getMyProfile, updateMyProfile } from "@/lib/profile.functions";
 import { checkIsAdmin } from "@/lib/admin.functions";
+import { TEXTING_AVAILABLE } from "@/lib/texting";
 
 export const Route = createFileRoute("/profile")({
   head: () => ({
@@ -69,8 +71,23 @@ function ProfilePage() {
   const [languagePref, setLanguagePref] = useState("en");
   const [phone, setPhone] = useState("");
   const [smsAlerts, setSmsAlerts] = useState(false);
+  // null until we've read their saved choice, so saving can't overwrite it.
+  const [emailUpdates, setEmailUpdates] = useState<boolean | null>(null);
   const [savingPhone, setSavingPhone] = useState(false);
-  
+
+  // Sign-up saves this choice on the account itself, not in the profile. Read
+  // it from the server, since it may have been changed on another device.
+  const accountId = isAnonymous ? undefined : user?.id;
+  useEffect(() => {
+    if (!accountId) return;
+    let cancelled = false;
+    void supabase.auth.getUser().then(({ data: fresh }) => {
+      if (!cancelled && fresh.user) setEmailUpdates(fresh.user.user_metadata?.opt_in_updates === true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [accountId]);
 
   useEffect(() => {
     if (data?.profile) {
@@ -103,6 +120,10 @@ function ProfilePage() {
     setSavingPhone(true);
     try {
       await saveProfile({ data: { first_name: firstName.trim() || null, last_name: lastName.trim() || null, language_pref: languagePref, sms_alerts: smsAlerts, phone: e164Phone } });
+      if (emailUpdates !== null) {
+        const { error } = await supabase.auth.updateUser({ data: { opt_in_updates: emailUpdates } });
+        if (error) throw new Error("We saved your profile, but not your email choice. Please try again.");
+      }
       await qc.invalidateQueries({ queryKey: ["my-profile"] });
       toast.success("Profile and contact info saved.");
     } catch (err) {
@@ -210,6 +231,16 @@ function ProfilePage() {
                 className="w-full rounded-full border-[1.5px] border-pop-border bg-step-surface px-4 py-2.5 text-[14px] text-step-surface-muted"
               />
             </Field>
+            <label className="flex items-center gap-2.5">
+              <input
+                type="checkbox"
+                checked={emailUpdates === true}
+                disabled={emailUpdates === null}
+                onChange={(e) => setEmailUpdates(e.target.checked)}
+                className="h-4 w-4 rounded border-card-foreground/30 text-accent focus:ring-accent"
+              />
+              <span className="text-[13px] text-card-foreground">Send me NAACP resources and updates by email</span>
+            </label>
 
             <Field icon={Phone} label="Phone number" htmlFor="phone">
               <input
@@ -222,29 +253,28 @@ function ProfilePage() {
                 maxLength={14}
                 placeholder="(555) 123-4567"
                 aria-invalid={!phoneValid}
-                aria-describedby={!phoneValid ? "phone-error" : "phone-dev-note"}
+                aria-describedby={!phoneValid ? "phone-error" : undefined}
                 className={`w-full rounded-full border-[1.5px] bg-step-resource px-4 py-2.5 text-[14px] text-step-resource-foreground placeholder:text-step-resource-muted focus:outline-none focus:ring-2 focus:ring-primary/20 ${
                   phoneValid ? "border-pop-border focus:border-primary" : "border-destructive focus:border-destructive"
                 }`}
               />
             </Field>
-            <p id="phone-dev-note" className="text-[12px] italic text-muted-foreground">
-              development note: SMS provider needs to be connected
-            </p>
             {!phoneValid && (
               <p id="phone-error" className="text-[12px] text-destructive">
                 Please enter a 10-digit US phone number.
               </p>
             )}
-            <label className="flex items-center gap-2.5">
-              <input
-                type="checkbox"
-                checked={smsAlerts}
-                onChange={(e) => setSmsAlerts(e.target.checked)}
-                className="h-4 w-4 rounded border-card-foreground/30 text-accent focus:ring-accent"
-              />
-              <span className="text-[13px] text-card-foreground">Send me reminders and updates by text</span>
-            </label>
+            {TEXTING_AVAILABLE && (
+              <label className="flex items-center gap-2.5">
+                <input
+                  type="checkbox"
+                  checked={smsAlerts}
+                  onChange={(e) => setSmsAlerts(e.target.checked)}
+                  className="h-4 w-4 rounded border-card-foreground/30 text-accent focus:ring-accent"
+                />
+                <span className="text-[13px] text-card-foreground">Send me reminders and updates by text</span>
+              </label>
+            )}
 
             <Field icon={Globe} label="Preferred language (Spanish coming soon)" htmlFor="language_pref">
               <select

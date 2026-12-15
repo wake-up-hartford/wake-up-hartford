@@ -120,7 +120,7 @@ function PrivacyPage() {
           <li>To see how the site is used and make it better.</li>
           <li>To keep the site working and stop misuse.</li>
           <li>To sign you in and send emails about your account, such as a password reset.</li>
-          <li>To send you NAACP updates or texts, only if you check the box saying we can.</li>
+          <li>To send you NAACP updates by email, only if you check the box saying we can.</li>
         </ul>
       </Section>
 
@@ -187,7 +187,7 @@ function PrivacyPage() {
             and choose the trash can. This deletes the plan and its steps. To delete the survey summary behind it too, email us.
           </li>
           <li>
-            <Term>Change your details.</Term> Update your name, phone number, and whether we can email or text you in{" "}
+            <Term>Change your details.</Term> Update your name, phone number, and whether we can send you NAACP emails in{" "}
             <Link to="/profile" className="text-foreground underline">
               Your Profile
             </Link>
