@@ -12,6 +12,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { getMyProfile, updateMyProfile } from "@/lib/profile.functions";
 import { checkIsAdmin } from "@/lib/admin.functions";
+import { TEXTING_AVAILABLE } from "@/lib/texting";
 
 export const Route = createFileRoute("/profile")({
   head: () => ({
@@ -263,15 +264,17 @@ function ProfilePage() {
                 Please enter a 10-digit US phone number.
               </p>
             )}
-            <label className="flex items-center gap-2.5">
-              <input
-                type="checkbox"
-                checked={smsAlerts}
-                onChange={(e) => setSmsAlerts(e.target.checked)}
-                className="h-4 w-4 rounded border-card-foreground/30 text-accent focus:ring-accent"
-              />
-              <span className="text-[13px] text-card-foreground">Send me reminders and updates by text</span>
-            </label>
+            {TEXTING_AVAILABLE && (
+              <label className="flex items-center gap-2.5">
+                <input
+                  type="checkbox"
+                  checked={smsAlerts}
+                  onChange={(e) => setSmsAlerts(e.target.checked)}
+                  className="h-4 w-4 rounded border-card-foreground/30 text-accent focus:ring-accent"
+                />
+                <span className="text-[13px] text-card-foreground">Send me reminders and updates by text</span>
+              </label>
+            )}
 
             <Field icon={Globe} label="Preferred language (Spanish coming soon)" htmlFor="language_pref">
               <select
