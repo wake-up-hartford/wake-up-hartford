@@ -7,6 +7,7 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { BackLink } from "@/components/BackLink";
+import { NewPageIcon } from "@/components/NewPageIcon";
 import { AppShell, Card, SeverityPill } from "@/components/AppShell";
 import { ScriptWord } from "@/components/ScriptWord";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -15,6 +16,8 @@ import { BuildingStoryDialog } from "@/components/BuildingStoryDialog";
 import { useStoredAddress } from "@/lib/address-store";
 import { getCityDataDates, lookupHartfordAddress, suggestHartfordAddresses, type LookupResult } from "@/lib/address-lookup.functions";
 import { getOpenHomeReport, setOpenHomeReport } from "@/lib/back-trail";
+import { explorerBuildingUrl, explorerStreetUrl } from "@/lib/ctdata-ownership";
+import { findExplorerBuilding } from "@/lib/ctdata-ownership.functions";
 import { trackEvent } from "@/lib/track-event";
 
 const PickAddressMap = lazy(() =>
@@ -628,7 +631,7 @@ function buildingFacts(data: Found): string {
 }
 
 function LandlordCard({ data }: { data: Found }) {
-  const { owner, ownerSource, ownerMailingAddress } = data.address;
+  const { owner, ownerSource, ownerMailingAddress, ownerIsOrganization } = data.address;
   const p = data.portfolio;
   const severalOwners = (data.building?.ownerCount ?? 0) > 1;
   return (
@@ -676,6 +679,11 @@ function LandlordCard({ data }: { data: Found }) {
             </div>
           )}
 
+          {/* Companies and organizations only, so we don't send people to look up a neighbor who owns their home. */}
+          {owner && ownerIsOrganization && !severalOwners && (
+            <OwnershipExplorerLink address={data.address.display} />
+          )}
+
           <Link
             to="/landlord-letter"
             className="pop-btn mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-pink px-5 py-3.5 font-display text-[15px] font-bold uppercase tracking-wide text-primary-foreground transition-transform active:scale-[0.99]"
@@ -689,6 +697,42 @@ function LandlordCard({ data }: { data: Found }) {
         </div>
       </div>
     </Card>
+  );
+}
+
+// Opens the building in CTData's tool, or its street when we can't find the
+// building there.
+function OwnershipExplorerLink({ address }: { address: string }) {
+  const findBuilding = useServerFn(findExplorerBuilding);
+  const { data: listing, isPending } = useQuery({
+    queryKey: ["explorer-building", address],
+    queryFn: () => findBuilding({ data: { address } }),
+    staleTime: 60 * 60_000,
+    retry: false,
+  });
+  return (
+    <div className="mt-4">
+      <h3 className="font-display text-base leading-tight">Who's really behind this owner?</h3>
+      <p className="mt-1 text-sm text-card-foreground/80">
+        Landlords often own buildings through companies. CTData's free tool looks for the people behind them and other properties they may own.
+      </p>
+      <a
+        href={listing ? explorerBuildingUrl(listing) : explorerStreetUrl(address)}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="pop-btn mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-card px-5 py-2.5 text-[15px] font-semibold text-card-foreground"
+      >
+        See who's behind it <NewPageIcon className="h-4 w-4" />
+      </a>
+      <p className="mt-2 text-xs text-card-foreground/75">
+        {isPending
+          ? "Opens CTData's website."
+          : listing
+            ? `Opens CTData's page for this building, listed there as ${listing}.`
+            : "Opens CTData's page for this street. Find the building in the list and tap it. It may be under a range, like 106-108."}{" "}
+        Some matches are best guesses, so check before you act on them.
+      </p>
+    </div>
   );
 }
 

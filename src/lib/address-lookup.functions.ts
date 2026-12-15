@@ -32,6 +32,7 @@ export type LookupResult =
         // From the city's property records. Owners that are people are
         // included while SHOW_INDIVIDUAL_OWNER_MAILING_ADDRESSES is true.
         ownerMailingAddress: string | null;
+        ownerIsOrganization: boolean;
       };
       // From the city's parcel records; null when the address isn't matched to one.
       building: {
@@ -174,6 +175,7 @@ export const lookupHartfordAddress = createServerFn({ method: "POST" })
           addr.owner_source === "assessor" || addr.owner_source === "code_enforcement"
             ? addr.owner_source
             : null,
+        ownerIsOrganization: addr.owner_is_organization === true,
         ownerMailingAddress:
           addr.owner_is_organization || SHOW_INDIVIDUAL_OWNER_MAILING_ADDRESSES
             ? addr.owner_mailing_address
