@@ -132,7 +132,11 @@ function AboutPage() {
 
         <CollapsibleSection id="data" title="Data Sources & Methodology" open={!!openSections["data"]} onOpenChange={(open) => handleOpenChange("data", open)}>
           <p>
-            Building data (code violations, 311 complaints and owners) comes from City of Hartford Open Data and is refreshed every night. Neighborhood numbers come from the CT Data Collaborative, using the Census Bureau's 2024 estimates, which come out once a year. Resource listings come from{" "}
+            Building data (code violations, 311 complaints and owners) comes from{" "}
+            <a href="https://data.hartford.gov/" target="_blank" rel="noopener noreferrer" className="font-semibold underline underline-offset-2">
+              City of Hartford Open Data <NewPageIcon />
+            </a>{" "}
+            and is refreshed every night. Neighborhood numbers come from the CT Data Collaborative, using the Census Bureau's 2024 estimates, which come out once a year. Resource listings come from{" "}
             <a href={NAVIGATOR_URL} target="_blank" rel="noopener noreferrer" className="font-semibold underline underline-offset-2">
               Hartford Navigator <NewPageIcon />
             </a>{" "}
