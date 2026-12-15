@@ -1,13 +1,13 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { siteUrl } from "@/lib/site";
 import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { z } from "zod";
-import { BedDouble, ChevronLeft, Phone, ExternalLink, Search } from "lucide-react";
+import { BedDouble, Phone, ExternalLink, Search } from "lucide-react";
 import { useMemo, useState } from "react";
+import { BackLink } from "@/components/BackLink";
 import { AppShell, Card } from "@/components/AppShell";
 import { NewPageIcon } from "@/components/NewPageIcon";
 import { ScriptWord } from "@/components/ScriptWord";
-import { Button } from "@/components/ui/button";
 import { FIXED_RESOURCES, type FixedResource, type HelpNeed } from "@/data/fixed-resources";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
@@ -87,15 +87,7 @@ function FindHelpPage() {
 
   return (
     <AppShell>
-      <div className="mb-4">
-        <Link
-          to="/neighborhood-actions"
-          search={{ neighborhood }}
-          className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-        >
-          <ChevronLeft className="h-4 w-4" /> Back to actions
-        </Link>
-      </div>
+      <BackLink />
 
       <header className="mb-5">
         <p className="mb-1 text-[11px] font-bold uppercase tracking-[0.18em] text-pink">{tractLabel}</p>
@@ -198,14 +190,7 @@ function FindHelpPage() {
       )}
 
       <div className="mt-6">
-        <Link
-          to="/neighborhood-actions"
-          search={{ neighborhood }}
-        >
-          <Button variant="outline" size="sm">
-            <ChevronLeft className="mr-1.5 h-3.5 w-3.5" /> Back to all actions
-          </Button>
-        </Link>
+        <BackLink className="" />
       </div>
     </AppShell>
   );

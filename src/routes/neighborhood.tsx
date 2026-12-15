@@ -1,4 +1,6 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { zodValidator, fallback } from "@tanstack/zod-adapter";
+import { z } from "zod";
 import { siteUrl } from "@/lib/site";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
@@ -12,6 +14,7 @@ function SeverityIcon({ severity, className = "h-5 w-5" }: SeverityIconProps) {
   return <Minus className={className} aria-label="Neutral" />;
 }
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { BackLink } from "@/components/BackLink";
 import { AppShell, Card } from "@/components/AppShell";
 import { ScriptWord } from "@/components/ScriptWord";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -22,11 +25,22 @@ import { geocodeAddressToNeighborhood } from "@/lib/neighborhood-lookup.function
 import { suggestHartfordAddresses } from "@/lib/address-lookup.functions";
 import { TractStoryDialog } from "@/components/TractStoryDialog";
 import { shareOrCopy } from "@/lib/share";
+import { NEIGHBORHOOD_NAMES } from "@/data/hartford-neighborhood-data";
 import { trackEvent } from "@/lib/track-event";
 
 const HartfordNeighborhoodMap = lazy(() => import("@/components/HartfordNeighborhoodMap"));
 
+// The open report's neighborhood is in the web address, so links and the
+// browser's Back button return to it.
+const search = z.object({
+  neighborhood: fallback(z.string().optional(), undefined),
+});
+
+// The city and state rows are there to compare with, not to open.
+const REPORT_NEIGHBORHOODS = new Set(NEIGHBORHOOD_NAMES.filter((n) => n !== "Hartford" && n !== "Connecticut"));
+
 export const Route = createFileRoute("/neighborhood")({
+  validateSearch: zodValidator(search),
   head: () => ({
     meta: [
       { title: "Your Neighborhood — Wake Up Hartford" },
@@ -43,19 +57,26 @@ export const Route = createFileRoute("/neighborhood")({
   component: NeighborhoodPage,
 });
 
-type Neighborhood = { name: string; address: string };
+type Neighborhood = { name: string };
+type PickedNeighborhood = Neighborhood & { address: string };
 
 function NeighborhoodPage() {
   const { save } = useStoredAddress();
-  const [place, setPlace] = useState<Neighborhood | null>(null);
+  const { neighborhood } = Route.useSearch();
+  const nav = useNavigate();
+  const place = useMemo<Neighborhood | null>(
+    () => (neighborhood && REPORT_NEIGHBORHOODS.has(neighborhood) ? { name: neighborhood } : null),
+    [neighborhood],
+  );
+  const chooseAnother = () => void nav({ to: "/neighborhood", search: {} });
 
   const result = useMemo(
     () => (place ? buildNeighborhoodIndicators(place.name) : null),
     [place],
   );
 
-  const handleResolved = (n: Neighborhood) => {
-    setPlace(n);
+  const handleResolved = (n: PickedNeighborhood) => {
+    void nav({ to: "/neighborhood", search: { neighborhood: n.name } });
     save(n.address);
   };
 
@@ -67,15 +88,13 @@ function NeighborhoodPage() {
         {place ? (
           <button
             type="button"
-            onClick={() => setPlace(null)}
+            onClick={chooseAnother}
             className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
           >
             <ChevronLeft className="h-4 w-4" /> Choose another neighborhood
           </button>
         ) : (
-          <Link to="/dashboard" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-            <ChevronLeft className="h-4 w-4" /> Dashboard
-          </Link>
+          <BackLink to="/dashboard" className="" />
         )}
       </div>
 
@@ -160,7 +179,7 @@ function NeighborhoodPage() {
           <div className="mt-6 flex justify-center">
             <button
               type="button"
-              onClick={() => setPlace(null)}
+              onClick={chooseAnother}
               className="pop-btn inline-flex items-center gap-2 rounded-full bg-card px-4 py-2.5 text-sm font-semibold text-card-foreground"
             >
               <MapPin className="h-4 w-4" /> Choose another neighborhood
@@ -480,13 +499,13 @@ function escapeHtml(s: string) {
   return s.replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]!));
 }
 
-function NeighborhoodLookup({ onResolved }: { onResolved: (n: Neighborhood) => void }) {
+function NeighborhoodLookup({ onResolved }: { onResolved: (n: PickedNeighborhood) => void }) {
   const [street, setStreet] = useState("");
   const [city, setCity] = useState("Hartford");
   const [state, setState] = useState("CT");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<Neighborhood | null>(null);
+  const [result, setResult] = useState<PickedNeighborhood | null>(null);
   const [suggestOpen, setSuggestOpen] = useState(false);
   const [debounced, setDebounced] = useState("");
   const lookupAddress = useServerFn(geocodeAddressToNeighborhood);
@@ -516,7 +535,7 @@ function NeighborhoodLookup({ onResolved }: { onResolved: (n: Neighborhood) => v
         setError(resolved.error ?? "Couldn't find a Hartford neighborhood for that address.");
         return;
       }
-      const picked: Neighborhood = { name: resolved.neighborhood, address: resolved.address };
+      const picked: PickedNeighborhood = { name: resolved.neighborhood, address: resolved.address };
       setResult(picked);
       onResolved(picked);
     } catch {

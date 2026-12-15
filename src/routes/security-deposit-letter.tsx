@@ -98,8 +98,6 @@ ${today}
 
   return (
     <LetterPage
-      backTo="/home-actions"
-      backLabel="Back to Take Action"
       eyebrow="Tenant tools"
       title="Security Deposit Demand Letter"
       intro="Under Connecticut law, your landlord must return your security deposit, plus interest, within 21 days of receiving your written demand. Fill in the details below to generate your letter."

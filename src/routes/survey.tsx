@@ -2,8 +2,9 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { siteUrl } from "@/lib/site";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
-import { ChevronLeft, Send, CheckCircle2 } from "lucide-react";
+import { Send, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
+import { BackLink } from "@/components/BackLink";
 import { AppShell } from "@/components/AppShell";
 import { useAuth } from "@/hooks/use-auth";
 import { submitSurvey } from "@/lib/survey.functions";
@@ -175,9 +176,7 @@ function SurveyPage() {
   if (done) {
     return (
       <AppShell>
-        <Link to="/profile" className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-          <ChevronLeft className="h-4 w-4" /> Account
-        </Link>
+        <BackLink to="/profile" />
         <div className="mt-8 pop-card pop-pink rounded-2xl bg-card p-6 text-card-foreground text-center">
           <CheckCircle2 className="mx-auto h-10 w-10 text-accent" />
           <h1 className="mt-3 font-display text-2xl">Thank you</h1>
@@ -188,7 +187,7 @@ function SurveyPage() {
             to="/profile"
             className="mt-5 inline-flex items-center gap-2 rounded-xl bg-accent px-4 py-2 text-[14px] font-semibold text-accent-foreground shadow-soft hover:opacity-90"
           >
-            Back to account
+            Back to Your Profile
           </Link>
         </div>
       </AppShell>
@@ -200,9 +199,7 @@ function SurveyPage() {
 
   return (
     <AppShell>
-      <Link to="/profile" className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-        <ChevronLeft className="h-4 w-4" /> Account
-      </Link>
+      <BackLink to="/profile" />
       <h1 className="font-display text-3xl text-foreground">Quick survey</h1>
       <p className="mt-2 text-[14px] text-muted-foreground">
         4 questions, under 1 minute. Your feedback shapes this app.

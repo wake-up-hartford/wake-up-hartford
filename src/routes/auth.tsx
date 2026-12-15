@@ -1,11 +1,13 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { siteUrl } from "@/lib/site";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { ChevronLeft, MailCheck } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { BackLink } from "@/components/BackLink";
 import { AppShell } from "@/components/AppShell";
+import { useAuth } from "@/hooks/use-auth";
 import { claimGuestPlans } from "@/lib/stabilization-plan.functions";
 import wakeUpMovement from "@/assets/wake-up-movement.png";
 
@@ -104,6 +106,7 @@ const secondaryBtn =
 
 function AuthPage() {
   const nav = useNavigate();
+  const { user } = useAuth();
   const [view, setView] = useState<View>("choose");
   const [email, setEmail] = useState("");
   const [emailConfirm, setEmailConfirm] = useState("");
@@ -225,12 +228,8 @@ function AuthPage() {
   // everyone else to the page they were heading to (wuw:postAuthRedirect).
   const confirmRedirectUrl = (): string => window.location.origin + "/auth";
 
-  const peekPostAuthRedirect = (): string => {
-    if (typeof window === "undefined") return "/dashboard";
-    const target = window.localStorage.getItem("wuw:postAuthRedirect");
-    if (isValidPostAuthRedirect(target)) return target;
-    return "/dashboard";
-  };
+  // These pages send people without a session straight back here.
+  const needsSignIn = (path: string) => !user && /^\/(plans|profile|survey|admin)/.test(path);
 
   const handleGoogle = async () => {
     setError(null);
@@ -371,15 +370,7 @@ function AuthPage() {
   if (view === "pending") {
     return (
       <AppShell footer={false}>
-        <button
-          onClick={() => {
-            const target = peekPostAuthRedirect();
-            nav({ to: target });
-          }}
-          className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-        >
-          <ChevronLeft className="h-4 w-4" /> Back
-        </button>
+        <BackLink skip={needsSignIn} />
         <div className="pop-card pop-cyan mt-8 flex flex-col items-center rounded-2xl bg-card p-5 text-center text-card-foreground">
           <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-accent/20 text-accent">
             <MailCheck className="h-7 w-7" />
@@ -460,15 +451,7 @@ function AuthPage() {
   if (view === "choose") {
     return (
       <AppShell footer={false}>
-        <button
-          onClick={() => {
-            const target = peekPostAuthRedirect();
-            nav({ to: target });
-          }}
-          className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-        >
-          <ChevronLeft className="h-4 w-4" /> Back
-        </button>
+        <BackLink skip={needsSignIn} />
         <div className="mt-6 space-y-3">
           <h1 className="font-display text-3xl font-extrabold uppercase leading-none tracking-tight text-foreground">Sign In...</h1>
           <p className="text-[13px] leading-snug text-foreground/80">

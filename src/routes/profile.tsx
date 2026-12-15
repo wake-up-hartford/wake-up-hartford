@@ -3,8 +3,9 @@ import { siteUrl } from "@/lib/site";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { ChevronLeft, Save, User as UserIcon, Mail, Phone, Globe, FileText, MessageSquare, ChevronRight, ShieldCheck, CheckCircle, ArrowRight } from "lucide-react";
+import { Save, User as UserIcon, Mail, Phone, Globe, FileText, MessageSquare, ChevronRight, ShieldCheck, CheckCircle, ArrowRight } from "lucide-react";
 import { toast } from "sonner";
+import { BackLink } from "@/components/BackLink";
 import { AppShell } from "@/components/AppShell";
 import { ScriptWord } from "@/components/ScriptWord";
 import { useAuth } from "@/hooks/use-auth";
@@ -115,9 +116,7 @@ function ProfilePage() {
 
   return (
     <AppShell>
-      <Link to="/dashboard" className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-        <ChevronLeft className="h-4 w-4" /> Dashboard
-      </Link>
+      <BackLink to="/dashboard" />
       <h1 className="font-display text-3xl font-extrabold uppercase leading-none tracking-tight sm:text-4xl">
         Your
         <span className="ml-2 font-script normal-case text-pink">

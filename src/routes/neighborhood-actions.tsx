@@ -3,7 +3,6 @@ import { siteUrl } from "@/lib/site";
 import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { z } from "zod";
 import {
-  ChevronLeft,
   HandHeart,
   ClipboardList,
   PenLine,
@@ -13,6 +12,7 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { useMemo, type ComponentType } from "react";
+import { BackLink } from "@/components/BackLink";
 import { AppShell } from "@/components/AppShell";
 import { ScriptWord } from "@/components/ScriptWord";
 import { buildNeighborhoodIndicators } from "@/lib/neighborhood-indicators";
@@ -62,14 +62,7 @@ function ActionsPage() {
 
   return (
     <AppShell>
-      <div className="mb-4">
-        <Link
-          to="/neighborhood"
-          className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-        >
-          <ChevronLeft className="h-4 w-4" /> Back to report
-        </Link>
-      </div>
+      <BackLink to="/neighborhood" search={neighborhood ? { neighborhood } : {}} />
 
       <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">{label}</p>
       <h1 className="mt-1 font-display text-3xl font-extrabold uppercase leading-none tracking-tight sm:text-4xl">
