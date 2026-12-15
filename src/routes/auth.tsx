@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { siteUrl } from "@/lib/site";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { User } from "@supabase/supabase-js";
 import { useServerFn } from "@tanstack/react-start";
 import { ChevronLeft, MailCheck } from "lucide-react";
 import { toast } from "sonner";
@@ -199,23 +200,30 @@ function AuthPage() {
     return "/dashboard";
   };
 
+  // Moves any guest plan, then sends the person on. One sign-in can be noticed
+  // up to three ways (the two checks below and the password form), but this
+  // must run once: the first run uses up the saved destination, so a second
+  // would send them away from the page they wanted.
+  const finishing = useRef<Promise<void> | null>(null);
+  const finishSignIn = (signedIn: User): Promise<void> => {
+    finishing.current ??= (async () => {
+      await claimGuestPlansFor();
+      const target = await resolveDestinationForUser(signedIn.id, consumePostAuthRedirect());
+      await nav({ to: target, replace: true });
+      await saveHeldEmailChoice(signedIn);
+    })();
+    return finishing.current;
+  };
+
   useEffect(() => {
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
-      if (session && !session.user.is_anonymous) {
-        await claimGuestPlansFor();
-        const target = await resolveDestinationForUser(session.user.id, consumePostAuthRedirect());
-        nav({ to: target, replace: true });
-      }
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!session || session.user.is_anonymous) return;
+      // Wait until Supabase is done with this event: it can lock up if it's
+      // called again from inside its own listener.
+      setTimeout(() => void finishSignIn(session.user), 0);
     });
-    supabase.auth.getUser().then(async ({ data, error }) => {
-      if (!error && data.user && !data.user.is_anonymous) {
-        await claimGuestPlansFor();
-        const target = await resolveDestinationForUser(data.user.id, consumePostAuthRedirect());
-        await nav({ to: target, replace: true });
-        // After leaving this page: saving updates the session, which would
-        // make the listener above redirect again.
-        await saveHeldEmailChoice(data.user);
-      }
+    void supabase.auth.getUser().then(({ data, error }) => {
+      if (!error && data.user && !data.user.is_anonymous) void finishSignIn(data.user);
     });
     return () => subscription.unsubscribe();
   }, [nav]);
@@ -319,12 +327,7 @@ function AuthPage() {
           clearGuestClaim();
           throw error;
         }
-        await claimGuestPlansFor();
-        const uid = data.user?.id;
-        const target = uid
-          ? await resolveDestinationForUser(uid, consumePostAuthRedirect())
-          : consumePostAuthRedirect();
-        nav({ to: target, replace: true });
+        await finishSignIn(data.user);
       }
     } catch (err) {
       setError(friendlyAuthError(err, view === "signup" ? "signup" : "signin"));
