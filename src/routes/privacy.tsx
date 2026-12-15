@@ -187,11 +187,11 @@ function PrivacyPage() {
             and choose the trash can. This deletes the plan and its steps. To delete the survey summary behind it too, email us.
           </li>
           <li>
-            <Term>Change your details.</Term> Update your name, phone number and text choice in{" "}
+            <Term>Change your details.</Term> Update your name, phone number, and whether we can email or text you in{" "}
             <Link to="/profile" className="text-foreground underline">
               Your Profile
             </Link>
-            . To change your home address, or to stop NAACP emails, email us.
+            . To change your home address, email us.
           </li>
           <li>
             <Term>See or delete everything.</Term> Email <EmailLink /> from the address on your account. Ask for a copy of what we

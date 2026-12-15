@@ -496,7 +496,7 @@ function AuthPage() {
               <span>No, I do not want to receive resources and updates.</span>
             </label>
             <p className="text-[12px] leading-snug text-card-foreground/70">
-              Change choice anytime from your "You" settings.
+              You can change this anytime in Your Profile.
             </p>
             <PrivacyNote />
           </div>
@@ -734,7 +734,7 @@ function AuthPage() {
           <span>No, I do not want to receive resources and updates.</span>
         </label>
         <p className="text-[12px] leading-snug text-card-foreground/70">
-          You can change it anytime from your account settings.
+          You can change this anytime in Your Profile.
         </p>
         <label className={`flex items-start gap-2 text-[13px] leading-snug ${phone.trim() ? "text-card-foreground" : "text-card-foreground/60"}`}>
           <input

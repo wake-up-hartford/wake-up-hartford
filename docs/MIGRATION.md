@@ -516,8 +516,8 @@ Cut-over copies the latest data across one final time and points the public at t
     Ask Claude Code to draft the page from what the app actually collects and shares, then have an NAACP leader review it. Update the About page section to match, or link it to the new page.
     - **Drafted in December 2026** (`src/routes/privacy.tsx`) from what the code and database do. It's linked from the footer, the sign-up form, Your Life and About. Tick this step once an NAACP leader has approved the wording.
     - Open items the draft turned up:
-        - Deleting an account removes the profile, plans and survey summaries, but not that person's `user_events` or `app_usage_survey_responses` rows. Until that's fixed, delete those by hand when someone asks for everything to be deleted.
-        - The sign-up form says people can change their email choice in account settings, but Your Profile has no control for it.
+        - Fixed December 15 (#100): deleting an account now also deletes that person's `user_events` and survey response rows. To delete an account, use Supabase's **Authentication** page; the app has no button for it.
+        - Fixed December 15 (#100): people can change their email choice in Your Profile. Choosing "Yes" and then signing up with Google still doesn't save the choice.
         - Nothing is deleted on a schedule. Decide how long to keep address lookups and survey summaries.
 - [ ] **Publish the Google sign-in app in Google Cloud.** Until then it stays in Testing, and only listed test users can use Google sign-in. Do this once the subdomain and the privacy page are live. In the Google Cloud console, under the project email, open **Google Auth Platform**:
     1. On the **Branding** page, set the app home page to `https://hartford.wakeupwednesday.org`, add the privacy policy link, and add `wakeupwednesday.org` to **Authorized domains**.
