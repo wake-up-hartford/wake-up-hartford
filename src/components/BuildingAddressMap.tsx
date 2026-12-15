@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { MapContainer, TileLayer, Marker, useMap, useMapEvents } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { EndZoomOnLeave } from "@/components/EndZoomOnLeave";
 import iconUrl from "leaflet/dist/images/marker-icon.png";
 import iconRetinaUrl from "leaflet/dist/images/marker-icon-2x.png";
 import shadowUrl from "leaflet/dist/images/marker-shadow.png";
@@ -128,6 +129,7 @@ export function PickAddressMap({ onPick }: { onPick: (address: string) => void }
           keyboard
           keyboardPanDelta={80}
         >
+          <EndZoomOnLeave />
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -216,6 +218,7 @@ export function AddressLocationMap({ address }: { address: string }) {
         doubleClickZoom={false}
         zoomControl={false}
       >
+        <EndZoomOnLeave />
         <TileLayer
           attribution='&copy; OpenStreetMap'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"

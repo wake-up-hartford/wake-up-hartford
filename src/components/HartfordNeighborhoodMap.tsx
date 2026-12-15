@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { MapContainer, TileLayer, GeoJSON, useMap } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { EndZoomOnLeave } from "@/components/EndZoomOnLeave";
 import type { Feature, FeatureCollection, Geometry } from "geojson";
 import geojsonRaw from "@/data/hartford-neighborhoods.geojson?raw";
 import { Button } from "@/components/ui/button";
@@ -138,6 +139,7 @@ export default function HartfordNeighborhoodMap({
           keyboard
           keyboardPanDelta={80}
         >
+          <EndZoomOnLeave />
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
