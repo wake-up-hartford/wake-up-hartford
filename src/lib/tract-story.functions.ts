@@ -83,7 +83,7 @@ export const generateTractStory = createServerFn({ method: "POST" })
       .map((i) => {
         // Comparisons in the indicator payload are always against Connecticut.
         // Only include them when the tract is actually in CT.
-        const cmp = isCT && i.stateAverage ? ` (CT average: ${i.stateAverage.value})` : "";
+        const cmp = isCT && i.stateAverage ? ` (CT average: ${i.stateAverage.value}. Comparison: ${i.stateAverage.label})` : "";
         return `- ${i.label}: ${i.value} [${i.severity}]${cmp}${i.note ? ` — ${i.note}` : ""}`;
       })
       .join("\n");
@@ -100,7 +100,7 @@ export const generateTractStory = createServerFn({ method: "POST" })
 
     const closingLine = data.tone === "direct"
       ? `End with one short paragraph — 2 or 3 sentences — naming the numbers that stand out most. No pep talk, and no advice.`
-      : `End with one short paragraph — 2 or 3 sentences — naming the strongest numbers here and the ones furthest behind. Keep it respectful, not preachy, and don't suggest what people should do.`;
+      : `End with one short paragraph — 2 or 3 sentences — naming the numbers that are clearly better or clearly worse than Connecticut. Keep it respectful, not preachy, and don't suggest what people should do.`;
 
     const languageLine =
       data.language === "es"
@@ -114,7 +114,9 @@ ${toneLine}
 ${STORY_FACT_RULES}
 ${TRACT_RULES}
 Skip hedge phrases like "according to the data." Just say what the numbers show.
-When a number is far from the Connecticut average, say it plainly (e.g. "way higher than most of CT").
+Call a number higher, lower, better or worse than Connecticut only when its comparison says so. If the comparison says the gap is too small to be sure about, give both numbers and say they're too close to call.
+Don't say how big a gap is: no "way higher," "double" or number of points.
+The word in brackets is our own rating. Never mention it.
 Third person. No "we," "us," or "our" — you're an outsider summarizing, not a neighbor.
 Do NOT use fancy or literary phrasing ("paints a picture," "tells a story," "woven into," "the fabric of").
 ${closingLine}

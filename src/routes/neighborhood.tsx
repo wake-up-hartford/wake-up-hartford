@@ -4,7 +4,7 @@ import { z } from "zod";
 import { siteUrl } from "@/lib/site";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronLeft, TrendingUp, DollarSign, Home as HomeIcon, Printer, Share2, Play, MapPin, Search, Loader2, Megaphone, ArrowRight, ShieldCheck, AlertTriangle, AlertOctagon, Minus, Mail, MessageSquare } from "lucide-react";
+import { ChevronLeft, MapPin, Search, Loader2, Megaphone, ArrowRight, ShieldCheck, AlertTriangle, AlertOctagon, Minus } from "lucide-react";
 
 type SeverityIconProps = { severity: Indicator["severity"] | null; className?: string };
 function SeverityIcon({ severity, className = "h-5 w-5" }: SeverityIconProps) {
@@ -18,13 +18,12 @@ import { BackLink } from "@/components/BackLink";
 import { AppShell, Card } from "@/components/AppShell";
 import { ScriptWord } from "@/components/ScriptWord";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Button } from "@/components/ui/button";
 import { useStoredAddress } from "@/lib/address-store";
 import { buildNeighborhoodIndicators, DATA_SOURCE_LABEL, type Indicator } from "@/lib/neighborhood-indicators";
 import { geocodeAddressToNeighborhood } from "@/lib/neighborhood-lookup.functions";
 import { suggestHartfordAddresses } from "@/lib/address-lookup.functions";
 import { TractStoryDialog } from "@/components/TractStoryDialog";
-import { shareOrCopy } from "@/lib/share";
+import { PrintCard } from "@/components/PrintCard";
 import { NEIGHBORHOOD_NAMES } from "@/data/hartford-neighborhood-data";
 import { trackEvent } from "@/lib/track-event";
 
@@ -137,7 +136,7 @@ function NeighborhoodPage() {
         <>
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Hartford neighborhood</p>
           <h1 className="mt-1 font-display text-3xl font-extrabold uppercase leading-none tracking-tight text-foreground sm:text-4xl">{place.name}</h1>
-          <p className="mt-2 text-[13px] leading-snug text-foreground/80">How {place.name} compares with Connecticut. Red marks show where it's been left behind, not where its people fell short. Data: CT Data Collaborative, 2024 Census estimates.</p>
+          <p className="mt-2 text-[13px] leading-snug text-foreground/80">How {place.name} compares with Connecticut. Red marks show where it's been left behind, not where its people fell short. Data: CT Data Collaborative, 2024 American Community Survey 5-Year Estimates.</p>
 
 
           {indicators.length > 0 && (
@@ -155,24 +154,10 @@ function NeighborhoodPage() {
             </Card>
           )}
 
-          <Tabs defaultValue="story" className="mt-5 w-full">
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">3 ways to view Neighborhood data</p>
-            <TabsList className="grid h-auto w-full grid-cols-3 gap-1 rounded-full border-[1.5px] border-pop-border bg-step-surface p-1">
-              <TabsTrigger value="story" className="rounded-full py-1.5 text-[11px] font-semibold uppercase tracking-wide text-step-surface-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">Report Card</TabsTrigger>
-              <TabsTrigger value="share" className="rounded-full py-1.5 text-[11px] font-semibold uppercase tracking-wide text-step-surface-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">Share</TabsTrigger>
-              <TabsTrigger value="print" className="rounded-full py-1.5 text-[11px] font-semibold uppercase tracking-wide text-step-surface-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">Print</TabsTrigger>
-            </TabsList>
-
-            <TabsContent value="story" className="mt-4">
-              <NeighborhoodDetailed indicators={indicators} loading={false} />
-            </TabsContent>
-            <TabsContent value="share" className="mt-4">
-              <NeighborhoodShare place={place} indicators={indicators} />
-            </TabsContent>
-            <TabsContent value="print" className="mt-4">
-              <NeighborhoodPrint place={place} indicators={indicators} />
-            </TabsContent>
-          </Tabs>
+          <div className="mt-5">
+            <NeighborhoodDetailed indicators={indicators} loading={false} />
+          </div>
+          {indicators.length > 0 && <NeighborhoodPrint place={place} indicators={indicators} />}
 
           <TakeAction place={place} />
 
@@ -213,9 +198,9 @@ function cardStyle(s: Indicator["severity"]): { className: string; style?: React
 function SeverityLegend() {
   const items = [
     { dot: "bg-success", label: "Green", desc: "On par with or better than CT average" },
-    { dot: "bg-warning", label: "Yellow", desc: "Worth watching — notably off the CT average" },
-    { dot: "bg-destructive", label: "Red", desc: "Concern — significantly worse than CT average" },
-    { dot: "bg-muted-foreground/60", label: "Gray", desc: "No comparison available" },
+    { dot: "bg-warning", label: "Yellow", desc: "Worth watching — somewhat worse than the CT average, or too close to be sure" },
+    { dot: "bg-destructive", label: "Red", desc: "Concern — clearly worse than the CT average" },
+    { dot: "bg-muted-foreground/60", label: "Gray", desc: "For information only — not rated" },
   ];
   return (
     <Card className="pop-cyan">
@@ -261,6 +246,7 @@ function NeighborhoodDetailed({ indicators, loading }: { indicators: Indicator[]
         <h3 className="mb-2 font-display text-lg text-card-foreground">Where data comes from</h3>
         <p className="text-sm leading-relaxed text-muted-foreground">
           Numbers are supplied by the CT Data Collaborative, who aggregate the US Census Bureau's American Community Survey (ACS 5-year, 2024) to Hartford's 17 neighborhoods. Comparisons are against the Connecticut statewide figure.
+          These are survey estimates, so they have a margin of error. We say a rate or share is higher or lower than Connecticut's, or mark it red, only when the gap is bigger than that margin. Neighborhood income is a range and comes without one.
           "Watch" or "Concern" doesn't mean a neighborhood is bad — it flags something worth knowing about and
           talking through on Wake Up Wednesday.
         </p>
@@ -269,131 +255,9 @@ function NeighborhoodDetailed({ indicators, loading }: { indicators: Indicator[]
   );
 }
 
-function slideBg(s: Indicator["severity"] | null): React.CSSProperties {
-  if (s === "good") return { background: "linear-gradient(135deg, oklch(0.45 0.13 155), oklch(0.38 0.11 155))" };
-  if (s === "watch") return { background: "linear-gradient(135deg, oklch(0.55 0.14 70), oklch(0.45 0.12 65))" };
-  if (s === "concern") return { background: "linear-gradient(135deg, oklch(0.45 0.18 27), oklch(0.38 0.16 25))" };
-  return {};
-}
-
-function NeighborhoodShare({ place, indicators }: { place: Neighborhood; indicators: Indicator[] }) {
-  const slides = [
-    { eyebrow: "Wake Up Hartford", title: `See the story of ${place.name}, told in data.`, body: "Hartford, Connecticut", compare: null as string | null, severity: null as Indicator["severity"] | null },
-    ...indicators.map((ind) => ({
-      eyebrow: ind.label,
-      title: ind.value,
-      body: ind.note,
-      compare: ind.stateAverage?.label ?? null,
-      severity: ind.key === "population" ? null : ind.severity,
-    })),
-  ];
-  const [i, setI] = useState(0);
-  const slide = slides[i] ?? slides[0];
-  const [shareStatus, setShareStatus] = useState<null | "copied" | "error">(null);
-
-  const handleShare = async () => {
-    const concerns = indicators.filter((c) => c.severity === "concern").map((c) => c.label).join(", ");
-    const text = `${place.name} — ${concerns ? `concerns: ${concerns}.` : "neighborhood report card."} See more on Wake Up Hartford.`;
-    const result = await shareOrCopy({ title: "Wake Up Hartford", text });
-    if (result) {
-      setShareStatus(result);
-      setTimeout(() => setShareStatus(null), 2500);
-    }
-  };
-
-  const tintStyle = slideBg(slide.severity);
-  const hasTint = Boolean(slide.severity);
-
-  return (
-    <div className="space-y-3">
-      <div
-        className={`pop-card pop-pink aspect-square overflow-hidden rounded-2xl p-6 ${hasTint ? "text-primary-foreground" : "bg-gradient-to-br from-primary to-primary/80 text-primary-foreground"}`}
-        style={tintStyle}
-      >
-        <div className="flex h-full flex-col">
-          <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.2em] opacity-70">
-            <span>{slide.eyebrow}</span>
-            <span>{i + 1} / {slides.length}</span>
-          </div>
-          <div className="flex flex-1 flex-col justify-center min-h-0 overflow-hidden">
-            {slide.severity && (
-              <SeverityIcon severity={slide.severity} className="mb-2 h-8 w-8 opacity-90" />
-            )}
-            <p className="font-display text-3xl leading-tight break-words sm:text-4xl">{slide.title}</p>
-            <p className="mt-3 text-sm leading-relaxed opacity-90 break-words sm:text-base">{slide.body}</p>
-            {slide.compare && (
-              <p className="mt-3 inline-flex items-center gap-1.5 self-start rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold leading-snug break-words sm:text-sm">
-                {slide.severity && <SeverityIcon severity={slide.severity} className="h-3.5 w-3.5 shrink-0" />}
-                <span className="break-words">{slide.compare}</span>
-              </p>
-            )}
-          </div>
-          <p className="text-[10px] uppercase tracking-wider opacity-60">naacp greater hartford · wake up hartford</p>
-        </div>
-      </div>
-
-
-
-      <div className="flex items-center justify-between gap-2">
-        <button
-          type="button"
-          aria-label="Previous slide"
-          onClick={() => setI((x) => (x - 1 + slides.length) % slides.length)}
-          className="pop-btn inline-flex min-h-11 items-center gap-1.5 rounded-full bg-card px-4 py-2 text-sm font-semibold text-card-foreground"
-        >
-          <Play className="h-3.5 w-3.5 rotate-180" /> Prev
-        </button>
-        <button
-          type="button"
-          aria-label="Next slide"
-          onClick={() => setI((x) => (x + 1) % slides.length)}
-          className="pop-btn inline-flex min-h-11 items-center gap-1.5 rounded-full bg-card px-4 py-2 text-sm font-semibold text-card-foreground"
-        >
-          <Play className="h-3.5 w-3.5" /> Next
-        </button>
-      </div>
-
-      {(() => {
-        const concerns = indicators.filter((c) => c.severity === "concern").map((c) => c.label).join(", ");
-        const text = `${place.name} — ${concerns ? `concerns: ${concerns}.` : "neighborhood report card."} See more on Wake Up Hartford.`;
-        const url = typeof window !== "undefined" ? window.location.href : "";
-        const payload = `${text}\n${url}`;
-        const sms = `sms:?&body=${encodeURIComponent(payload)}`;
-        const mailto = `mailto:?subject=${encodeURIComponent("Wake Up Hartford — " + place.name)}&body=${encodeURIComponent(payload)}`;
-        return (
-          <div className="grid grid-cols-2 gap-2">
-            <a
-              href={sms}
-              className="pop-btn inline-flex items-center justify-center gap-2 rounded-full bg-accent px-4 py-3 text-sm font-semibold text-accent-foreground"
-            >
-              <MessageSquare className="h-4 w-4" />
-              Text this
-            </a>
-            <a
-              href={mailto}
-              className="pop-btn inline-flex items-center justify-center gap-2 rounded-full bg-gold px-4 py-3 text-sm font-semibold text-gold-foreground"
-            >
-              <Mail className="h-4 w-4" />
-              Email this
-            </a>
-          </div>
-        );
-      })()}
-
-      <Button onClick={handleShare} variant="outline" className="w-full" size="lg">
-        <Share2 className="h-4 w-4" />
-        {shareStatus === "copied" ? "Copied to clipboard!" : shareStatus === "error" ? "Couldn't copy — try selecting manually" : "More share options"}
-      </Button>
-      <p className="text-center text-xs text-muted-foreground">
-        Auto-generated cards you can post to Instagram, Facebook, or send to a neighbor.
-      </p>
-    </div>
-  );
-}
-
 function NeighborhoodPrint({ place, indicators }: { place: Neighborhood; indicators: Indicator[] }) {
   const handlePrint = async () => {
-    const shareUrl = `${window.location.origin}/neighborhood`;
+    const shareUrl = `${window.location.origin}/neighborhood?neighborhood=${encodeURIComponent(place.name)}`;
     let qrDataUrl = "";
     try {
       const QRCode = (await import("qrcode")).default;
@@ -454,44 +318,11 @@ function NeighborhoodPrint({ place, indicators }: { place: Neighborhood; indicat
   };
 
   return (
-    <div className="space-y-4">
-      <Card className="pop-purple">
-        <div className="flex items-start gap-3">
-          <Printer className="mt-0.5 h-5 w-5 text-primary" />
-          <div className="flex-1">
-            <h2 className="font-display text-xl leading-tight text-card-foreground">Printable PDF report</h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              A one-page neighborhood summary — perfect for handing to a neighbor, council member, or community meeting.
-            </p>
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={handlePrint}
-          disabled={indicators.length === 0}
-          className="pop-btn mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-pink px-5 py-3.5 font-display text-[15px] font-bold uppercase tracking-wide text-primary-foreground transition-transform active:scale-[0.99] disabled:opacity-60"
-        >
-          <Printer className="h-4 w-4" /> Open print preview
-        </button>
-        <p className="mt-2 text-center text-xs text-muted-foreground">
-          In the print dialog, choose <strong>Save as PDF</strong> to download a copy.
-        </p>
-      </Card>
-
-      <Card className="pop-orange">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Preview</p>
-        <h3 className="mt-2 font-display text-lg text-card-foreground">{place.name}</h3>
-        <p className="text-xs text-muted-foreground">Hartford, Connecticut</p>
-        <ul className="mt-3 space-y-1.5 text-xs">
-          {indicators.map((ind) => (
-            <li key={ind.key} className="flex items-center justify-between gap-2 text-card-foreground">
-              <span><strong>{ind.value}</strong> · {ind.label}</span>
-              <span className="text-muted-foreground capitalize">{ind.severity}</span>
-            </li>
-          ))}
-        </ul>
-      </Card>
-    </div>
+    <PrintCard
+      className="mt-4"
+      body="A one-page summary to hand to a neighbor, a council member or a community meeting."
+      onPrint={handlePrint}
+    />
   );
 }
 
@@ -685,7 +516,7 @@ function TakeAction({ place }: { place: Neighborhood }) {
         <div className="flex-1">
           <h3 className="font-display text-xl leading-tight">Ready to do something?</h3>
           <p className="mt-1 text-sm text-card-foreground/80">
-            Find help, email your rep, or share this report — tailored to what this neighborhood needs most.
+            Find help, contact your state legislator or start a 30-Day Plan.
           </p>
           <Link
             to="/neighborhood-actions"

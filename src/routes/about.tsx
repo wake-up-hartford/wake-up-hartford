@@ -136,7 +136,7 @@ function AboutPage() {
             <a href="https://data.hartford.gov/" target="_blank" rel="noopener noreferrer" className="font-semibold underline underline-offset-2">
               City of Hartford Open Data <NewPageIcon />
             </a>{" "}
-            and is refreshed every night. Neighborhood numbers come from the CT Data Collaborative, using the Census Bureau's 2024 estimates, which come out once a year. Resource listings come from{" "}
+            and is refreshed every night. Neighborhood numbers come from the CT Data Collaborative, using the Census Bureau's 2024 American Community Survey 5-Year Estimates, which come out once a year. Resource listings come from{" "}
             <a href={NAVIGATOR_URL} target="_blank" rel="noopener noreferrer" className="font-semibold underline underline-offset-2">
               Hartford Navigator <NewPageIcon />
             </a>{" "}
