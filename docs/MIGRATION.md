@@ -368,6 +368,15 @@ The first review, on November 19, found:
   - A guest who leaves a shared computer without signing out leaves their session in the browser. Phase 7 adds a "This isn't my computer / Start over" button for this.
   - Any signed-in user can check whether a given account ID is an admin. Nothing else is revealed, and IDs are random.
 
+The second review, on December 16, found no way to see another person's data and no secret keys in the site's files. It led to these changes:
+
+- **Daily limits** on plans, stories and audio are now counted in `paid_feature_uses`, a table only the server can use. Run its migration (`20261216180000_paid_feature_limits.sql`) **before** merging the code, or plans, stories and audio will stop working.
+- **Other sites can't show ours in a frame** (headers in `src/server.ts`).
+- **Error logs no longer include a plan's text.**
+- **Address searches have a length limit**, and packages with known problems were updated where possible.
+
+Still to do: CAPTCHA (Phase 8), Dependabot alerts in GitHub, and Supabase's Security Advisor. Turn CAPTCHA on in Supabase only after the code for it is live, or sign-ins will stop working.
+
 Run the review again after any change to the database's access rules, and before cut-over.
 
 ## Phase 5: Put the new copy online (2–4 hours)

@@ -23,6 +23,7 @@ import { BackLink } from "@/components/BackLink";
 import { AppShell } from "@/components/AppShell";
 import { CrisisHelp } from "@/components/CrisisHelp";
 import { crisisItems, mentionsSelfHarm, type CrisisId } from "@/lib/crisis-help";
+import { clearSurveyAnswers, readSurveyAnswers, saveSurveyAnswers } from "@/lib/survey-answers";
 import { ScriptWord } from "@/components/ScriptWord";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
@@ -513,8 +514,6 @@ function keepCurrentAnswers(saved: Answers): Answers {
 
 /* ---------- Top component ---------- */
 
-const LIFE_STATE_KEY = "wuw:life:pendingSurvey";
-
 function LifePage() {
   const [stage, setStage] = useState<"intro" | "survey" | "summary">("intro");
   const [answers, setAnswers] = useState<Answers>({});
@@ -526,7 +525,7 @@ function LifePage() {
     if (restored) return;
     if (typeof window === "undefined") return;
     try {
-      const raw = window.localStorage.getItem(LIFE_STATE_KEY);
+      const raw = readSurveyAnswers();
       if (raw) {
         const parsed = JSON.parse(raw) as { answers?: Answers; stage?: "intro" | "survey" | "summary" };
         if (parsed.answers) setAnswers(keepCurrentAnswers(parsed.answers));
@@ -542,16 +541,16 @@ function LifePage() {
   useEffect(() => {
     if (!restored || typeof window === "undefined") return;
     if (stage === "intro" && Object.keys(answers).length === 0) {
-      window.localStorage.removeItem(LIFE_STATE_KEY);
+      clearSurveyAnswers();
       return;
     }
-    window.localStorage.setItem(LIFE_STATE_KEY, JSON.stringify({ answers, stage }));
+    saveSurveyAnswers(JSON.stringify({ answers, stage }));
   }, [answers, stage, restored]);
 
 
 
   return (
-    <AppShell>
+    <AppShell quickLeave>
       {stage === "intro" && (
         <BackLink to="/dashboard" />
       )}
@@ -645,6 +644,9 @@ function IntroScreen({ onBegin }: { onBegin: () => void }) {
       >
         Click to Start Survey <ArrowRight className="h-5 w-5" />
       </button>
+      <p className="mt-4 text-[13px] leading-relaxed text-foreground/80">
+        <strong className="font-semibold text-foreground">Sharing this phone or computer?</strong> Tap Leave page at the top at any time. It clears your survey answers and opens Google. It can't clear your browser history or delete a plan you made. To remove everything from this device, choose Start over in the menu.
+      </p>
 
       <div className="pop-card pop-orange mt-6 rounded-2xl bg-card p-5">
         <h2 className="font-display text-lg leading-tight text-card-foreground">
@@ -1124,6 +1126,7 @@ function PlanGenerator({
           },
         },
       });
+      clearSurveyAnswers(); // the plan has what they need now
       nav({ to: "/plan/$planId", params: { planId: result.planId } });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Couldn't generate your plan.");
@@ -1133,7 +1136,7 @@ function PlanGenerator({
   };
 
   return (
-    <div id="tailor-plan" className="pop-card pop-cyan mb-5 scroll-mt-6 rounded-2xl bg-card p-5">
+    <div id="tailor-plan" className="pop-card pop-cyan mb-5 scroll-mt-20 rounded-2xl bg-card p-5">
       <h2 className="font-display text-[18px] leading-tight text-card-foreground">
         Step 2: A few details for your plan
       </h2>

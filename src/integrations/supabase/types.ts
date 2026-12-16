@@ -559,6 +559,27 @@ export type Database = {
         }
         Relationships: []
       }
+      paid_feature_uses: {
+        Row: {
+          feature: string
+          id: number
+          used_at: string
+          user_id: string | null
+        }
+        Insert: {
+          feature: string
+          id?: never
+          used_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          feature?: string
+          id?: never
+          used_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       user_events: {
         Row: {
           created_at: string
@@ -609,6 +630,18 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      claim_paid_use: {
+        Args: {
+          feature_name: string
+          person: string
+          person_limit: number
+          site_limit: number
+        }
+        Returns: {
+          result: string
+          use_id: number | null
+        }[]
+      }
       get_public_stats: {
         Args: never
         Returns: {

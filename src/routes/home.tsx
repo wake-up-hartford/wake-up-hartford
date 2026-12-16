@@ -234,6 +234,7 @@ function HomePage() {
                       <Search className="h-5 w-5 shrink-0 text-muted-foreground" />
                       <input
                         id="addr"
+                        maxLength={200}
                         value={query}
                         onChange={(e) => { setQuery(e.target.value); setSuggestOpen(true); }}
                         onFocus={handleFocus}

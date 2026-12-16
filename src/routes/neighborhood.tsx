@@ -570,6 +570,7 @@ function NeighborhoodLookup({ onResolved }: { onResolved: (n: PickedNeighborhood
         <div className="relative">
           <input
             id="lookup-street"
+            maxLength={120}
             type="text"
             value={street}
             onChange={(e) => { setStreet(e.target.value); setSuggestOpen(true); }}
@@ -606,6 +607,7 @@ function NeighborhoodLookup({ onResolved }: { onResolved: (n: PickedNeighborhood
           <label htmlFor="lookup-city" className="sr-only">City</label>
           <input
             id="lookup-city"
+            maxLength={60}
             type="text"
             value={city}
             onChange={(e) => setCity(e.target.value)}

@@ -76,12 +76,12 @@ function PlanPage() {
   const { collapsedWeeks, toggleWeekCollapse } = useAutoCollapseWeeks(steps);
 
   if (loading || isLoading) {
-    return <AppShell><p className="text-muted-foreground">Loading your plan…</p></AppShell>;
+    return <AppShell quickLeave><p className="text-muted-foreground">Loading your plan…</p></AppShell>;
   }
   if (error || !data || !plan) {
     const signedIn = !!user && !isAnonymous;
     return (
-      <AppShell>
+      <AppShell quickLeave>
         <p className="text-destructive mb-3">
           {(error as Error)?.message ?? "Couldn't load this plan."}
         </p>
@@ -129,7 +129,7 @@ function PlanPage() {
   };
 
   return (
-    <AppShell>
+    <AppShell quickLeave>
       <div id="print-plan">
       {/* The site header isn't printed, so the printed plan gets its own logo. */}
       <img
