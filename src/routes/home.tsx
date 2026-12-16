@@ -520,7 +520,7 @@ function DetailedReport({ data, onOpenAddress }: { data: Found; onOpenAddress: (
       <RecordsNote data={data} onOpenAddress={onOpenAddress} />
       <ExpandableIndicator
         value={c.violationsOpen}
-        label="Code violations"
+        label={c.violationsOpen === 1 ? "Code violation" : "Code violations"}
         sub={`${c.violationsClosed12mo} closed in last year`}
         severity={cvSeverity}
         pillText={`${c.violationsOpen} open`}
@@ -556,7 +556,7 @@ function DetailedReport({ data, onOpenAddress }: { data: Found; onOpenAddress: (
 
       <ExpandableIndicator
         value={c.complaints12mo}
-        label="311 complaints, last 12 months"
+        label={c.complaints12mo === 1 ? "311 complaint, last 12 months" : "311 complaints, last 12 months"}
         sub={c.topComplaintType ?? "None in the last 12 months"}
         severity={c.complaints12mo > 0 ? "watch" : "good"}
         pillText={data.hasRecords ? undefined : "none"}
@@ -768,10 +768,10 @@ function LandlordCard({ data }: { data: Found }) {
                 <Briefcase className="h-3.5 w-3.5" /> This owner's full Hartford portfolio
               </p>
               <div className="mt-2 grid grid-cols-2 gap-2 text-sm">
-                <PortfolioStat value={p.propertiesInHartford} label="properties" />
-                <PortfolioStat value={p.totalOpenViolations} label="open code violations" />
-                <PortfolioStat value={p.totalComplaints12mo} label="311 complaints, last yr" />
-                {p.totalUnits ? <PortfolioStat value={p.totalUnits} label="total units" /> : <PortfolioStatNA label="total units" />}
+                <PortfolioStat value={p.propertiesInHartford} label={p.propertiesInHartford === 1 ? "property" : "properties"} />
+                <PortfolioStat value={p.totalOpenViolations} label={p.totalOpenViolations === 1 ? "open code violation" : "open code violations"} />
+                <PortfolioStat value={p.totalComplaints12mo} label={p.totalComplaints12mo === 1 ? "311 complaint, last yr" : "311 complaints, last yr"} />
+                {p.totalUnits ? <PortfolioStat value={p.totalUnits} label={p.totalUnits === 1 ? "total unit" : "total units"} /> : <PortfolioStatNA label="total units" />}
               </div>
               <p className="mt-2 text-xs text-muted-foreground">Counts every Hartford property in the city's records with this exact owner name. A property with several addresses counts once.</p>
             </div>
