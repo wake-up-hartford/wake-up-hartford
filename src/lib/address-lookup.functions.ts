@@ -12,6 +12,17 @@ export { normalizeAddress };
 // Set to false to show company and organization addresses only.
 const SHOW_INDIVIDUAL_OWNER_MAILING_ADDRESSES = true;
 
+// True when the owner's mail goes to one of the property's own addresses in
+// Hartford. Only house numbers are compared, because the city's mailing
+// addresses spell streets differently ("115 N BEACON ST", "53 CLEVLAND AVE").
+function mailGoesToProperty(mailing: string, propertyAddresses: string[]): boolean {
+  const parts = mailing.toUpperCase().split(",").map((p) => p.trim());
+  if (!parts.includes("HARTFORD")) return false;
+  const houseNumber = (a: string) => a.match(/^\d+/)?.[0];
+  const numbers = new Set(propertyAddresses.map(houseNumber).filter(Boolean));
+  return parts.some((p) => numbers.has(houseNumber(p)));
+}
+
 function fmtDate(d: string | null | undefined): string {
   if (!d) return "";
   const dt = new Date(d);
@@ -33,6 +44,9 @@ export type LookupResult =
         // included while SHOW_INDIVIDUAL_OWNER_MAILING_ADDRESSES is true.
         ownerMailingAddress: string | null;
         ownerIsOrganization: boolean;
+        // False for a person who lives in their own single-family home. We
+        // don't show their mailing address or offer a letter to a landlord.
+        showLandlordContact: boolean;
       };
       // From the city's parcel records; null when the address isn't matched to one.
       building: {
@@ -49,6 +63,11 @@ export type LookupResult =
       };
       recentViolations: { date: string; description: string; status: "Open" | "Closed" }[];
       recent311: { date: string; type: string }[];
+      // False when the city has no code case or 311 request at this address.
+      hasRecords: boolean;
+      // Other addresses at the same property that do have records, or null if
+      // we couldn't check.
+      sameProperty: { address: string; violationsOpen: number; complaints12mo: number }[] | null;
       portfolio: {
         propertiesInHartford: number;
         totalOpenViolations: number;
@@ -122,45 +141,56 @@ export const lookupHartfordAddress = createServerFn({ method: "POST" })
     let topN = 0;
     for (const [t, n] of typeCounts) if (n > topN) { top = t; topN = n; }
 
+    // The city may file a property's records under any of its addresses.
+    let sameProperty: { address: string; violationsOpen: number; complaints12mo: number }[] | null = [];
+    if (addr.gis_pin) {
+      const { data: others, error } = await supabaseAdmin.rpc("property_records", {
+        pin: addr.gis_pin,
+        except_address: normalized,
+        since: cutoff,
+      });
+      if (error) console.error("property_records failed", error.message);
+      sameProperty = error
+        ? null
+        : (others ?? []).map((o) => ({
+            address: o.norm_address,
+            violationsOpen: o.open_violations,
+            complaints12mo: o.complaints,
+          }));
+    }
+
+    let showLandlordContact = true;
+    if (
+      addr.gis_pin &&
+      addr.owner_is_organization === false &&
+      addr.owner_mailing_address &&
+      addr.living_units === 1 &&
+      !addr.is_condo
+    ) {
+      const { data: own } = await supabaseAdmin
+        .from("hartford_addresses")
+        .select("norm_address")
+        .eq("gis_pin", addr.gis_pin);
+      const propertyAddresses = [normalized, ...(own ?? []).map((a) => a.norm_address)];
+      showLandlordContact = !mailGoesToProperty(addr.owner_mailing_address, propertyAddresses);
+    }
+
     // Portfolio rollup
     type Portfolio = NonNullable<Extract<LookupResult, { status: "found" }>["portfolio"]>;
     let portfolio: Portfolio | null = null;
     if (addr.owner_name) {
-      const { data: ownerAddrs } = await supabaseAdmin
-        .from("hartford_addresses")
-        .select("norm_address, gis_pin, living_units, owner_source")
-        .eq("owner_name", addr.owner_name);
-      const norms = (ownerAddrs ?? []).map((r) => r.norm_address);
-      // Units count only for buildings the city lists this owner as sole
-      // owner of (not a condo with several owners). Several addresses can
-      // share one building (178 and 180 Park St), so each counts once.
-      const unitsByBuilding = new Map<string, number>();
-      for (const r of ownerAddrs ?? []) {
-        if (r.gis_pin && r.living_units && r.owner_source === "assessor") {
-          unitsByBuilding.set(r.gis_pin, r.living_units);
-        }
-      }
-      const totalUnits = unitsByBuilding.size
-        ? [...unitsByBuilding.values()].reduce((a, b) => a + b, 0)
-        : null;
-      if (norms.length) {
-        const [openCt, compCt] = await Promise.all([
-          supabaseAdmin
-            .from("hartford_code_violations")
-            .select("id", { count: "exact", head: true })
-            .in("norm_address", norms)
-            .not("status", "ilike", "Closed%"),
-          supabaseAdmin
-            .from("hartford_311_complaints")
-            .select("id", { count: "exact", head: true })
-            .in("norm_address", norms)
-            .gte("opened_at", cutoff),
-        ]);
+      const { data: totals, error } = await supabaseAdmin.rpc("owner_portfolio", {
+        owner: addr.owner_name,
+        since: cutoff,
+      });
+      if (error) console.error("owner_portfolio failed", error.message);
+      const t = totals?.[0];
+      if (t) {
         portfolio = {
-          propertiesInHartford: norms.length,
-          totalOpenViolations: openCt.count ?? 0,
-          totalComplaints12mo: compCt.count ?? 0,
-          totalUnits,
+          propertiesInHartford: t.properties,
+          totalOpenViolations: t.open_violations,
+          totalComplaints12mo: t.complaints,
+          totalUnits: t.units,
         };
       }
     }
@@ -177,9 +207,10 @@ export const lookupHartfordAddress = createServerFn({ method: "POST" })
             : null,
         ownerIsOrganization: addr.owner_is_organization === true,
         ownerMailingAddress:
-          addr.owner_is_organization || SHOW_INDIVIDUAL_OWNER_MAILING_ADDRESSES
+          showLandlordContact && (addr.owner_is_organization || SHOW_INDIVIDUAL_OWNER_MAILING_ADDRESSES)
             ? addr.owner_mailing_address
             : null,
+        showLandlordContact,
       },
       building: addr.gis_pin
         ? {
@@ -204,6 +235,8 @@ export const lookupHartfordAddress = createServerFn({ method: "POST" })
         date: fmtDate(c.opened_at),
         type: c.type ?? "",
       })),
+      hasRecords: !!recentViolRes.data?.length || !!recent311Res.data?.length,
+      sameProperty,
       portfolio,
     };
   });

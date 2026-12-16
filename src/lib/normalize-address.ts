@@ -29,5 +29,7 @@ export function normalizeAddress(addr: string): string {
   let parts = s.split(" ").filter(Boolean);
   parts = parts.map((p) => SUFFIX_MAP[p] ?? p);
   while (parts.length && !/[A-Z0-9]/.test(parts[parts.length - 1])) parts.pop();
+  // The property records shorten "Lane" to LA. Only at the end, so a name like LA SALLE stays.
+  if (parts.length > 2 && parts[parts.length - 1] === "LA") parts[parts.length - 1] = "LN";
   return parts.join(" ").trim();
 }

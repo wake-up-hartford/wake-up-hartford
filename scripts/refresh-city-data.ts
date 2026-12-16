@@ -7,8 +7,8 @@
 // Needs SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (not for --dry-run).
 //
 // 1. Downloads the city's code enforcement cases (2020 to now), its 311
-//    requests for the current and previous year, and every parcel with its
-//    owner, year built and number of units.
+//    requests for the current and previous year, every parcel with its owner,
+//    year built and number of units, and every street address.
 // 2. Checks every page arrived, then loads the records into holding tables.
 // 3. Calls apply_city_refresh() in the database, which checks the counts and
 //    swaps everything in at once. If anything fails, nothing changes.
@@ -21,6 +21,8 @@ const SERVICE_REQUESTS =
   "https://utility.arcgis.com/usrsvcs/servers/2185af186dda46caa1e59323407d1daf/rest/services/Service_Requests_2015_to_Current/FeatureServer";
 const PARCELS =
   "https://utility.arcgis.com/usrsvcs/servers/8b4937b538f14e838c08ed86838c493b/rest/services/OpenData_Community/MapServer/42";
+const ADDRESS_POINTS =
+  "https://utility.arcgis.com/usrsvcs/servers/3366425f1b0b4b3e8165631bde89bed0/rest/services/OpenData_Housing_Development/MapServer/9";
 const PAGE_SIZE = 2000;
 const INSERT_BATCH = 1000;
 const RETRY_WAITS_MS = [30_000, 120_000];
@@ -235,6 +237,18 @@ async function main() {
   }
   const parcelList = [...parcels.values()];
 
+  // Address points: every street address, with the parcel it sits on. STATUS
+  // "A" is active; the rest are old labels.
+  const pointRows = await downloadLayer(ADDRESS_POINTS, ["FULL_ADDRESS", "CAMAPIN", "STATUS"], "Address points");
+  const points = new Map<string, { norm_address: string; parcel_id: string }>();
+  for (const r of pointRows) {
+    const norm = normalizeAddress(text(r.FULL_ADDRESS) ?? "");
+    const parcel = text(r.CAMAPIN);
+    if (!norm || !parcel || text(r.STATUS) !== "A") continue;
+    points.set(`${norm}|${parcel}`, { norm_address: norm, parcel_id: parcel });
+  }
+  const pointList = [...points.values()];
+
   const newest = (dates: (string | null)[]) => dates.filter(Boolean).sort().at(-1) ?? "none";
   log(`Ready: ${violations.length} code violations (newest ${newest(violations.map((v) => v.opened_at))}), ` +
     `${complaints.length} 311 requests (newest ${newest(complaints.map((c: any) => c.opened_at))})`);
@@ -242,6 +256,8 @@ async function main() {
     `${requestsWithoutAddress} 311 requests`);
   log(`311 requests listed in both yearly files: ${requestsDownloaded - requestsWithoutAddress - complaints.length}`);
   log(`Parcels: ${parcelList.length} (skipped ${parcelRows.length - parcelList.length} with no parcel number or listed twice)`);
+
+  log(`Address points: ${pointList.length} address and parcel pairs`);
 
   if (dryRun) {
     log("Dry run finished; nothing was written");
@@ -252,9 +268,15 @@ async function main() {
   await insertInBatches("city_refresh_violations", violations);
   await insertInBatches("city_refresh_311", complaints);
   await insertInBatches("city_refresh_parcels", parcelList);
+  await insertInBatches("city_refresh_address_points", pointList);
   const result = await supabase(
     "rpc/apply_city_refresh",
-    { expected_violations: violations.length, expected_311: complaints.length, expected_parcels: parcelList.length },
+    {
+      expected_violations: violations.length,
+      expected_311: complaints.length,
+      expected_parcels: parcelList.length,
+      expected_address_points: pointList.length,
+    },
     "return=representation",
   );
   log(`Applied: ${JSON.stringify(result)}`);
