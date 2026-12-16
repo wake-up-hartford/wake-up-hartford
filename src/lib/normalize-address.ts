@@ -17,6 +17,12 @@ const SUFFIX_MAP: Record<string, string> = {
   HIGHWAY: "HWY", "HWY.": "HWY",
   SQUARE: "SQ", "SQ.": "SQ",
 };
+// The street types Hartford addresses end in, shortened. Keep in step with
+// street_type_word in the newest apply_city_refresh() migration.
+export const STREET_TYPES = [
+  "ST", "AV", "RD", "TER", "PL", "DR", "BLVD", "LN", "PKWY", "CIR", "CT", "WAY", "SQ", "HWY", "HTS", "PLZ", "ROW", "EXT",
+];
+
 const UNIT_RE = /\b(UNIT|APT|APARTMENT|#|STE|SUITE|FL|FLOOR|RM|ROOM|BLDG|BUILDING)\b.*$/i;
 
 export function normalizeAddress(addr: string): string {
