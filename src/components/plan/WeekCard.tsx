@@ -54,8 +54,8 @@ export function WeekCard({
               aria-label={`Edit due date for week ${week}`}
               className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold transition ${
                 isCustom
-                  ? "bg-accent/15 text-accent hover:bg-accent/25"
-                  : "bg-pink/15 text-pink hover:bg-pink/25"
+                  ? "bg-accent/15 text-card-foreground hover:bg-accent/25"
+                  : "bg-pink/15 text-card-foreground hover:bg-pink/25"
               }`}
             >
               <Calendar className="h-3 w-3" />
@@ -63,17 +63,17 @@ export function WeekCard({
             </button>
           )}
           {weekTotal > 0 && (
-            <span className="text-[11px] font-semibold text-success">
+            <span className="text-[11px] font-semibold text-card-foreground/75">
               {weekDone}/{weekTotal} done
             </span>
           )}
         </div>
         <div className="flex items-center gap-2">
           {focus && <span className="font-display text-[17px] leading-tight text-card-foreground">{focus}</span>}
-          <span className="text-[12px] font-medium text-muted-foreground">
+          <span className="text-[12px] font-medium text-card-foreground/75">
             {isCollapsed ? "Show" : "Hide"}
           </span>
-          <ChevronDown className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${isCollapsed ? "-rotate-90" : ""}`} />
+          <ChevronDown className={`h-4 w-4 shrink-0 text-card-foreground/75 transition-transform ${isCollapsed ? "-rotate-90" : ""}`} />
         </div>
       </button>
       {isEditing && (

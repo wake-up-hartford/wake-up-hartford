@@ -45,6 +45,9 @@ export function BuildingStoryDialog({ data }: { data: Found }) {
             ),
             complaints311_12mo: data.counts.complaints12mo,
             topComplaintCategory: data.counts.topComplaintType,
+            sameProperty: (data.sameProperty ?? []).slice(0, 6).map(
+              (o) => `${o.address} (${o.violationsOpen} open code violations, ${o.complaints12mo} complaints to 311 in the last 12 months)`,
+            ),
           },
           landlordPortfolio: data.portfolio
             ? {

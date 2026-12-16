@@ -19,6 +19,7 @@ const Input = z.object({
     recentViolations: z.array(z.string().max(1000)).max(10),
     complaints311_12mo: count,
     topComplaintCategory: z.string().max(300).optional().nullable(),
+    sameProperty: z.array(z.string().max(300)).max(10).optional(),
   }),
   landlordPortfolio: z.object({
     propertiesInHartford: count,
@@ -38,6 +39,9 @@ export const generateBuildingStory = createServerFn({ method: "POST" })
 
     const b = data.building;
     const p = data.landlordPortfolio;
+    const others = b.sameProperty?.length
+      ? `\n- The city also files records for this same property under: ${b.sameProperty.join("; ")}`
+      : "";
     const facts = `
 Building: ${data.address}
 Neighborhood: ${data.neighborhood ?? "not available"}
@@ -48,7 +52,7 @@ Landlord/owner: ${data.landlord ?? "not on record"}
 This building:
 - Open code violations: ${b.openCodeViolations} (${b.closedCodeViolations12mo} closed in last 12 months)
 - Recent violations: ${b.recentViolations.join("; ") || "none listed"}
-- 311 complaints (last 12 months): ${b.complaints311_12mo}${b.topComplaintCategory ? ` (top category: ${b.topComplaintCategory})` : ""}
+- 311 complaints (last 12 months): ${b.complaints311_12mo}${b.topComplaintCategory ? ` (top category: ${b.topComplaintCategory})` : ""}${others}
 
 ${p ? `Same owner's full Hartford portfolio:
 - ${p.propertiesInHartford} buildings
@@ -64,6 +68,8 @@ ${p ? `Same owner's full Hartford portfolio:
     const systemPrompt = `You are writing a short, down-to-earth summary for Hartford, Connecticut tenants and neighbors.
 Write at a 6th-grade reading level. Short sentences. Plain, everyday words — like talking with a neighbor, not writing a report.
 Ground every claim in the numbers provided — never invent facts, history, names, or place details.
+If the numbers are zero, say nothing is on record. Never say the building is safe, well kept or problem-free: people may not have reported problems.
+If records are filed under another address at the same property, say so.
 Say what the records show, what tenants likely deal with day to day, and how it stacks up against the owner's other buildings.
 Third person. No "we," "us," or "our" — you're an outsider summarizing, not a tenant.
 Do NOT use fancy or literary phrasing ("paints a picture," "tells a story," "woven into," "the fabric of"). Skip hedges like "according to the data."

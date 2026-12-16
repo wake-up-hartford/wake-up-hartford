@@ -1,8 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, FileText, Phone, Scale, ShieldCheck, ClipboardList, Landmark, DollarSign } from "lucide-react";
+import { ArrowRight, FileText, Phone, Scale, ShieldCheck, ClipboardList, Landmark, DollarSign, Search } from "lucide-react";
 import { BackLink } from "@/components/BackLink";
 import { AppShell } from "@/components/AppShell";
 import { NewPageIcon } from "@/components/NewPageIcon";
+import { OWNERSHIP_EXPLORER_URL } from "@/lib/ctdata-ownership";
 import { ScriptWord } from "@/components/ScriptWord";
 
 export const Route = createFileRoute("/home-actions")({
@@ -54,6 +55,12 @@ const ACTIONS: Action[] = [
         href: "https://www.hartfordct.gov/files/assets/public/v/1/hartford-311/hartford-311-documents/housing-enforcement-flyer.pdf",
       },
     ],
+  },
+  {
+    title: "Find out who owns a building",
+    desc: "Search an address, person or company to see who may be behind a building and what else they may own. Some matches are best guesses, so check before you act on them.",
+    icon: Search,
+    links: [{ label: "Search CTData's tool", href: OWNERSHIP_EXPLORER_URL }],
   },
   {
     title: "Get free legal help",

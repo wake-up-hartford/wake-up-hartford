@@ -110,7 +110,7 @@ export function InstallPrompt() {
           type="button"
           onClick={dismiss}
           aria-label="Dismiss install prompt"
-          className="absolute right-2 top-2 inline-flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+          className="absolute right-2 top-2 inline-flex h-7 w-7 items-center justify-center rounded-full text-card-foreground/75 transition-colors hover:bg-accent hover:text-accent-foreground"
         >
           <X className="h-4 w-4" />
         </button>
@@ -119,23 +119,23 @@ export function InstallPrompt() {
             {iosMode ? <Share className="h-5 w-5" /> : <Download className="h-5 w-5" />}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="font-display text-sm font-semibold text-foreground">
+            <p className="font-display text-sm font-semibold text-card-foreground">
               Add Wake Up Hartford to your home screen
             </p>
             {iosMode ? (
-              <p className="mt-1 text-[13px] leading-snug text-muted-foreground break-words">
+              <p className="mt-1 text-[13px] leading-snug text-card-foreground/75 break-words">
                 Tap the <Share className="inline h-3.5 w-3.5 align-[-2px]" /> Share button at the bottom of Safari, then choose{" "}
-                <strong className="text-foreground">Add to Home Screen</strong>.
+                <strong className="text-card-foreground">Add to Home Screen</strong>.
               </p>
             ) : (
               <>
-                <p className="mt-1 text-xs text-muted-foreground">
+                <p className="mt-1 text-xs text-card-foreground/75">
                   Open it like an app — one tap from your home screen.
                 </p>
                 <button
                   type="button"
                   onClick={install}
-                  className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-semibold text-white shadow-soft transition hover:bg-amber-600"
+                  className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-semibold text-card-foreground shadow-soft transition hover:bg-amber-400"
                 >
                   <Download className="h-3.5 w-3.5" />
                   Install

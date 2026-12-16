@@ -1030,7 +1030,7 @@ function SummaryScreen({
         onClick={() => {
           if (window.confirm("Start over? Your answers will be cleared.")) onRestart();
         }}
-        className="pop-btn mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-card px-5 py-3 text-[14px] font-semibold text-foreground"
+        className="pop-btn mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-card px-5 py-3 text-[14px] font-semibold text-card-foreground"
       >
         Start over <ChevronRight className="h-4 w-4" />
       </button>
