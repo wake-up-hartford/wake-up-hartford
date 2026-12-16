@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { siteUrl } from "@/lib/site";
 
-import { AlertTriangle, Triangle, FileWarning, Phone, ChevronDown, Search, MapPin, ArrowRight, Megaphone, Printer, Building2, Mail, Briefcase, Loader2 } from "lucide-react";
+import { AlertTriangle, Triangle, FileWarning, Phone, ChevronDown, Search, MapPin, ArrowRight, Megaphone, Building2, Mail, Briefcase, Loader2 } from "lucide-react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -13,6 +13,7 @@ import { ScriptWord } from "@/components/ScriptWord";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { BuildingStoryDialog } from "@/components/BuildingStoryDialog";
+import { PrintCard } from "@/components/PrintCard";
 import { useStoredAddress } from "@/lib/address-store";
 import { getCityDataDates, lookupHartfordAddress, suggestHartfordAddresses, type LookupResult, type OtherAddress } from "@/lib/address-lookup.functions";
 import type { CaseResult } from "@/lib/code-cases";
@@ -339,24 +340,13 @@ function HomePage() {
           </Card>
           {dataNote}
 
-          <Tabs defaultValue="story" className="w-full">
-            <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-gold">2 ways to view Home data</p>
-            <TabsList className="grid h-auto w-full grid-cols-2 gap-1 rounded-full border-[1.5px] border-pop-border bg-secondary/60 p-1">
-              <TabsTrigger value="story" className="rounded-full py-1.5 text-[11px] font-semibold uppercase tracking-wide text-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">Report Card</TabsTrigger>
-              <TabsTrigger value="print" className="rounded-full py-1.5 text-[11px] font-semibold uppercase tracking-wide text-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">Print</TabsTrigger>
-            </TabsList>
-
-            <TabsContent value="story" className="mt-4">
-              <DetailedReport data={found} onOpenAddress={openAddress} />
-            </TabsContent>
-            <TabsContent value="print" className="mt-4">
-              <PrintReport data={found} />
-            </TabsContent>
-          </Tabs>
+          <DetailedReport data={found} onOpenAddress={openAddress} />
 
           <div className="mt-5">
             <LandlordCard data={found} />
           </div>
+
+          <PrintReport data={found} />
 
           <TakeAction />
         </>
@@ -714,38 +704,10 @@ function PrintReport({ data }: { data: Found }) {
   };
 
   return (
-    <div className="space-y-4">
-      <Card className="pop-purple">
-        <div className="flex items-start gap-3">
-          <Printer className="mt-0.5 h-5 w-5 text-primary" />
-          <div className="flex-1">
-            <h2 className="font-display text-xl leading-tight">Printable PDF report</h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              A one-page summary with the report card on top and details below — perfect for handing to a neighbor, landlord, or city council member.
-            </p>
-          </div>
-        </div>
-        <button
-          onClick={handlePrint}
-          className="pop-btn mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-pink px-5 py-3.5 font-display text-[15px] font-bold uppercase tracking-wide text-primary-foreground transition-transform active:scale-[0.99]"
-        >
-          <Printer className="h-4 w-4" /> Open print preview
-        </button>
-        <p className="mt-2 text-center text-xs text-muted-foreground">
-          In the print dialog, choose <strong>Save as PDF</strong> to download a copy.
-        </p>
-      </Card>
-
-      <div className="pop-card pop-orange rounded-2xl bg-card p-5 text-card-foreground">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-card-foreground/70">Preview</p>
-        <h3 className="mt-2 font-display text-lg">{data.address.display}</h3>
-        <p className="text-xs text-card-foreground/70">Hartford, CT · Owner: {owner}</p>
-        <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
-          <div className="rounded-md border border-border p-2"><div className="text-card-foreground/70">Open code violations</div><div className="font-display text-2xl">{c.violationsOpen}</div></div>
-          <div className="rounded-md border border-border p-2"><div className="text-card-foreground/70">311 complaints</div><div className="font-display text-2xl">{c.complaints12mo}</div></div>
-        </div>
-      </div>
-    </div>
+    <PrintCard
+      body="A one-page summary to hand to a neighbor, your landlord or a city council member."
+      onPrint={handlePrint}
+    />
   );
 }
 
