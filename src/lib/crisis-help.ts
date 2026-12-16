@@ -1,0 +1,119 @@
+// Crisis help written by us, not by AI, so it always shows and always has a
+// working number. The survey marks which answers need it (see `crisis` in
+// src/routes/life.tsx). Check these numbers once a year, along with
+// src/data/fixed-resources.ts.
+//
+// The messages never repeat what a person told us, because someone else may
+// see their screen or a printed plan.
+
+export type CrisisContact = { name: string; number: string; canText?: boolean };
+export type CrisisItem = { note: string; contacts: CrisisContact[] };
+export type CrisisFlag = { note: string; hotline: string };
+
+const C911: CrisisContact = { name: "911", number: "911" };
+const C211: CrisisContact = { name: "211", number: "211" };
+const C988: CrisisContact = { name: "988", number: "988", canText: true };
+const SAFE_CONNECT: CrisisContact = {
+  name: "CT Safe Connect",
+  number: "888-774-2900",
+  canText: true,
+};
+
+export const CRISIS_IDS = ["danger", "abuse", "shelter", "support"] as const;
+export type CrisisId = (typeof CRISIS_IDS)[number];
+
+const CRISIS_HELP: Record<CrisisId, CrisisItem> = {
+  danger: {
+    note: "If you're in danger, call 911 now. If someone is hurting or threatening you, CT Safe Connect can help you plan what to do next. It's free and confidential, day or night.",
+    contacts: [C911, SAFE_CONNECT],
+  },
+  abuse: {
+    note: "If someone is hurting, threatening or stalking you, CT Safe Connect can help. It's free and confidential, day or night. If you're in danger, call 911.",
+    contacts: [SAFE_CONNECT, C911],
+  },
+  shelter: {
+    note: "If you need a place to stay tonight, call 211. In Connecticut, shelters take new guests only through 211. It's free, day or night.",
+    contacts: [C211],
+  },
+  support: {
+    note: "If you're having a hard time or thinking about hurting yourself, call or text 988. It's free and confidential, day or night.",
+    contacts: [C988],
+  },
+};
+
+/** Our help for these needs, most urgent first, without saying the same thing twice. */
+export function crisisItems(ids: Iterable<CrisisId>): CrisisItem[] {
+  const want = new Set(ids);
+  if (want.has("danger")) want.delete("abuse");
+  return CRISIS_IDS.filter((id) => want.has(id)).map((id) => CRISIS_HELP[id]);
+}
+
+const SELF_HARM =
+  /suicid|kill(ing)? (myself|me\b)|end(ing)? (my life|it all)|(hurt|harm|cut)(ing|ting)? myself|(don'?t|do not|dont) (want to|wanna) (be here|live|be alive|wake up)( any ?more)?(?=\s*([.,;!?]|$|and\b|but\b))|(want|wish)\w* (to die\b|i was dead|i were dead)|better off dead|matarme|quitarme la vida|no quiero (vivir|seguir viviendo)|quiero morir|hacerme daño/i;
+
+/** Spots thoughts of suicide in what someone typed, in case the AI can't. */
+export function mentionsSelfHarm(text: string): boolean {
+  return SELF_HARM.test(text.replace(/’/g, "'"));
+}
+
+const PHONE =
+  /(?<!\d)(?:\+?1[-. ]?)?(\(?\d{3}\)?[-. ]?\d{3}[-. ]?\d{4})(?!\d)|(?<!\d)(?:(988)|(911|9-1-1)|(211|2-1-1))(?!\d)/g;
+
+/** The phone numbers named in a plan's hotline text, such as "Call or text 988 (24/7)". */
+export function contactsFromText(text: string): CrisisContact[] {
+  const found = new Map<string, CrisisContact>();
+  for (const [, long, is988, is911] of text.matchAll(PHONE)) {
+    let contact: CrisisContact;
+    if (long) {
+      const d = long.replace(/\D/g, "");
+      const number = `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}`;
+      contact = number === SAFE_CONNECT.number ? SAFE_CONNECT : { name: "", number };
+    } else {
+      contact = is988 ? C988 : is911 ? C911 : C211;
+    }
+    found.set(contact.number, contact);
+  }
+  return [...found.values()];
+}
+
+/** A saved plan's warnings, with working links. With no usable number, we offer 211. */
+export function itemsFromFlags(flags: CrisisFlag[]): CrisisItem[] {
+  return flags.map(({ note, hotline }) => {
+    const contacts = contactsFromText(hotline);
+    return { note, contacts: contacts.length > 0 ? contacts : [C211] };
+  });
+}
+
+const hotlineText = (contacts: CrisisContact[]) =>
+  contacts
+    .map((c) => (c.name && c.name !== c.number ? `${c.name} ${c.number}` : c.number))
+    .join(" or ");
+
+/**
+ * The warnings to save with a plan: ours first, then any the AI adds about
+ * something else, such as an eviction. AI numbers are kept only if they're one
+ * of ours or belong to a program we gave it (`listedPhones`).
+ */
+export function planCrisisFlags(
+  ids: Iterable<CrisisId>,
+  aiFlags: CrisisFlag[],
+  listedPhones: string[],
+): CrisisFlag[] {
+  const ours = crisisItems(ids);
+  const covered = new Set(ours.flatMap((i) => i.contacts.map((c) => c.number)));
+  const known = new Set(
+    [C911, C211, C988, SAFE_CONNECT, ...listedPhones.flatMap(contactsFromText)].map(
+      (c) => c.number,
+    ),
+  );
+  const extra = aiFlags.flatMap(({ note, hotline }): CrisisItem[] => {
+    const usable = contactsFromText(hotline).filter((c) => known.has(c.number));
+    const contacts = usable.length > 0 ? usable : [C211];
+    // Skip it if we already show every number it has.
+    return contacts.every((c) => covered.has(c.number)) ? [] : [{ note, contacts }];
+  });
+  return [...ours, ...extra].map(({ note, contacts }) => ({
+    note,
+    hotline: hotlineText(contacts),
+  }));
+}
