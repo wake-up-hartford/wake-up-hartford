@@ -49,6 +49,11 @@ export type LookupResult =
       };
       recentViolations: { date: string; description: string; status: "Open" | "Closed" }[];
       recent311: { date: string; type: string }[];
+      // False when the city has no code case or 311 request at this address.
+      hasRecords: boolean;
+      // Other addresses at the same property that do have records, or null if
+      // we couldn't check.
+      sameProperty: { address: string; violationsOpen: number; complaints12mo: number }[] | null;
       portfolio: {
         propertiesInHartford: number;
         totalOpenViolations: number;
@@ -122,45 +127,40 @@ export const lookupHartfordAddress = createServerFn({ method: "POST" })
     let topN = 0;
     for (const [t, n] of typeCounts) if (n > topN) { top = t; topN = n; }
 
+    // The city may file a property's records under any of its addresses.
+    let sameProperty: { address: string; violationsOpen: number; complaints12mo: number }[] | null = [];
+    if (addr.gis_pin) {
+      const { data: others, error } = await supabaseAdmin.rpc("property_records", {
+        pin: addr.gis_pin,
+        except_address: normalized,
+        since: cutoff,
+      });
+      if (error) console.error("property_records failed", error.message);
+      sameProperty = error
+        ? null
+        : (others ?? []).map((o) => ({
+            address: o.norm_address,
+            violationsOpen: o.open_violations,
+            complaints12mo: o.complaints,
+          }));
+    }
+
     // Portfolio rollup
     type Portfolio = NonNullable<Extract<LookupResult, { status: "found" }>["portfolio"]>;
     let portfolio: Portfolio | null = null;
     if (addr.owner_name) {
-      const { data: ownerAddrs } = await supabaseAdmin
-        .from("hartford_addresses")
-        .select("norm_address, gis_pin, living_units, owner_source")
-        .eq("owner_name", addr.owner_name);
-      const norms = (ownerAddrs ?? []).map((r) => r.norm_address);
-      // Units count only for buildings the city lists this owner as sole
-      // owner of (not a condo with several owners). Several addresses can
-      // share one building (178 and 180 Park St), so each counts once.
-      const unitsByBuilding = new Map<string, number>();
-      for (const r of ownerAddrs ?? []) {
-        if (r.gis_pin && r.living_units && r.owner_source === "assessor") {
-          unitsByBuilding.set(r.gis_pin, r.living_units);
-        }
-      }
-      const totalUnits = unitsByBuilding.size
-        ? [...unitsByBuilding.values()].reduce((a, b) => a + b, 0)
-        : null;
-      if (norms.length) {
-        const [openCt, compCt] = await Promise.all([
-          supabaseAdmin
-            .from("hartford_code_violations")
-            .select("id", { count: "exact", head: true })
-            .in("norm_address", norms)
-            .not("status", "ilike", "Closed%"),
-          supabaseAdmin
-            .from("hartford_311_complaints")
-            .select("id", { count: "exact", head: true })
-            .in("norm_address", norms)
-            .gte("opened_at", cutoff),
-        ]);
+      const { data: totals, error } = await supabaseAdmin.rpc("owner_portfolio", {
+        owner: addr.owner_name,
+        since: cutoff,
+      });
+      if (error) console.error("owner_portfolio failed", error.message);
+      const t = totals?.[0];
+      if (t) {
         portfolio = {
-          propertiesInHartford: norms.length,
-          totalOpenViolations: openCt.count ?? 0,
-          totalComplaints12mo: compCt.count ?? 0,
-          totalUnits,
+          propertiesInHartford: t.properties,
+          totalOpenViolations: t.open_violations,
+          totalComplaints12mo: t.complaints,
+          totalUnits: t.units,
         };
       }
     }
@@ -204,6 +204,8 @@ export const lookupHartfordAddress = createServerFn({ method: "POST" })
         date: fmtDate(c.opened_at),
         type: c.type ?? "",
       })),
+      hasRecords: !!recentViolRes.data?.length || !!recent311Res.data?.length,
+      sameProperty,
       portfolio,
     };
   });

@@ -624,6 +624,23 @@ export type Database = {
         }
         Returns: boolean
       }
+      owner_portfolio: {
+        Args: { owner: string; since: string }
+        Returns: {
+          complaints: number
+          open_violations: number
+          properties: number
+          units: number | null
+        }[]
+      }
+      property_records: {
+        Args: { except_address: string; pin: string; since: string }
+        Returns: {
+          complaints: number
+          norm_address: string
+          open_violations: number
+        }[]
+      }
     }
     Enums: {
       app_role: "admin" | "user"

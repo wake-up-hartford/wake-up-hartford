@@ -137,6 +137,15 @@ function HomePage() {
     save(s.display);
   };
 
+  // Opens the report for another address at the same property.
+  const openAddress = (address: string) => {
+    trackEvent("home_address_submit", { address, source: "same_property" });
+    setQuery(address);
+    setActive(address);
+    save(address);
+    window.scrollTo({ top: 0 });
+  };
+
   const { data: result, isLoading } = useQuery({
     queryKey: ["hartford-address", active],
     queryFn: () => lookup({ data: { query: active! } }),
@@ -167,7 +176,7 @@ function HomePage() {
             {dataDates?.complaintsThrough && <> 311 complaints run through <strong>{dataDates.complaintsThrough}</strong>.</>}
           </p>
           <p className="mt-2 leading-relaxed text-foreground/90">
-            Year built, number of units, the owner and the owner's mailing address come from the city's property records.
+            The list of addresses comes from the city too. Year built, number of units, the owner and the owner's mailing address come from its property records.
           </p>
           <p className="mt-2 leading-relaxed text-foreground/90">
             Some records can't be matched to a building, like 311 reports made at a street corner, so a home may have more than we show.
@@ -336,7 +345,7 @@ function HomePage() {
             </TabsList>
 
             <TabsContent value="story" className="mt-4">
-              <DetailedReport data={found} />
+              <DetailedReport data={found} onOpenAddress={openAddress} />
             </TabsContent>
             <TabsContent value="print" className="mt-4">
               <PrintReport data={found} />
@@ -360,10 +369,10 @@ function NotFoundState({ query, onReset }: { query: string; onReset: () => void 
       <div className="flex items-start gap-3">
         <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-warning-foreground" />
         <div className="flex-1">
-          <h2 className="font-display text-lg leading-tight">No records found</h2>
+          <h2 className="font-display text-lg leading-tight">We couldn't find that address</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            We couldn't find <strong className="text-foreground">{query}</strong> in Hartford's code enforcement or 311 records.
-            Try a different spelling, or just the street number and street name (e.g. "555 Main St").
+            We couldn't find <strong className="text-foreground">{query}</strong> in the city's list of Hartford addresses.
+            Check the spelling, or try just the street number and street name (e.g. "555 Main St").
           </p>
           <button
             onClick={onReset}
@@ -424,13 +433,91 @@ function ExpandableIndicator({
   );
 }
 
-function DetailedReport({ data }: { data: Found }) {
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+const recordCounts = (o: { violationsOpen: number; complaints12mo: number }) =>
+  o.violationsOpen || o.complaints12mo
+    ? [
+        o.violationsOpen ? plural(o.violationsOpen, "open code violation", "open code violations") : null,
+        o.complaints12mo ? `${plural(o.complaints12mo, "complaint", "complaints")} to 311 in the last 12 months` : null,
+      ].filter(Boolean).join(", ")
+    : "Older records only";
+
+const sharedRecordsText = (data: Found) =>
+  `This property has more than one address. The city files ${data.hasRecords ? "some of its" : "its"} records under ${
+    data.sameProperty?.length === 1 ? "another one" : "other ones"
+  }.`;
+
+const NO_RECORDS = "The city has no code enforcement cases or 311 requests on record for this address.";
+const NOT_PROOF = "That doesn't mean the building has no problems. People may not have reported them.";
+
+// What to know when an address has nothing on record, or when the city files
+// some of the property's records under another of its addresses.
+function RecordsNote({ data, onOpenAddress }: { data: Found; onOpenAddress: (address: string) => void }) {
+  const [showAll, setShowAll] = useState(false);
+  const others = data.sameProperty ?? [];
+  if (data.hasRecords && others.length === 0) return null;
+  const shown = showAll ? others : others.slice(0, 4);
+  return (
+    <Card className="pop-cyan">
+      {!data.hasRecords && (
+        <>
+          <h2 className="font-display text-lg leading-tight">
+            {others.length ? "Nothing filed under this address" : "Nothing on record here"}
+          </h2>
+          {others.length === 0 && (
+            <p className="mt-1 text-sm text-card-foreground/80">
+              {data.sameProperty ? `${NO_RECORDS} ${NOT_PROOF}` : NO_RECORDS} If something needs fixing, call <strong>311</strong>.
+            </p>
+          )}
+        </>
+      )}
+      {others.length > 0 && (
+        <>
+          {data.hasRecords && <h2 className="font-display text-lg leading-tight">More records for this property</h2>}
+          <p className="mt-1 text-sm text-card-foreground/80">
+            {sharedRecordsText(data)} Tap {others.length === 1 ? "it" : "one"} to see its report.
+          </p>
+          <ul className="mt-3 space-y-2">
+            {shown.map((o) => (
+              <li key={o.address}>
+                <button
+                  type="button"
+                  onClick={() => onOpenAddress(o.address)}
+                  className="flex min-h-11 w-full items-center justify-between gap-3 rounded-xl border border-border px-3 py-2 text-left"
+                >
+                  <span className="min-w-0">
+                    <span className="block text-sm font-semibold text-card-foreground">{o.address}</span>
+                    <span className="block text-xs text-card-foreground/75">{recordCounts(o)}</span>
+                  </span>
+                  <ArrowRight className="h-4 w-4 shrink-0 text-card-foreground/75" />
+                </button>
+              </li>
+            ))}
+          </ul>
+          {others.length > shown.length && (
+            <button
+              type="button"
+              onClick={() => setShowAll(true)}
+              className="mt-2 min-h-11 text-sm font-semibold text-card-foreground underline underline-offset-2"
+            >
+              Show all {others.length}
+            </button>
+          )}
+        </>
+      )}
+    </Card>
+  );
+}
+
+function DetailedReport({ data, onOpenAddress }: { data: Found; onOpenAddress: (address: string) => void }) {
   const c = data.counts;
   const cvSeverity: Severity = c.violationsOpen > 2 ? "concern" : c.violationsOpen > 0 ? "watch" : "good";
   const ownerLabel = data.address.owner ?? "this owner";
 
   return (
     <div className="space-y-3">
+      <RecordsNote data={data} onOpenAddress={onOpenAddress} />
       <ExpandableIndicator
         value={c.violationsOpen}
         label="Code violations"
@@ -472,6 +559,7 @@ function DetailedReport({ data }: { data: Found }) {
         label="311 complaints, last 12 months"
         sub={c.topComplaintType ?? "None in the last 12 months"}
         severity={c.complaints12mo > 0 ? "watch" : "good"}
+        pillText={data.hasRecords ? undefined : "none"}
       >
         <div className="mb-2 flex items-start gap-3">
           <Phone className="mt-0.5 h-5 w-5 text-primary" />
@@ -512,6 +600,15 @@ function PrintReport({ data }: { data: Found }) {
       const QRCode = (await import("qrcode")).default;
       qrDataUrl = await QRCode.toDataURL(shareUrl, { margin: 1, width: 240, color: { dark: "#14213d", light: "#ffffff" } });
     } catch {}
+    const others = data.sameProperty ?? [];
+    const recordsNote = others.length
+      ? `<div class="plain">${sharedRecordsText(data)} Records are under: ${others
+          .slice(0, 8)
+          .map((o) => `${escapeHtml(o.address)} (${escapeHtml(recordCounts(o).toLowerCase())})`)
+          .join("; ")}${others.length > 8 ? `; and ${others.length - 8} more` : ""}.</div>`
+      : data.hasRecords
+        ? ""
+        : `<div class="plain">${NO_RECORDS} ${data.sameProperty ? NOT_PROOF : ""}</div>`;
     const html = `<!doctype html><html><head><meta charset="utf-8"><title>Wake Up Hartford — ${escapeHtml(data.address.display)}</title>
 <style>
   @page { size: letter; margin: 0.6in; }
@@ -555,6 +652,7 @@ function PrintReport({ data }: { data: Found }) {
     <div class="card"><span class="pill ${c.complaints12mo > 0 ? "watch" : "good"}">311 complaints</span><div class="num">${c.complaints12mo}</div><div class="note">${escapeHtml(c.topComplaintType ?? "no top category")}</div></div>
   </div>
 
+  ${recordsNote}
   <h2>Code violations</h2>
   <p class="meta">From Hartford Housing Code Enforcement. ${c.violationsOpen} open, ${c.violationsClosed12mo} closed in the last year.</p>
   ${data.recentViolations.length === 0
@@ -675,7 +773,7 @@ function LandlordCard({ data }: { data: Found }) {
                 <PortfolioStat value={p.totalComplaints12mo} label="311 complaints, last yr" />
                 {p.totalUnits ? <PortfolioStat value={p.totalUnits} label="total units" /> : <PortfolioStatNA label="total units" />}
               </div>
-              <p className="mt-2 text-xs text-muted-foreground">Counts every Hartford address in our records with this exact owner name.</p>
+              <p className="mt-2 text-xs text-muted-foreground">Counts every Hartford property in the city's records with this exact owner name. A property with several addresses counts once.</p>
             </div>
           )}
 
