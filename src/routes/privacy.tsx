@@ -144,8 +144,9 @@ function PrivacyPage() {
         <ul className="list-disc space-y-3 pl-5">
           <li>
             <Term>Google.</Term> Gemini, Google's AI, gets your survey answers and the details you add, so it can write your plan. It
-            also writes the building and neighborhood stories from public records. Google also provides Street View, Google sign-in,
-            the site's fonts, and the email account we send from.
+            also writes the building and neighborhood stories from public records, which can include the owner's name. Street View
+            gets the location of the address you look up. Google also provides Google sign-in, the site's fonts, and the email account
+            we send from.
           </li>
           <li>
             <Term>ElevenLabs</Term> turns stories into audio. It gets the words of the story, not who is listening.
@@ -211,16 +212,23 @@ function PrivacyPage() {
 
       <Section title="Public records about buildings">
         <p>
-          The building details we show come from public City of Hartford records. They include code violations, 311 complaints, and
-          the owner's name and mailing address. They don't come from people who use this site. If a record about you looks wrong, email
-          us.
+          The building details we show come from public City of Hartford records, not from people who use this site. You can look up
+          any Hartford address. We show code violations, 311 complaints, and the owner's name and mailing address.
+        </p>
+        <p>
+          When the city's records suggest that someone lives in a single-family home they own, we leave out their mailing address.
+          We still show their name.
+        </p>
+        <p>
+          Is a record about you wrong, or do you have a safety concern? Email <EmailLink />. We copy these records from the city, so
+          the city may need to correct its own copy too.
         </p>
       </Section>
 
       <Section title="Children">
         <p>
-          This site is made for adults. Children under 13 shouldn't make an account or a plan. If you think a child has, tell us and
-          we'll delete it.
+          This site is made for adults. You must be 18 or older to make an account or a plan. We don't check anyone's age. If you
+          think someone under 18 has made one, tell us and we'll delete it.
         </p>
       </Section>
 
@@ -233,13 +241,20 @@ function PrivacyPage() {
       </Section>
 
       <Section title="Changes and questions">
+        <p>
+          Our{" "}
+          <Link to="/terms" className="text-foreground underline">
+            Terms of Use
+          </Link>{" "}
+          explain what this site can and can't do for you.
+        </p>
         <p>If we change how we handle your information, we'll update this page and the date below.</p>
         <p>
           Questions? Email <EmailLink />, or visit us at Wake Up Wednesday, our weekly tent at Unity Plaza on Barbour Street.
         </p>
       </Section>
 
-      <p className="mt-10 text-[13px] text-muted-foreground">Last updated December 15, 2026.</p>
+      <p className="mt-10 text-[13px] text-muted-foreground">Last updated December 16, 2026.</p>
     </AppShell>
   );
 }

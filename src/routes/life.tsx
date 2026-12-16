@@ -658,10 +658,15 @@ function IntroScreen({ onBegin }: { onBegin: () => void }) {
         <div>
           <h2 className="mb-1 font-display text-[16px] font-semibold text-plum-foreground">Trust</h2>
           <p className="text-[15px] leading-relaxed">
-            Your answers and plan aren't public. Google's Gemini AI uses your answers to write your plan. We never sell your information.{" "}
+            Your answers and plan aren't public. Google's Gemini AI uses your answers to write your plan. We never sell your information. You must be 18 or older to make a plan. Read our{" "}
             <Link to="/privacy" className="underline">
-              Read our Privacy Policy
+              Privacy Policy
+            </Link>{" "}
+            and{" "}
+            <Link to="/terms" className="underline">
+              Terms of Use
             </Link>
+            .
           </p>
         </div>
       </div>

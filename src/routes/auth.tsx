@@ -107,10 +107,15 @@ const primaryBtn =
 const secondaryBtn =
   "pop-btn flex w-full items-center justify-center gap-2 rounded-full bg-card px-5 py-3 text-[14px] font-semibold text-card-foreground";
 
-function PrivacyNote() {
+function TermsNote() {
   return (
     <p className="text-[12px] leading-snug text-card-foreground/70">
-      See what we save and why in our{" "}
+      You must be 18 or older to make an account. By making one, you agree to our{" "}
+      <Link to="/terms" target="_blank" className="underline">
+        Terms of Use
+        <span className="sr-only"> (opens a new page)</span>
+      </Link>
+      . See what we save and why in our{" "}
       <Link to="/privacy" target="_blank" className="underline">
         Privacy Policy
         <span className="sr-only"> (opens a new page)</span>
@@ -509,7 +514,7 @@ function AuthPage() {
             <p className="text-[12px] leading-snug text-card-foreground/70">
               You can change this anytime in Your Profile.
             </p>
-            <PrivacyNote />
+            <TermsNote />
           </div>
         </div>
 
@@ -762,7 +767,7 @@ function AuthPage() {
             </span>
           </label>
         )}
-        <PrivacyNote />
+        <TermsNote />
         {error && <p className="text-[13px] text-destructive">{error}</p>}
         <button
           type="submit"

@@ -160,7 +160,11 @@ function AboutPage() {
             <Link to="/privacy" className="text-foreground underline">
               Privacy Policy
             </Link>{" "}
-            explains what we save, who can see it, and how to have it deleted.
+            explains what we save, who can see it, and how to have it deleted. Our{" "}
+            <Link to="/terms" className="text-foreground underline">
+              Terms of Use
+            </Link>{" "}
+            explain what this site can and can't do for you.
           </p>
         </CollapsibleSection>
 

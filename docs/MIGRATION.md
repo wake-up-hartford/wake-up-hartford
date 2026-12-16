@@ -515,6 +515,8 @@ Cut-over copies the latest data across one final time and points the public at t
 
     Ask Claude Code to draft the page from what the app actually collects and shares, then have an NAACP leader review it. Update the About page section to match, or link it to the new page.
     - **Drafted in December 2026** (`src/routes/privacy.tsx`) from what the code and database do. It's linked from the footer, the sign-up form, Your Life and About. Tick this step once an NAACP leader has approved the wording.
+    - **Terms of use drafted December 16** (`src/routes/terms.tsx`), linked from the same places, for NAACP to approve with the privacy policy. No lawyer has read either page.
+    - Both pages say people must be 18 or older to make an account or a plan. Google's Gemini API terms don't allow it in sites aimed at, or likely to be used by, people under 18.
     - Open items the draft turned up:
         - Fixed December 15 (#100): deleting an account now also deletes that person's `user_events` and survey response rows. To delete an account, use Supabase's **Authentication** page; the app has no button for it.
         - Fixed December 15 (#100): people can change their email choice in Your Profile. Signing up with Google keeps the choice too (#101).

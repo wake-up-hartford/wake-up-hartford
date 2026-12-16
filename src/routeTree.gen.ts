@@ -29,6 +29,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SecurityDepositLetterRouteImport } from './routes/security-deposit-letter'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SurveyRouteImport } from './routes/survey'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminAdminsRouteImport } from './routes/admin.admins'
 import { Route as AdminAnalyticsRouteImport } from './routes/admin.analytics'
@@ -138,6 +139,11 @@ const SurveyRoute = SurveyRouteImport.update({
   path: '/survey',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -200,6 +206,7 @@ export interface FileRoutesByFullPath {
   '/security-deposit-letter': typeof SecurityDepositLetterRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/survey': typeof SurveyRoute
+  '/terms': typeof TermsRoute
   '/admin/admins': typeof AdminAdminsRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/reporting': typeof AdminReportingRoute
@@ -229,6 +236,7 @@ export interface FileRoutesByTo {
   '/security-deposit-letter': typeof SecurityDepositLetterRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/survey': typeof SurveyRoute
+  '/terms': typeof TermsRoute
   '/admin/admins': typeof AdminAdminsRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/reporting': typeof AdminReportingRoute
@@ -260,6 +268,7 @@ export interface FileRoutesById {
   '/security-deposit-letter': typeof SecurityDepositLetterRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/survey': typeof SurveyRoute
+  '/terms': typeof TermsRoute
   '/admin/admins': typeof AdminAdminsRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/reporting': typeof AdminReportingRoute
@@ -292,6 +301,7 @@ export interface FileRouteTypes {
     | '/security-deposit-letter'
     | '/sitemap.xml'
     | '/survey'
+    | '/terms'
     | '/admin/admins'
     | '/admin/analytics'
     | '/admin/reporting'
@@ -321,6 +331,7 @@ export interface FileRouteTypes {
     | '/security-deposit-letter'
     | '/sitemap.xml'
     | '/survey'
+    | '/terms'
     | '/admin/admins'
     | '/admin/analytics'
     | '/admin/reporting'
@@ -351,6 +362,7 @@ export interface FileRouteTypes {
     | '/security-deposit-letter'
     | '/sitemap.xml'
     | '/survey'
+    | '/terms'
     | '/admin/admins'
     | '/admin/analytics'
     | '/admin/reporting'
@@ -382,6 +394,7 @@ export interface RootRouteChildren {
   SecurityDepositLetterRoute: typeof SecurityDepositLetterRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SurveyRoute: typeof SurveyRoute
+  TermsRoute: typeof TermsRoute
   OnboardingAddressRoute: typeof OnboardingAddressRoute
   PlanPlanIdRoute: typeof PlanPlanIdRoute
 }
@@ -528,6 +541,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SurveyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/': {
       id: '/admin/'
       path: '/'
@@ -628,6 +648,7 @@ const rootRouteChildren: RootRouteChildren = {
   SecurityDepositLetterRoute: SecurityDepositLetterRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SurveyRoute: SurveyRoute,
+  TermsRoute: TermsRoute,
   OnboardingAddressRoute: OnboardingAddressRoute,
   PlanPlanIdRoute: PlanPlanIdRoute,
 }

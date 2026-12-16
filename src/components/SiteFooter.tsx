@@ -84,6 +84,9 @@ export function SiteFooter() {
             <Link to="/privacy" className={linkClass + " !text-[13px]"}>
               Privacy
             </Link>
+            <Link to="/terms" className={linkClass + " !text-[13px]"}>
+              Terms
+            </Link>
             <Link to="/accessibility" className={linkClass + " !text-[13px]"}>
               Accessibility
             </Link>
