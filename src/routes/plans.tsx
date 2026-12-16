@@ -82,7 +82,7 @@ function PlansPage() {
   };
 
   return (
-    <AppShell>
+    <AppShell quickLeave>
       {/* A plan's own back link comes here, so don't send people back to the plan. */}
       <BackLink skip={(path) => path.startsWith("/plan/")} />
       <h1 className="font-display text-3xl text-foreground">Your plans</h1>
