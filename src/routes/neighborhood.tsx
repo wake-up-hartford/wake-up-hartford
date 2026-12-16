@@ -213,9 +213,9 @@ function cardStyle(s: Indicator["severity"]): { className: string; style?: React
 function SeverityLegend() {
   const items = [
     { dot: "bg-success", label: "Green", desc: "On par with or better than CT average" },
-    { dot: "bg-warning", label: "Yellow", desc: "Worth watching — notably off the CT average" },
-    { dot: "bg-destructive", label: "Red", desc: "Concern — significantly worse than CT average" },
-    { dot: "bg-muted-foreground/60", label: "Gray", desc: "No comparison available" },
+    { dot: "bg-warning", label: "Yellow", desc: "Worth watching — somewhat worse than the CT average, or too close to be sure" },
+    { dot: "bg-destructive", label: "Red", desc: "Concern — clearly worse than the CT average" },
+    { dot: "bg-muted-foreground/60", label: "Gray", desc: "For information only — not rated" },
   ];
   return (
     <Card className="pop-cyan">
@@ -261,6 +261,7 @@ function NeighborhoodDetailed({ indicators, loading }: { indicators: Indicator[]
         <h3 className="mb-2 font-display text-lg text-card-foreground">Where data comes from</h3>
         <p className="text-sm leading-relaxed text-muted-foreground">
           Numbers are supplied by the CT Data Collaborative, who aggregate the US Census Bureau's American Community Survey (ACS 5-year, 2024) to Hartford's 17 neighborhoods. Comparisons are against the Connecticut statewide figure.
+          These are survey estimates, so they have a margin of error. We say a rate or share is higher or lower than Connecticut's, or mark it red, only when the gap is bigger than that margin. Neighborhood income is a range and comes without one.
           "Watch" or "Concern" doesn't mean a neighborhood is bad — it flags something worth knowing about and
           talking through on Wake Up Wednesday.
         </p>

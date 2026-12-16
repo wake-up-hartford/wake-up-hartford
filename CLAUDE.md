@@ -19,7 +19,7 @@ A civic housing-conditions app for NAACP Greater Hartford. Hartford residents us
 ## Data
 
 - Open Data Hartford: code enforcement records and 311 complaints.
-- CT Data Collaborative: ACS and eviction data.
+- CT Data Collaborative: ACS and eviction data. ACS numbers are survey estimates with margins of error (the `...Moe` fields). Say a neighborhood is higher or lower than Connecticut, or rate it red, only when the gap is bigger than the two margins combined (`clearGap()` in `src/lib/neighborhood-indicators.ts`), and don't state the size of the gap. CTData asked for this in December 2026.
 - Your Home's city data (`hartford_addresses`, `hartford_code_violations`, `hartford_311_complaints`, `hartford_parcels`) is keyed by normalized street address (`norm_address`). Code violations and 311 requests are matched to an address by street address.
 - Not every code enforcement case is a violation, and the city's file repeats a case for each unit it covers. Read cases from the `hartford_code_cases` view (one row per case), not `hartford_code_violations`, and call one a violation only when its `result` is `violation`. The database sets `result` from the city's status in `code_case_result()`.
 - `hartford_addresses` holds every Hartford address, with or without records: those on code enforcement and 311 records, the city's Address Points (`hartford_address_points`) and each parcel's own address. An address with no records still gets a report. Say nothing is on record, never that the building has no problems.
