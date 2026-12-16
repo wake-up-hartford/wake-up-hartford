@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-import { normalizeAddress } from "@/lib/normalize-address";
+import { normalizeAddress, STREET_TYPES } from "@/lib/normalize-address";
 import { caseStatusText, type CaseResult } from "@/lib/code-cases";
 
 export { normalizeAddress };
@@ -91,18 +91,28 @@ export type LookupResult =
 export const lookupHartfordAddress = createServerFn({ method: "POST" })
   .inputValidator((input) => z.object({ query: z.string().min(1).max(200) }).parse(input))
   .handler(async ({ data }): Promise<LookupResult> => {
-    const normalized = normalizeAddress(data.query);
-    if (!normalized) return { status: "not_found", query: data.query, normalized: "" };
+    const searched = normalizeAddress(data.query);
+    if (!searched) return { status: "not_found", query: data.query, normalized: "" };
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-    const { data: addr } = await supabaseAdmin
-      .from("hartford_addresses")
-      .select("norm_address, display_address, owner_name, owner_source, owner_mailing_address, owner_is_organization, gis_pin, year_built, living_units, is_condo, owner_count")
-      .eq("norm_address", normalized)
-      .maybeSingle();
+    const addresses = () =>
+      supabaseAdmin
+        .from("hartford_addresses")
+        .select("norm_address, display_address, owner_name, owner_source, owner_mailing_address, owner_is_organization, gis_pin, year_built, living_units, is_condo, owner_count");
 
-    if (!addr) return { status: "not_found", query: data.query, normalized };
+    let { data: addr } = await addresses().eq("norm_address", searched).maybeSingle();
+
+    // Someone may leave off "Street" or "Avenue". Open the full address if only one fits.
+    if (!addr) {
+      const { data: fits } = await addresses()
+        .in("norm_address", STREET_TYPES.map((type) => `${searched} ${type}`))
+        .limit(2);
+      if (fits?.length === 1) addr = fits[0];
+    }
+
+    if (!addr) return { status: "not_found", query: data.query, normalized: searched };
+    const normalized = addr.norm_address;
 
     const oneYearAgo = new Date();
     oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1);
