@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { GEMINI_CHAT_URL, GEMINI_MODEL } from "@/lib/gemini";
+import { STORY_FACT_RULES } from "@/lib/story-rules";
 
 
 // Generous size limits (well above what the app sends) keep anyone from
@@ -27,6 +28,10 @@ const Input = z.object({
 });
 
 export type Tone = "warm" | "direct";
+
+// The numbers describe an area, not the people in it or the reasons behind them.
+const TRACT_RULES = `These are averages and shares for a whole area. Don't say how any one person or family lives or feels, and don't say what caused a number.
+Don't describe streets, buildings, businesses, groups or neighbors: none of that is in the numbers.`;
 
 
 // FIPS state code → (name, abbr). Used to localize the AI story so it doesn't
@@ -94,8 +99,8 @@ export const generateTractStory = createServerFn({ method: "POST" })
       : `Tone: warm and conversational, like you're talking with a neighbor. Short sentences, everyday words. Honest about hard stuff, but not dramatic. No flourishes, no metaphors, no "paints a picture" phrasing.`;
 
     const closingLine = data.tone === "direct"
-      ? `End with one short paragraph — 2 or 3 sentences — naming what the numbers say people most need. No pep talk.`
-      : `End with one short paragraph — 2 or 3 sentences — on what neighbors can build on together. Keep it grounded, not preachy.`;
+      ? `End with one short paragraph — 2 or 3 sentences — naming the numbers that stand out most. No pep talk, and no advice.`
+      : `End with one short paragraph — 2 or 3 sentences — naming the strongest numbers here and the ones furthest behind. Keep it respectful, not preachy, and don't suggest what people should do.`;
 
     const languageLine =
       data.language === "es"
@@ -106,7 +111,8 @@ export const generateTractStory = createServerFn({ method: "POST" })
       ? `You are writing a short, down-to-earth summary for Hartford, Connecticut residents.
 Write at a 6th-grade reading level. Short sentences. Plain words.
 ${toneLine}
-Ground every claim in the numbers provided — never invent facts, statistics, history, or place details.
+${STORY_FACT_RULES}
+${TRACT_RULES}
 Skip hedge phrases like "according to the data." Just say what the numbers show.
 When a number is far from the Connecticut average, say it plainly (e.g. "way higher than most of CT").
 Third person. No "we," "us," or "our" — you're an outsider summarizing, not a neighbor.
@@ -116,7 +122,8 @@ Length: 3 short paragraphs, about 150-220 words total. Plain prose. No headings,
       : `You are writing a short, down-to-earth summary for residents of ${placePhrase}.
 Write at a 6th-grade reading level. Short sentences. Plain words.
 ${toneLine}
-Ground every claim in the numbers provided — never invent facts, statistics, history, or place details.
+${STORY_FACT_RULES}
+${TRACT_RULES}
 Skip hedge phrases like "according to the data." Just say what the numbers show.
 Do NOT mention Connecticut, Hartford, or any CT-specific comparisons — this tract is not in Connecticut.
 No statewide comparisons are provided, so describe the numbers on their own terms.

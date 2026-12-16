@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { GEMINI_CHAT_URL, GEMINI_MODEL } from "@/lib/gemini";
+import { STORY_FACT_RULES } from "@/lib/story-rules";
 
 
 // Generous size limits (well above what the app sends) keep anyone from
@@ -15,8 +16,10 @@ const Input = z.object({
   language: z.enum(["en", "es"]).optional().default("en"),
   building: z.object({
     openCodeViolations: count,
-    closedCodeViolations12mo: count,
-    recentViolations: z.array(z.string().max(1000)).max(10),
+    otherOpenCases: count,
+    closedCases12mo: count,
+    noViolationCases12mo: count,
+    recentCases: z.array(z.string().max(1000)).max(10),
     complaints311_12mo: count,
     topComplaintCategory: z.string().max(300).optional().nullable(),
     sameProperty: z.array(z.string().max(300)).max(10).optional(),
@@ -50,14 +53,16 @@ Units: ${data.units ?? "not available"}
 Landlord/owner: ${data.landlord ?? "not on record"}
 
 This building:
-- Open code violations: ${b.openCodeViolations} (${b.closedCodeViolations12mo} closed in last 12 months)
-- Recent violations: ${b.recentViolations.join("; ") || "none listed"}
+- Open code violations: ${b.openCodeViolations}
+- Other open code cases, where the city hasn't confirmed a violation: ${b.otherOpenCases}
+- Code cases closed in the last 12 months, for any reason: ${b.closedCases12mo}${b.noViolationCases12mo ? ` (the city found no violation in ${b.noViolationCases12mo} of them)` : ""}
+- Newest code cases: ${b.recentCases.join("; ") || "none on record"}
 - 311 complaints (last 12 months): ${b.complaints311_12mo}${b.topComplaintCategory ? ` (top category: ${b.topComplaintCategory})` : ""}${others}
 
 ${p ? `Same owner's full Hartford portfolio:
-- ${p.propertiesInHartford} buildings
-- ${p.totalOpenCodeViolations} open code violations across all buildings
-- ${p.totalComplaints311_12mo} 311 complaints in last 12 months` : "No owner portfolio data available."}
+- ${p.propertiesInHartford === 1 ? "This is the only property under this owner's exact name" : `${p.propertiesInHartford} properties, counting this one`}
+- ${p.totalOpenCodeViolations} open code violations across all of them
+- ${p.totalComplaints311_12mo} 311 complaints across all of them in the last 12 months` : "No owner portfolio data available."}
 `.trim();
 
     const languageLine =
@@ -67,13 +72,19 @@ ${p ? `Same owner's full Hartford portfolio:
 
     const systemPrompt = `You are writing a short, down-to-earth summary for Hartford, Connecticut tenants and neighbors.
 Write at a 6th-grade reading level. Short sentences. Plain, everyday words — like talking with a neighbor, not writing a report.
-Ground every claim in the numbers provided — never invent facts, history, names, or place details.
-If the numbers are zero, say nothing is on record. Never say the building is safe, well kept or problem-free: people may not have reported problems.
+${STORY_FACT_RULES}
+If a number is zero, write "no", not "0" ("no open code violations on record"). Never say the building is safe, well kept or problem-free: people may not have reported problems.
+Cover what the records show for this building, then the owner's other Hartford properties. If the owner has no others, say that in one sentence and stop.
 If records are filed under another address at the same property, say so.
-Say what the records show, what tenants likely deal with day to day, and how it stacks up against the owner's other buildings.
+The owner is a real person or company. Use the owner's name or "the owner". Never use he, she, his or her, and never judge the owner or say why a problem happened.
+Change names and addresses typed in all capitals to regular ones ("JANE DOE" becomes "Jane Doe", "12 ELM ST" becomes "12 Elm St"), but keep LLC, LP, CT and similar, and keep the words in the order given.
+A code case is not always a violation. Say the city found a violation only for a case whose result says so, such as "In Violation", "Notice of violation issued", "Citation Issued" or "Violation Corrected". "No Violation" means the city found none. "No Access" means the city closed the case without getting in. "Pending" means the case is still being looked into. "Order issued" on a vacate or placard case means the city ordered people to leave or marked the building unsafe, even if the case itself is closed. Keep the totals apart as labeled: never add other open cases or closed cases to the violations.
+A 311 complaint is what someone reported, not proof of a problem.
+Case names are short city labels. Say only what the label plainly means, and leave out department codes such as HCE or BRT.
+Never say what tenants live with, how they feel, whether anyone inspected, whether repairs were made, or that a place is unsafe, unless a record above says it.
 Third person. No "we," "us," or "our" — you're an outsider summarizing, not a tenant.
 Do NOT use fancy or literary phrasing ("paints a picture," "tells a story," "woven into," "the fabric of"). Skip hedges like "according to the data."
-Length: 2 short paragraphs, about 90-140 words total. Plain prose, no headings, no bullets. Cut anything not essential.${languageLine}`;
+Length: 1 or 2 short paragraphs, 50-130 words total. If there's little on record, keep it short instead of filling space. Plain prose, no headings, no bullets. Cut anything not essential.${languageLine}`;
 
     try {
       const res = await fetch(GEMINI_CHAT_URL, {

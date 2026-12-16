@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import { normalizeAddress } from "@/lib/normalize-address";
+import { caseStatusText, type CaseResult } from "@/lib/code-cases";
 
 export { normalizeAddress };
 
@@ -27,8 +28,15 @@ function fmtDate(d: string | null | undefined): string {
   if (!d) return "";
   const dt = new Date(d);
   if (isNaN(dt.getTime())) return String(d);
-  return dt.toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" });
+  return dt.toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric", timeZone: "UTC" });
 }
+
+export type OtherAddress = {
+  address: string;
+  violationsOpen: number;
+  otherOpen: number;
+  complaints12mo: number;
+};
 
 export type LookupResult =
   | { status: "not_found"; query: string; normalized: string }
@@ -57,17 +65,20 @@ export type LookupResult =
       } | null;
       counts: {
         violationsOpen: number;
-        violationsClosed12mo: number;
+        // Open cases where the city hasn't confirmed a violation.
+        otherOpen: number;
+        closed12mo: number;
+        noViolation12mo: number;
         complaints12mo: number;
         topComplaintType: string | null;
       };
-      recentViolations: { date: string; description: string; status: "Open" | "Closed" }[];
+      recentCases: { date: string; description: string; status: string; result: CaseResult }[];
       recent311: { date: string; type: string }[];
       // False when the city has no code case or 311 request at this address.
       hasRecords: boolean;
       // Other addresses at the same property that do have records, or null if
       // we couldn't check.
-      sameProperty: { address: string; violationsOpen: number; complaints12mo: number }[] | null;
+      sameProperty: OtherAddress[] | null;
       portfolio: {
         propertiesInHartford: number;
         totalOpenViolations: number;
@@ -97,23 +108,24 @@ export const lookupHartfordAddress = createServerFn({ method: "POST" })
     oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1);
     const cutoff = oneYearAgo.toISOString().slice(0, 10);
 
-    const [openViolRes, closedViolRes, recentViolRes, complaintsRes, recent311Res] =
+    // One row per case. Duplicates and cases entered by mistake are left out.
+    const cases = () =>
+      supabaseAdmin
+        .from("hartford_code_cases")
+        .select("case_number", { count: "exact", head: true })
+        .eq("norm_address", normalized);
+
+    const [violationsRes, otherOpenRes, closedRes, noViolationRes, recentCasesRes, complaintsRes, recent311Res] =
       await Promise.all([
+        cases().eq("result", "violation"),
+        cases().eq("result", "checking"),
+        cases().in("result", ["fixed", "no_violation", "closed"]).gte("closed_at", cutoff),
+        cases().eq("result", "no_violation").gte("closed_at", cutoff),
         supabaseAdmin
-          .from("hartford_code_violations")
-          .select("id", { count: "exact", head: true })
+          .from("hartford_code_cases")
+          .select("description, status, result, opened_at")
           .eq("norm_address", normalized)
-          .not("status", "ilike", "Closed%"),
-        supabaseAdmin
-          .from("hartford_code_violations")
-          .select("id", { count: "exact", head: true })
-          .eq("norm_address", normalized)
-          .ilike("status", "Closed%")
-          .gte("closed_at", cutoff),
-        supabaseAdmin
-          .from("hartford_code_violations")
-          .select("description, status, opened_at")
-          .eq("norm_address", normalized)
+          .neq("result", "error")
           .order("opened_at", { ascending: false, nullsFirst: false })
           .limit(5),
         // Complaint count and top category cover the last 12 months only.
@@ -142,7 +154,7 @@ export const lookupHartfordAddress = createServerFn({ method: "POST" })
     for (const [t, n] of typeCounts) if (n > topN) { top = t; topN = n; }
 
     // The city may file a property's records under any of its addresses.
-    let sameProperty: { address: string; violationsOpen: number; complaints12mo: number }[] | null = [];
+    let sameProperty: OtherAddress[] | null = [];
     if (addr.gis_pin) {
       const { data: others, error } = await supabaseAdmin.rpc("property_records", {
         pin: addr.gis_pin,
@@ -155,6 +167,7 @@ export const lookupHartfordAddress = createServerFn({ method: "POST" })
         : (others ?? []).map((o) => ({
             address: o.norm_address,
             violationsOpen: o.open_violations,
+            otherOpen: o.open_other,
             complaints12mo: o.complaints,
           }));
     }
@@ -221,21 +234,27 @@ export const lookupHartfordAddress = createServerFn({ method: "POST" })
           }
         : null,
       counts: {
-        violationsOpen: openViolRes.count ?? 0,
-        violationsClosed12mo: closedViolRes.count ?? 0,
+        violationsOpen: violationsRes.count ?? 0,
+        otherOpen: otherOpenRes.count ?? 0,
+        closed12mo: closedRes.count ?? 0,
+        noViolation12mo: noViolationRes.count ?? 0,
         complaints12mo: complaintsRes.count ?? 0,
         topComplaintType: top,
       },
-      recentViolations: (recentViolRes.data ?? []).map((v) => ({
-        date: fmtDate(v.opened_at),
-        description: v.description ?? "",
-        status: /closed/i.test(v.status ?? "") ? "Closed" : "Open",
-      })),
+      recentCases: (recentCasesRes.data ?? []).map((v) => {
+        const result = (v.result ?? "unknown") as CaseResult;
+        return {
+          date: fmtDate(v.opened_at),
+          description: v.description ?? "",
+          status: caseStatusText(v.status, result),
+          result,
+        };
+      }),
       recent311: (recent311Res.data ?? []).map((c) => ({
         date: fmtDate(c.opened_at),
         type: c.type ?? "",
       })),
-      hasRecords: !!recentViolRes.data?.length || !!recent311Res.data?.length,
+      hasRecords: !!recentCasesRes.data?.length || !!recent311Res.data?.length,
       sameProperty,
       portfolio,
     };
