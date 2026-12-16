@@ -52,33 +52,55 @@ function tier(
   return "watch";
 }
 
-function sentencePct(
-  ctRaw: number | null,
-  localRaw: number | null,
-  opts: { subject: string; decimals?: number },
+type PctKey =
+  | "childPovertyPct"
+  | "unemploymentPct"
+  | "noHsDiplomaPct"
+  | "uninsuredPct"
+  | "pre1960Pct"
+  | "severeRentPct"
+  | "rentersPct";
+
+// These are survey estimates. A gap is clear only when it's bigger than the two
+// margins of error combined; otherwise the numbers could really be the same.
+function clearGap(n: GeoStats, ct: GeoStats, key: PctKey): "higher" | "lower" | null {
+  const local = n[key];
+  const state = ct[key];
+  const localMoe = n[`${key}Moe`];
+  const stateMoe = ct[`${key}Moe`];
+  if (local == null || state == null || localMoe == null || stateMoe == null) return null;
+  const gap = local - state;
+  if (Math.abs(gap) <= Math.hypot(localMoe, stateMoe)) return null;
+  return gap > 0 ? "higher" : "lower";
+}
+
+// For measures where lower is better. Red means clearly worse than the state, so
+// a gap we can't be sure of is yellow. Clearly better than the state is green.
+function pctTier(
+  n: GeoStats,
+  ct: GeoStats,
+  key: PctKey,
+  good: number,
+  concern: number,
+): Indicator["severity"] {
+  const gap = clearGap(n, ct, key);
+  if (gap === "lower") return "good";
+  const severity = tier(n[key], good, concern);
+  return severity === "concern" && gap !== "higher" ? "watch" : severity;
+}
+
+function pctSentence(
+  n: GeoStats,
+  ct: GeoStats,
+  key: PctKey,
+  measure: "rate" | "share",
+  decimals = 1,
 ): string {
-  const decimals = opts.decimals ?? 1;
-  const ctStr = fmtPct(ctRaw, decimals);
-  if (ctRaw == null || localRaw == null) return `Statewide, the figure is ${ctStr}.`;
-  const d = localRaw - ctRaw;
-  const absD = Math.abs(d);
-  if (absD < 1) return `About the same as Connecticut overall (${ctStr}).`;
-  const ratio = ctRaw > 0 ? localRaw / ctRaw : null;
-  const higher = d > 0;
-  let magnitude: string;
-  let connector = "than";
-  if (ratio && ratio >= 2) {
-    magnitude = "more than double";
-    connector = "";
-  } else if (ratio && ratio >= 1.5) magnitude = `a lot ${higher ? "higher" : "lower"}`;
-  else if (ratio && ratio > 0 && ratio <= 0.5) {
-    magnitude = "less than half";
-    connector = "";
-  } else if (ratio && ratio > 0 && ratio <= 0.67) magnitude = "a lot lower";
-  else if (absD >= 5) magnitude = `noticeably ${higher ? "higher" : "lower"}`;
-  else magnitude = `a little ${higher ? "higher" : "lower"}`;
-  const tail = connector ? `${magnitude} ${connector}` : magnitude;
-  return `At ${fmtPct(localRaw, decimals)}, ${opts.subject} is ${tail} Connecticut overall (${ctStr}) — ${Math.round(absD)} points ${higher ? "above" : "below"} the state.`;
+  const state = fmtPct(ct[key], decimals);
+  if (n[key] == null) return `The Connecticut ${measure} is ${state}.`;
+  const gap = clearGap(n, ct, key);
+  if (gap) return `${gap === "higher" ? "Higher" : "Lower"} than the Connecticut ${measure} of ${state}.`;
+  return `The Connecticut ${measure} is ${state}. These numbers are estimates, and this gap is too small to be sure about.`;
 }
 
 function incomeSentence(n: GeoStats, ct: GeoStats): string {
@@ -121,14 +143,12 @@ export function buildNeighborhoodIndicators(
       label: "Children in poverty",
       value: fmtPct(n.childPovertyPct),
       raw: n.childPovertyPct,
-      severity: tier(n.childPovertyPct, 10, 25),
+      severity: pctTier(n, ct, "childPovertyPct", 10, 25),
       note: "Share of children under 18 below the federal poverty line. That line is set far below what it costs to live in Connecticut.",
       stateAverage: avg(
         fmtPct(ct.childPovertyPct),
         ct.childPovertyPct,
-        sentencePct(ct.childPovertyPct, n.childPovertyPct, {
-          subject: "this neighborhood's child poverty rate",
-        }),
+        pctSentence(n, ct, "childPovertyPct", "rate"),
       ),
     },
     {
@@ -167,14 +187,12 @@ export function buildNeighborhoodIndicators(
       label: "Unemployment rate",
       value: fmtPct(n.unemploymentPct),
       raw: n.unemploymentPct,
-      severity: tier(n.unemploymentPct, 4, 10),
+      severity: pctTier(n, ct, "unemploymentPct", 4, 10),
       note: "Share of the labor force currently looking for work.",
       stateAverage: avg(
         fmtPct(ct.unemploymentPct),
         ct.unemploymentPct,
-        sentencePct(ct.unemploymentPct, n.unemploymentPct, {
-          subject: "joblessness in this neighborhood",
-        }),
+        pctSentence(n, ct, "unemploymentPct", "rate"),
       ),
     },
     {
@@ -182,14 +200,12 @@ export function buildNeighborhoodIndicators(
       label: "Adults without a high school diploma",
       value: fmtPct(n.noHsDiplomaPct),
       raw: n.noHsDiplomaPct,
-      severity: tier(n.noHsDiplomaPct, 8, 20),
+      severity: pctTier(n, ct, "noHsDiplomaPct", 8, 20),
       note: "Share of adults age 25+ who never finished high school.",
       stateAverage: avg(
         fmtPct(ct.noHsDiplomaPct),
         ct.noHsDiplomaPct,
-        sentencePct(ct.noHsDiplomaPct, n.noHsDiplomaPct, {
-          subject: "the share of adults here without a diploma",
-        }),
+        pctSentence(n, ct, "noHsDiplomaPct", "share"),
       ),
     },
     {
@@ -197,14 +213,12 @@ export function buildNeighborhoodIndicators(
       label: "Uninsured residents",
       value: fmtPct(n.uninsuredPct),
       raw: n.uninsuredPct,
-      severity: tier(n.uninsuredPct, 6, 15),
+      severity: pctTier(n, ct, "uninsuredPct", 6, 15),
       note: "Share of people of all ages without health insurance.",
       stateAverage: avg(
         fmtPct(ct.uninsuredPct),
         ct.uninsuredPct,
-        sentencePct(ct.uninsuredPct, n.uninsuredPct, {
-          subject: "the uninsured rate here",
-        }),
+        pctSentence(n, ct, "uninsuredPct", "rate"),
       ),
     },
     {
@@ -212,15 +226,12 @@ export function buildNeighborhoodIndicators(
       label: "Old housing (pre-1960)",
       value: fmtPct(n.pre1960Pct, 0),
       raw: n.pre1960Pct,
-      severity: tier(n.pre1960Pct, 20, 50),
+      severity: pctTier(n, ct, "pre1960Pct", 20, 50),
       note: "Older homes are more likely to contain lead paint. Connecticut law requires landlords to keep homes safe and fit to live in.",
       stateAverage: avg(
         fmtPct(ct.pre1960Pct, 0),
         ct.pre1960Pct,
-        sentencePct(ct.pre1960Pct, n.pre1960Pct, {
-          subject: "the share of pre-1960 housing here",
-          decimals: 0,
-        }),
+        pctSentence(n, ct, "pre1960Pct", "share", 0),
       ),
     },
     {
@@ -228,14 +239,12 @@ export function buildNeighborhoodIndicators(
       label: "Severe rent burden",
       value: fmtPct(n.severeRentPct),
       raw: n.severeRentPct,
-      severity: tier(n.severeRentPct, 15, 30),
+      severity: pctTier(n, ct, "severeRentPct", 15, 30),
       note: "Renters spending more than half of their income on rent. A typical Hartford-area renter earns far less than it takes to afford a two-bedroom apartment.",
       stateAverage: avg(
         fmtPct(ct.severeRentPct),
         ct.severeRentPct,
-        sentencePct(ct.severeRentPct, n.severeRentPct, {
-          subject: "the share of severely rent-burdened renters here",
-        }),
+        pctSentence(n, ct, "severeRentPct", "share"),
       ),
     },
     {
@@ -248,10 +257,7 @@ export function buildNeighborhoodIndicators(
       stateAverage: avg(
         fmtPct(ct.rentersPct, 0),
         ct.rentersPct,
-        sentencePct(ct.rentersPct, n.rentersPct, {
-          subject: "the renter share here",
-          decimals: 0,
-        }),
+        pctSentence(n, ct, "rentersPct", "share", 0),
       ),
     },
   ];

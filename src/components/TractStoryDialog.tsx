@@ -29,7 +29,7 @@ type Props = {
 };
 
 // Raise the version when the story instructions change, so old stories are replaced.
-const CACHE_PREFIX = "wuw.tract-story.v2:";
+const CACHE_PREFIX = "wuw.tract-story.v3:";
 const CACHE_TTL_MS = 1000 * 60 * 60 * 24 * 30; // 30 days
 
 type CacheEntry = { story: string; savedAt: number };

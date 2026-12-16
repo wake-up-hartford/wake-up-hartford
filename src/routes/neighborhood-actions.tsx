@@ -59,6 +59,8 @@ function ActionsPage() {
   );
   const rentBurdenRed = concerns.some((i) => i.key === "severe_rent");
   const housingAgeRed = concerns.some((i) => i.key === "pre1960");
+  // Offer the letter even when the survey can't say for sure that rent burden is worse here.
+  const rentBurdenUnsure = indicators.some((i) => i.key === "severe_rent" && i.severity === "watch" && (i.raw ?? 0) >= 30);
 
   return (
     <AppShell>
@@ -104,7 +106,7 @@ function ActionsPage() {
         }
       />
 
-      {(rentBurdenRed || housingAgeRed) && (
+      {(rentBurdenRed || housingAgeRed || rentBurdenUnsure) && (
         <ActionCard
           icon={PenLine}
           accent="orange"
@@ -113,7 +115,9 @@ function ActionsPage() {
           body={
             rentBurdenRed
               ? "Rent burden is high here. If your unit has problems, a formal complaint creates a paper trail and your legal protection. If neighbors in your building have the same problem, write together. Landlords take group complaints more seriously."
-              : "Much of the housing stock here is older. A formal complaint creates a paper trail and your legal protection if there are habitability issues. If neighbors in your building have the same problem, write together. Landlords take group complaints more seriously."
+              : housingAgeRed
+              ? "Much of the housing stock here is older. A formal complaint creates a paper trail and your legal protection if there are habitability issues. If neighbors in your building have the same problem, write together. Landlords take group complaints more seriously."
+              : "If your unit has problems, a formal complaint creates a paper trail and your legal protection. If neighbors in your building have the same problem, write together. Landlords take group complaints more seriously."
           }
           cta={
             <Link to="/landlord-letter" className={primaryBtn}>
