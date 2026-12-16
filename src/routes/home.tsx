@@ -14,7 +14,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { BuildingStoryDialog } from "@/components/BuildingStoryDialog";
 import { useStoredAddress } from "@/lib/address-store";
-import { getCityDataDates, lookupHartfordAddress, suggestHartfordAddresses, type LookupResult } from "@/lib/address-lookup.functions";
+import { getCityDataDates, lookupHartfordAddress, suggestHartfordAddresses, type LookupResult, type OtherAddress } from "@/lib/address-lookup.functions";
+import type { CaseResult } from "@/lib/code-cases";
 import { getOpenHomeReport, setOpenHomeReport } from "@/lib/back-trail";
 import { explorerBuildingUrl, explorerStreetUrl } from "@/lib/ctdata-ownership";
 import { findExplorerBuilding } from "@/lib/ctdata-ownership.functions";
@@ -172,7 +173,7 @@ function HomePage() {
             These are the City of Hartford's code enforcement cases
             {dataDates?.violationsFrom ? <> since {dataDates.violationsFrom}</> : null} and 311 requests
             {dataDates?.complaintsFrom ? <> since {dataDates.complaintsFrom}</> : null}, copied each night from data.hartford.gov.
-            {dataDates?.violationsThrough && <> Code violations run through <strong>{dataDates.violationsThrough}</strong>.</>}
+            {dataDates?.violationsThrough && <> Code cases run through <strong>{dataDates.violationsThrough}</strong>.</>}
             {dataDates?.complaintsThrough && <> 311 complaints run through <strong>{dataDates.complaintsThrough}</strong>.</>}
           </p>
           <p className="mt-2 leading-relaxed text-foreground/90">
@@ -436,10 +437,11 @@ function ExpandableIndicator({
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-const recordCounts = (o: { violationsOpen: number; complaints12mo: number }) =>
-  o.violationsOpen || o.complaints12mo
+const recordCounts = (o: OtherAddress) =>
+  o.violationsOpen || o.otherOpen || o.complaints12mo
     ? [
         o.violationsOpen ? plural(o.violationsOpen, "open code violation", "open code violations") : null,
+        o.otherOpen ? plural(o.otherOpen, "other open case", "other open cases") : null,
         o.complaints12mo ? `${plural(o.complaints12mo, "complaint", "complaints")} to 311 in the last 12 months` : null,
       ].filter(Boolean).join(", ")
     : "Older records only";
@@ -511,9 +513,39 @@ function RecordsNote({ data, onOpenAddress }: { data: Found; onOpenAddress: (add
   );
 }
 
+// The line under the violation count: open cases that aren't confirmed, and closed ones.
+const otherCasesText = (c: Found["counts"]) =>
+  [
+    c.otherOpen ? plural(c.otherOpen, "other open case", "other open cases") : null,
+    `${plural(c.closed12mo, "case", "cases")} closed in last year`,
+  ].filter(Boolean).join(" · ");
+
+// What the counts mean, for the report and the printed page.
+const caseCountNotes = (c: Found["counts"]) =>
+  [
+    "An open violation means the city's records show a violation, order, fine or lien here that isn't marked closed.",
+    c.otherOpen ? "In other open cases, the city hasn't confirmed a violation." : null,
+    c.noViolation12mo
+      ? c.closed12mo === c.noViolation12mo
+        ? `The city found no violation in ${c.closed12mo === 1 ? "the 1 case" : `all ${c.closed12mo} cases`} closed in the last year.`
+        : `Of the ${c.closed12mo} cases closed in the last year, the city found no violation in ${c.noViolation12mo}.`
+      : null,
+  ].filter(Boolean).join(" ");
+
+const caseSeverity = (c: Found["counts"]): Severity =>
+  c.violationsOpen > 2 ? "concern" : c.violationsOpen > 0 || c.otherOpen > 0 ? "watch" : "good";
+
+const RESULT_STYLE: Record<CaseResult, string> = {
+  violation: "bg-destructive/15 text-destructive",
+  checking: "bg-warning/20 text-foreground",
+  fixed: "bg-success/15 text-success",
+  no_violation: "bg-success/15 text-success",
+  closed: "bg-muted text-muted-foreground",
+  unknown: "bg-muted text-muted-foreground",
+};
+
 function DetailedReport({ data, onOpenAddress }: { data: Found; onOpenAddress: (address: string) => void }) {
   const c = data.counts;
-  const cvSeverity: Severity = c.violationsOpen > 2 ? "concern" : c.violationsOpen > 0 ? "watch" : "good";
   const ownerLabel = data.address.owner ?? "this owner";
 
   return (
@@ -521,26 +553,26 @@ function DetailedReport({ data, onOpenAddress }: { data: Found; onOpenAddress: (
       <RecordsNote data={data} onOpenAddress={onOpenAddress} />
       <ExpandableIndicator
         value={c.violationsOpen}
-        label={c.violationsOpen === 1 ? "Code violation" : "Code violations"}
-        sub={`${c.violationsClosed12mo} closed in last year`}
-        severity={cvSeverity}
-        pillText={`${c.violationsOpen} open`}
+        label={c.violationsOpen === 1 ? "Open code violation" : "Open code violations"}
+        sub={otherCasesText(c)}
+        severity={caseSeverity(c)}
+        pillText={c.violationsOpen === 0 && c.otherOpen > 0 ? "in review" : `${c.violationsOpen} open`}
       >
         <div className="mb-2 flex items-start gap-3">
           <FileWarning className="mt-0.5 h-5 w-5 text-warning-foreground" />
-          <p className="text-sm text-muted-foreground">From Hartford Housing Code Enforcement.</p>
+          <p className="text-sm text-muted-foreground">The newest cases in the City of Hartford's code enforcement records, with the city's result for each.</p>
         </div>
-        {data.recentViolations.length === 0 ? (
-          <p className="py-3 text-sm text-muted-foreground">No recent violations on record.</p>
+        {data.recentCases.length === 0 ? (
+          <p className="py-3 text-sm text-muted-foreground">No code cases on record.</p>
         ) : (
           <ul className="divide-y divide-border">
-            {data.recentViolations.map((v, i) => (
+            {data.recentCases.map((v, i) => (
               <li key={i} className="flex items-start justify-between gap-3 py-3">
                 <div>
-                  <p className="text-sm font-medium text-foreground">{v.description || "Violation"}</p>
+                  <p className="text-sm font-medium text-foreground">{v.description || "Code case"}</p>
                   <p className="text-xs text-muted-foreground">{v.date || "Date not recorded"}</p>
                 </div>
-                <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase ${v.status === "Open" ? "bg-destructive/15 text-destructive" : "bg-success/15 text-success"}`}>
+                <span className={`max-w-[50%] shrink-0 rounded-xl px-2 py-0.5 text-right text-[11px] font-semibold ${RESULT_STYLE[v.result]}`}>
                   {v.status}
                 </span>
               </li>
@@ -548,9 +580,9 @@ function DetailedReport({ data, onOpenAddress }: { data: Found; onOpenAddress: (
           </ul>
         )}
         <PlainLanguage>
-          Open violations mean the city has asked your landlord to fix something. You can call <strong>311</strong> if a problem hasn't been fixed.
+          {caseCountNotes(c)} Call <strong>311</strong> if something in your home needs fixing.
           {data.portfolio && (
-            <> Across <strong>{data.portfolio.propertiesInHartford}</strong> Hartford properties {ownerLabel} has <strong>{data.portfolio.totalOpenViolations}</strong> open violations in total.</>
+            <> Across <strong>{data.portfolio.propertiesInHartford}</strong> Hartford {data.portfolio.propertiesInHartford === 1 ? "property" : "properties"}, {ownerLabel} has <strong>{data.portfolio.totalOpenViolations}</strong> open {data.portfolio.totalOpenViolations === 1 ? "violation" : "violations"} in total.</>
           )}
         </PlainLanguage>
       </ExpandableIndicator>
@@ -649,19 +681,19 @@ function PrintReport({ data }: { data: Found }) {
 
   <h2>Report Card</h2>
   <div class="grid">
-    <div class="card"><span class="pill ${c.violationsOpen > 2 ? "concern" : c.violationsOpen > 0 ? "watch" : "good"}">Code violations</span><div class="num">${c.violationsOpen}</div><div class="note">${c.violationsClosed12mo} closed in last year</div></div>
+    <div class="card"><span class="pill ${caseSeverity(c)}">Open code violations</span><div class="num">${c.violationsOpen}</div><div class="note">${otherCasesText(c)}</div></div>
     <div class="card"><span class="pill ${c.complaints12mo > 0 ? "watch" : "good"}">311 complaints</span><div class="num">${c.complaints12mo}</div><div class="note">${escapeHtml(c.topComplaintType ?? "no top category")}</div></div>
   </div>
 
   ${recordsNote}
-  <h2>Code violations</h2>
-  <p class="meta">From Hartford Housing Code Enforcement. ${c.violationsOpen} open, ${c.violationsClosed12mo} closed in the last year.</p>
-  ${data.recentViolations.length === 0
-    ? `<p class="meta">No recent violations on record.</p>`
-    : `<table><thead><tr><th>Date</th><th>Description</th><th>Status</th></tr></thead><tbody>
-        ${data.recentViolations.map(v => `<tr><td>${escapeHtml(v.date)}</td><td>${escapeHtml(v.description)}</td><td>${escapeHtml(v.status)}</td></tr>`).join("")}
+  <h2>Code cases</h2>
+  <p class="meta">The newest cases in the City of Hartford's code enforcement records, with the city's result for each.</p>
+  ${data.recentCases.length === 0
+    ? `<p class="meta">No code cases on record.</p>`
+    : `<table><thead><tr><th>Date</th><th>Case</th><th>City's result</th></tr></thead><tbody>
+        ${data.recentCases.map(v => `<tr><td>${escapeHtml(v.date)}</td><td>${escapeHtml(v.description)}</td><td>${escapeHtml(v.status)}</td></tr>`).join("")}
       </tbody></table>`}
-  <div class="plain">Open violations mean the city has asked your landlord to fix something. Call <strong>311</strong> if a problem hasn't been fixed.</div>
+  <div class="plain">${caseCountNotes(c)} Call <strong>311</strong> if something in your home needs fixing.</div>
 
   <h2>311 complaints</h2>
   <p class="meta">${c.topComplaintType ? `Most reported: ${escapeHtml(c.topComplaintType)} · ` : ""}${c.complaints12mo} total in last 12 months.</p>
@@ -709,7 +741,7 @@ function PrintReport({ data }: { data: Found }) {
         <h3 className="mt-2 font-display text-lg">{data.address.display}</h3>
         <p className="text-xs text-card-foreground/70">Hartford, CT · Owner: {owner}</p>
         <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
-          <div className="rounded-md border border-border p-2"><div className="text-card-foreground/70">Code violations</div><div className="font-display text-2xl">{c.violationsOpen}</div></div>
+          <div className="rounded-md border border-border p-2"><div className="text-card-foreground/70">Open code violations</div><div className="font-display text-2xl">{c.violationsOpen}</div></div>
           <div className="rounded-md border border-border p-2"><div className="text-card-foreground/70">311 complaints</div><div className="font-display text-2xl">{c.complaints12mo}</div></div>
         </div>
       </div>

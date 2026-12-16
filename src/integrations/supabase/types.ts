@@ -627,7 +627,18 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      hartford_code_cases: {
+        Row: {
+          case_number: string | null
+          closed_at: string | null
+          description: string | null
+          norm_address: string | null
+          opened_at: string | null
+          result: string | null
+          status: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       claim_paid_use: {
@@ -671,6 +682,7 @@ export type Database = {
         Returns: {
           complaints: number
           norm_address: string
+          open_other: number
           open_violations: number
         }[]
       }

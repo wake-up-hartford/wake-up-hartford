@@ -39,14 +39,16 @@ export function BuildingStoryDialog({ data }: { data: Found }) {
           language,
           building: {
             openCodeViolations: data.counts.violationsOpen,
-            closedCodeViolations12mo: data.counts.violationsClosed12mo,
-            recentViolations: data.recentViolations.map(
-              (v) => `${v.description} (${v.status})`,
+            otherOpenCases: data.counts.otherOpen,
+            closedCases12mo: data.counts.closed12mo,
+            noViolationCases12mo: data.counts.noViolation12mo,
+            recentCases: data.recentCases.map(
+              (v) => `${v.description}, opened ${v.date || "date not recorded"}, city's result: ${v.status}`,
             ),
             complaints311_12mo: data.counts.complaints12mo,
             topComplaintCategory: data.counts.topComplaintType,
             sameProperty: (data.sameProperty ?? []).slice(0, 6).map(
-              (o) => `${o.address} (${o.violationsOpen} open code violations, ${o.complaints12mo} complaints to 311 in the last 12 months)`,
+              (o) => `${o.address} (${o.violationsOpen} open code violations, ${o.otherOpen} other open cases, ${o.complaints12mo} complaints to 311 in the last 12 months)`,
             ),
           },
           landlordPortfolio: data.portfolio
