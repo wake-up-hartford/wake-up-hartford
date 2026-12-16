@@ -78,7 +78,7 @@ export type LookupResult =
     };
 
 export const lookupHartfordAddress = createServerFn({ method: "POST" })
-  .inputValidator((input) => z.object({ query: z.string().min(1) }).parse(input))
+  .inputValidator((input) => z.object({ query: z.string().min(1).max(200) }).parse(input))
   .handler(async ({ data }): Promise<LookupResult> => {
     const normalized = normalizeAddress(data.query);
     if (!normalized) return { status: "not_found", query: data.query, normalized: "" };
@@ -291,7 +291,7 @@ export const getCityDataDates = createServerFn({ method: "GET" }).handler(
 );
 
 export const suggestHartfordAddresses = createServerFn({ method: "POST" })
-  .inputValidator((input) => z.object({ query: z.string() }).parse(input))
+  .inputValidator((input) => z.object({ query: z.string().max(200) }).parse(input))
   .handler(async ({ data }): Promise<{ display: string; normalized: string }[]> => {
     const q = data.query.trim();
     if (q.length < 2) return [];

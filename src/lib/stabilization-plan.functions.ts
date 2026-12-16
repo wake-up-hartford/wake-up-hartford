@@ -108,9 +108,9 @@ export const generateStabilizationPlan = createServerFn({ method: "POST" })
     const { supabase, userId } = context;
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) throw new Error("AI service is not configured.");
-    const { checkPlanLimit } = await import("@/lib/usage-limits.server");
-    const limitError = await checkPlanLimit(userId);
-    if (limitError) throw new Error(limitError);
+    const { claimPlanUse, returnUse } = await import("@/lib/usage-limits.server");
+    const use = await claimPlanUse(userId);
+    if (use.error !== null) throw new Error(use.error);
 
     // Hartford County residents get Hartford Navigator's listings while our
     // weekly copy is current. Everyone gets the matching fixed resources.
@@ -222,6 +222,7 @@ Return ONLY valid JSON, no markdown.`;
     if (!aiRes.ok) {
       const txt = await aiRes.text();
       console.error("Gemini API error", aiRes.status, txt);
+      await returnUse(use.useId);
       if (aiRes.status === 429) throw new Error("Too many requests — please try again in a minute.");
       if (aiRes.status === 402) throw new Error("AI credits exhausted — contact the site admin.");
       throw new Error("Couldn't generate plan. Please try again.");
@@ -234,7 +235,9 @@ Return ONLY valid JSON, no markdown.`;
     try {
       parsed = PlanShape.parse(JSON.parse(raw));
     } catch (e) {
-      console.error("Plan parse failed", e, raw);
+      // Never log the plan or the error's text: both can repeat what the person told us.
+      const where = e instanceof z.ZodError ? e.issues.slice(0, 5).map((i) => i.path.join(".")) : "not valid JSON";
+      console.error("Plan parse failed", where, `${String(raw).length} characters`);
       throw new Error("AI returned an invalid plan. Try again.");
     }
     parsed.crisis_flags = planCrisisFlags(
