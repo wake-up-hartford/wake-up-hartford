@@ -12,6 +12,17 @@ export { normalizeAddress };
 // Set to false to show company and organization addresses only.
 const SHOW_INDIVIDUAL_OWNER_MAILING_ADDRESSES = true;
 
+// True when the owner's mail goes to one of the property's own addresses in
+// Hartford. Only house numbers are compared, because the city's mailing
+// addresses spell streets differently ("115 N BEACON ST", "53 CLEVLAND AVE").
+function mailGoesToProperty(mailing: string, propertyAddresses: string[]): boolean {
+  const parts = mailing.toUpperCase().split(",").map((p) => p.trim());
+  if (!parts.includes("HARTFORD")) return false;
+  const houseNumber = (a: string) => a.match(/^\d+/)?.[0];
+  const numbers = new Set(propertyAddresses.map(houseNumber).filter(Boolean));
+  return parts.some((p) => numbers.has(houseNumber(p)));
+}
+
 function fmtDate(d: string | null | undefined): string {
   if (!d) return "";
   const dt = new Date(d);
@@ -33,6 +44,9 @@ export type LookupResult =
         // included while SHOW_INDIVIDUAL_OWNER_MAILING_ADDRESSES is true.
         ownerMailingAddress: string | null;
         ownerIsOrganization: boolean;
+        // False for a person who lives in their own single-family home. We
+        // don't show their mailing address or offer a letter to a landlord.
+        showLandlordContact: boolean;
       };
       // From the city's parcel records; null when the address isn't matched to one.
       building: {
@@ -145,6 +159,22 @@ export const lookupHartfordAddress = createServerFn({ method: "POST" })
           }));
     }
 
+    let showLandlordContact = true;
+    if (
+      addr.gis_pin &&
+      addr.owner_is_organization === false &&
+      addr.owner_mailing_address &&
+      addr.living_units === 1 &&
+      !addr.is_condo
+    ) {
+      const { data: own } = await supabaseAdmin
+        .from("hartford_addresses")
+        .select("norm_address")
+        .eq("gis_pin", addr.gis_pin);
+      const propertyAddresses = [normalized, ...(own ?? []).map((a) => a.norm_address)];
+      showLandlordContact = !mailGoesToProperty(addr.owner_mailing_address, propertyAddresses);
+    }
+
     // Portfolio rollup
     type Portfolio = NonNullable<Extract<LookupResult, { status: "found" }>["portfolio"]>;
     let portfolio: Portfolio | null = null;
@@ -177,9 +207,10 @@ export const lookupHartfordAddress = createServerFn({ method: "POST" })
             : null,
         ownerIsOrganization: addr.owner_is_organization === true,
         ownerMailingAddress:
-          addr.owner_is_organization || SHOW_INDIVIDUAL_OWNER_MAILING_ADDRESSES
+          showLandlordContact && (addr.owner_is_organization || SHOW_INDIVIDUAL_OWNER_MAILING_ADDRESSES)
             ? addr.owner_mailing_address
             : null,
+        showLandlordContact,
       },
       building: addr.gis_pin
         ? {

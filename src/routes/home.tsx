@@ -729,7 +729,7 @@ function buildingFacts(data: Found): string {
 }
 
 function LandlordCard({ data }: { data: Found }) {
-  const { owner, ownerSource, ownerMailingAddress, ownerIsOrganization } = data.address;
+  const { owner, ownerSource, ownerMailingAddress, ownerIsOrganization, showLandlordContact } = data.address;
   const p = data.portfolio;
   const severalOwners = (data.building?.ownerCount ?? 0) > 1;
   return (
@@ -737,7 +737,7 @@ function LandlordCard({ data }: { data: Found }) {
       <div className="flex items-start gap-3">
         <Building2 className="mt-0.5 h-5 w-5 text-primary" />
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Owner / Landlord</p>
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{showLandlordContact ? "Owner / Landlord" : "Owner"}</p>
           <h2 className="font-display text-lg leading-tight">{owner ?? "Not on record"}</h2>
           {owner && ownerSource && (
             <p className="mt-0.5 text-xs text-muted-foreground">
@@ -782,16 +782,20 @@ function LandlordCard({ data }: { data: Found }) {
             <OwnershipExplorerLink address={data.address.display} />
           )}
 
-          <Link
-            to="/landlord-letter"
-            className="pop-btn mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-pink px-5 py-3.5 font-display text-[15px] font-bold uppercase tracking-wide text-primary-foreground transition-transform active:scale-[0.99]"
-          >
-            <Mail className="h-4 w-4" />
-            Write a Letter of Complaint to your Landlord
-          </Link>
-          <p className="mt-2 text-center text-xs text-muted-foreground">
-            Neighbors dealing with the same problems? Share this report with them, and write to the landlord together.
-          </p>
+          {showLandlordContact && (
+            <>
+              <Link
+                to="/landlord-letter"
+                className="pop-btn mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-pink px-5 py-3.5 font-display text-[15px] font-bold uppercase tracking-wide text-primary-foreground transition-transform active:scale-[0.99]"
+              >
+                <Mail className="h-4 w-4" />
+                Write a Letter of Complaint to your Landlord
+              </Link>
+              <p className="mt-2 text-center text-xs text-muted-foreground">
+                Neighbors dealing with the same problems? Share this report with them, and write to the landlord together.
+              </p>
+            </>
+          )}
         </div>
       </div>
     </Card>
