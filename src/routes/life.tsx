@@ -21,6 +21,8 @@ import {
 import { useMemo, useState, useEffect, type ComponentType } from "react";
 import { BackLink } from "@/components/BackLink";
 import { AppShell } from "@/components/AppShell";
+import { CrisisHelp } from "@/components/CrisisHelp";
+import { crisisItems, mentionsSelfHarm, type CrisisId } from "@/lib/crisis-help";
 import { ScriptWord } from "@/components/ScriptWord";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
@@ -62,6 +64,8 @@ type Question = {
   /** Answers that mark this area as urgent. */
   high?: string[];
   maxSelect?: number;
+  /** Answers that show crisis help right away, and which help. */
+  crisis?: Record<string, CrisisId>;
 };
 type Section = {
   id: string;
@@ -101,6 +105,7 @@ const SECTIONS: Section[] = [
         ],
         moderate: ["In a home I rent, but I'm worried about losing it", "With family or friends for now"],
         high: ["In a shelter or transitional housing", "I don't have a place to stay"],
+        crisis: { "I don't have a place to stay": "shelter" },
       },
       {
         id: "h2",
@@ -133,6 +138,7 @@ const SECTIONS: Section[] = [
           "Repairs or unsafe conditions",
         ],
         high: ["Emergency shelter"],
+        crisis: { "Emergency shelter": "shelter" },
       },
     ],
   },
@@ -217,6 +223,7 @@ const SECTIONS: Section[] = [
           "Vision care",
           "Medicines I can't afford",
         ],
+        crisis: { "Mental health or stress": "support" },
       },
       {
         id: "he3",
@@ -371,6 +378,7 @@ const SECTIONS: Section[] = [
           "Appealing a denied benefit",
         ],
         high: ["Eviction or housing court", "Domestic violence or restraining order"],
+        crisis: { "Domestic violence or restraining order": "abuse" },
       },
       {
         id: "l2",
@@ -408,6 +416,7 @@ const SECTIONS: Section[] = [
         ],
         moderate: ["Mostly, but I have some worries"],
         high: ["No, I don't feel safe at home", "I'm in danger right now"],
+        crisis: { "No, I don't feel safe at home": "abuse", "I'm in danger right now": "danger" },
       },
       {
         id: "s2",
@@ -422,6 +431,10 @@ const SECTIONS: Section[] = [
         ],
         moderate: ["Violence in the neighborhood", "Unsafe conditions in the building"],
         high: ["Someone at home is hurting or threatening me", "Someone is stalking or harassing me"],
+        crisis: {
+          "Someone at home is hurting or threatening me": "abuse",
+          "Someone is stalking or harassing me": "abuse",
+        },
       },
     ],
   },
@@ -478,6 +491,13 @@ const SECTIONS: Section[] = [
 ];
 
 type Answers = Record<string, string[]>;
+
+/** Which crisis help these answers call for. */
+function crisisFor(questions: Question[], answers: Answers): CrisisId[] {
+  return questions.flatMap((q) => (answers[q.id] ?? []).flatMap((a) => q.crisis?.[a] ?? []));
+}
+
+const ALL_QUESTIONS = SECTIONS.flatMap((s) => s.questions);
 
 /** Keep only saved answers that still match a question's options, so old wording can't slip through. */
 function keepCurrentAnswers(saved: Answers): Answers {
@@ -855,6 +875,11 @@ function SurveyScreen({
         })}
       </div>
 
+      {/* Always on the page, so screen readers announce the help when it appears. */}
+      <div aria-live="polite">
+        <CrisisHelp items={crisisItems(crisisFor([question], answers))} className="mt-4" />
+      </div>
+
       <div className="mt-6 flex items-center gap-3">
         <button
           onClick={goBack}
@@ -950,6 +975,8 @@ function SummaryScreen({
           <a href="#tailor-plan">Continue to step 2 <ArrowRight className="h-4 w-4" /></a>
         </Button>
       </div>
+
+      <CrisisHelp items={crisisItems(crisisFor(ALL_QUESTIONS, answers))} />
 
       {priorities.length > 0 && (
         <div className="pop-card pop-purple mb-5 rounded-2xl bg-plum p-4 text-plum-foreground">
@@ -1066,6 +1093,8 @@ function PlanGenerator({
 
   if (loading) return null;
 
+  const worryNeedsSupport = mentionsSelfHarm(worry);
+  const crisis: CrisisId[] = [...crisisFor(ALL_QUESTIONS, answers), ...(worryNeedsSupport ? (["support"] as const) : [])];
 
   const toggleBenefit = (b: string) => {
     setBenefits((prev) => (prev.includes(b) ? prev.filter((x) => x !== b) : [...prev, b]));
@@ -1079,9 +1108,10 @@ function PlanGenerator({
         data: {
           survey: { scores, priorities },
           // What they picked, by question, so the plan can match specific needs.
-          answers: SECTIONS.flatMap((s) => s.questions)
+          answers: ALL_QUESTIONS
             .filter((q) => (answers[q.id] ?? []).length > 0)
             .map((q) => ({ question: q.text, answers: answers[q.id] })),
+          crisis: [...new Set(crisis)],
           followup: {
             adults,
             children,
@@ -1168,9 +1198,18 @@ function PlanGenerator({
           <textarea value={worry} onChange={(e) => setWorry(e.target.value)} rows={2} maxLength={280}
             placeholder="e.g. My landlord said I have to be out by the 30th."
             className="input" />
+          <div aria-live="polite">
+            {worryNeedsSupport && !error && <CrisisHelp items={crisisItems(["support"])} className="mt-3" />}
+          </div>
         </div>
 
-        {error && <p className="rounded-lg bg-destructive/10 px-3 py-2 text-[12px] text-destructive">{error}</p>}
+        {error && (
+          <>
+            <p className="rounded-lg bg-destructive/10 px-3 py-2 text-[12px] text-destructive">{error}</p>
+            {/* No plan, so repeat the help here instead of leaving them with only an error. */}
+            <CrisisHelp items={crisisItems(crisis)} className="" />
+          </>
+        )}
 
         <Button onClick={handleGenerate} disabled={busy}
           className="pop-btn flex h-auto w-full items-center justify-center gap-2 whitespace-normal rounded-full bg-pink px-5 py-3 text-[14px] font-bold text-primary-foreground hover:bg-orange transition-transform active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-60">

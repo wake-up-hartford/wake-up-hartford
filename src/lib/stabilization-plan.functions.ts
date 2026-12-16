@@ -5,6 +5,7 @@ import { FIXED_RESOURCES, type FixedResource } from "@/data/fixed-resources";
 import { GEMINI_CHAT_URL, GEMINI_MODEL } from "@/lib/gemini";
 import { getNavigatorFreshness, pickNavigatorForPlan, resolvePlanResources } from "@/lib/navigator-resources";
 import { NEEDS, needsFromAnswers } from "@/lib/plan-needs";
+import { CRISIS_IDS, planCrisisFlags } from "@/lib/crisis-help";
 import { isJobsFirstStop, putJobsFirstStopFirst } from "@/lib/jobs-first-stop";
 
 const DOMAIN_KEYS = [
@@ -47,6 +48,8 @@ const Input = z.object({
   survey: ScoreSchema,
   followup: FollowupSchema,
   answers: AnswersSchema,
+  // Crisis help their answers call for. Added to the plan whatever the AI writes.
+  crisis: z.array(z.enum(CRISIS_IDS)).max(10).default([]),
   tractFips: z.string().max(20).optional(),
 });
 
@@ -66,7 +69,7 @@ const PlanWeek = z.object({
 
 const PlanShape = z.object({
   priority_summary: z.string(),
-  crisis_flags: z.array(z.object({ note: z.string(), hotline: z.string() })).default([]),
+  crisis_flags: z.array(z.object({ note: z.string(), hotline: z.string() })).catch([]),
   weeks: z.array(PlanWeek).min(1).max(8),
 });
 
@@ -234,6 +237,11 @@ Return ONLY valid JSON, no markdown.`;
       console.error("Plan parse failed", e, raw);
       throw new Error("AI returned an invalid plan. Try again.");
     }
+    parsed.crisis_flags = planCrisisFlags(
+      data.crisis,
+      parsed.crisis_flags,
+      [...local, ...navigator].flatMap((r) => r.phone ?? []),
+    );
     if (jobsFirstRef) {
       parsed.weeks = putJobsFirstStopFirst(parsed.weeks, {
         ref: jobsFirstRef,
