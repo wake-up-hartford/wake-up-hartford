@@ -247,10 +247,6 @@
   }
   .tool-card:hover { border-color: var(--pop-border); }
   .tool-card:active { transform: translate(1px,1px); }
-  /* Lighter opaque popup backgrounds */
-  .bg-gold-popup { background-color: oklch(0.83 0.13 47); }
-  .bg-primary-popup { background-color: oklch(0.48 0.16 300); }
-  .bg-accent-popup { background-color: oklch(0.80 0.11 230); }
 }
 
 @media print {
