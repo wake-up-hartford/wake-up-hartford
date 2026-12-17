@@ -143,6 +143,23 @@ function ActionsPage() {
         }
       />
 
+      <div className="pop-card pop-orange mb-4 overflow-hidden rounded-2xl bg-card p-5 text-card-foreground">
+        <div className="flex items-start gap-3">
+          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gold text-gold-foreground">
+            <Vote className="h-5 w-5" />
+          </div>
+          <div className="flex-1">
+            <h3 className="font-display text-xl leading-tight">Learn who your State Legislator is</h3>
+            <p className="mt-1 text-sm text-card-foreground/80">
+              Your State Rep and State Senator can help with housing, utilities, benefits, and neighborhood issues. Find their contact information and reach out.
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <SiteLink href="https://www.cga.ct.gov/asp/menu/cgafindleg.asp" className="text-sm">Find your legislator</SiteLink>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <ActionCard
         icon={MessageSquareWarning}
         accent="cyan"
@@ -162,23 +179,6 @@ function ActionsPage() {
           </a>
         }
       />
-
-      <div className="pop-card pop-orange mt-8 overflow-hidden rounded-2xl bg-card p-5 text-card-foreground">
-        <div className="flex items-start gap-3">
-          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gold text-gold-foreground">
-            <Vote className="h-5 w-5" />
-          </div>
-          <div className="flex-1">
-            <h3 className="font-display text-xl leading-tight">Learn who your State Legislator is</h3>
-            <p className="mt-1 text-sm text-card-foreground/80">
-              Your State Rep and State Senator can help with housing, utilities, benefits, and neighborhood issues. Find their contact information and reach out.
-            </p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <SiteLink href="https://www.cga.ct.gov/asp/menu/cgafindleg.asp" className="text-sm">Find your legislator</SiteLink>
-            </div>
-          </div>
-        </div>
-      </div>
     </AppShell>
   );
 }
