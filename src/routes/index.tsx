@@ -94,7 +94,7 @@ function Landing() {
           label="Your Life"
           popup="Tell us what you're facing. Get a plan that's built for you."
           className="pop-card pop-pink bg-accent text-accent-foreground"
-          popupClassName="bg-accent-popup text-accent-foreground"
+          popupClassName="bg-accent text-accent-foreground"
           delay={300}
           active={activeCircle === "life"}
           onToggle={toggle}
@@ -109,7 +109,7 @@ function Landing() {
             label="Your Home"
             popup="Look up your address; Learn your rights."
             className="pop-card pop-orange bg-primary text-primary-foreground"
-            popupClassName="bg-primary-popup text-primary-foreground"
+            popupClassName="bg-primary text-primary-foreground"
             delay={1100}
             active={activeCircle === "home"}
             onToggle={toggle}
