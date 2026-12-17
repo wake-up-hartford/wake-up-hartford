@@ -24,12 +24,15 @@ const ScoreSchema = z.object({
     .record(z.string().max(40), z.enum(["high", "moderate", "stable"]))
     .refine((s) => Object.keys(s).length <= 20, "Too many survey areas"),
   priorities: z.array(z.string().max(60)).max(20).default([]),
+  // Areas they didn't pick on the Your Life survey, so we never asked about them.
+  skipped: z.array(z.string().max(40)).max(20).default([]),
 });
 
 const FollowupSchema = z.object({
-  adults: z.number().int().min(1).max(20).default(1),
-  children: z.number().int().min(0).max(20).default(0),
-  hoursPerWeek: z.number().int().min(1).max(40).default(5),
+  // No longer asked on Your Life; kept so older clients still work.
+  adults: z.number().int().min(1).max(20).optional(),
+  children: z.number().int().min(0).max(20).optional(),
+  hoursPerWeek: z.number().int().min(1).max(40).optional(),
   transport: z.enum(["car", "bus", "walking", "none"]).default("bus"),
   language: z.string().max(10).default("en"),
   benefits: z.array(z.string().max(80)).max(20).default([]),
@@ -91,11 +94,11 @@ const SYSTEM_PROMPT = `You are a trauma-informed community navigator helping a C
 
 Plan structure rules:
 - 4 weeks. Week 1 = most urgent / quickest wins. Week 4 = longer-term setup.
-- Each week 2–4 steps, sized to the user's available hours per week.
+- Each week 2–4 steps, small enough for someone with a few hours a week to give.
 - Every step MUST set resource_id to a "ref" from the provided RESOURCES list (like "r7"), OR null if it's a personal task (e.g. "gather your documents"). NEVER invent refs, resources or phone numbers.
 - Prefer Hartford resources for Hartford residents. Use a resource's "about" and "eligibility" to make sure it fits the person.
 - Respect transportation: don't send someone with no car to an in-person office across the state.
-- Respect language: prefer resources matching the user's language.
+- Respect language: prefer resources matching the user's language. If LANGUAGE is "es", write priority_summary, crisis notes and every focus, title and detail in plain Spanish.
 - Don't suggest benefits the user already has.
 - Cover the user's red/yellow domains first.
 - A resource's "fits" lists the person's specific needs it serves. Prefer resources that fit what they told you over general ones.
@@ -175,16 +178,14 @@ export const generateStabilizationPlan = createServerFn({ method: "POST" })
       ref ? (idByRef.get(ref.trim().toLowerCase()) ?? null) : null;
 
     const userPrompt = `SURVEY RESULTS (per domain): ${JSON.stringify(data.survey.scores)}
+AREAS NOT ASKED ABOUT (they didn't pick these, so don't call them stable or plan steps for them): ${data.survey.skipped.join(", ") || "(none)"}
 USER STATED PRIORITIES: ${data.survey.priorities.join("; ") || "(none stated)"}
 WHAT THEY TOLD US:
 ${data.answers.map((a) => `- ${a.question} ${a.answers.join("; ")}`).join("\n") || "(not available)"}
 SPECIFIC NEEDS: ${needs.map((n) => n.label).join("; ") || "(none found)"}
-HOUSEHOLD: ${data.followup.adults} adult(s), ${data.followup.children} child(ren)
-HOURS PER WEEK AVAILABLE: ${data.followup.hoursPerWeek}
-TRANSPORTATION: ${data.followup.transport}
+${data.followup.adults !== undefined ? `HOUSEHOLD: ${data.followup.adults} adult(s), ${data.followup.children ?? 0} child(ren)\n` : ""}${data.followup.hoursPerWeek !== undefined ? `HOURS PER WEEK AVAILABLE: ${data.followup.hoursPerWeek}\n` : ""}TRANSPORTATION: ${data.followup.transport}
 LANGUAGE: ${data.followup.language}
-ALREADY ENROLLED: ${data.followup.benefits.join(", ") || "none reported"}
-BIGGEST WORRY: ${data.followup.worry || "(not stated)"}
+${data.followup.benefits.length ? `ALREADY ENROLLED: ${data.followup.benefits.join(", ")}\n` : ""}BIGGEST WORRY: ${data.followup.worry || "(not stated)"}
 COUNTY: ${data.followup.county}
 
 RESOURCES (set resource_id ONLY to a "ref" from this list):

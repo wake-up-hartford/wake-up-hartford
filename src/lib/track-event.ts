@@ -6,7 +6,8 @@ export type TrackedEventName =
   | "neighborhood_map_click"
   | "home_address_submit"
   | "home_map_address_click"
-  | "life_survey_start";
+  | "life_survey_start"
+  | "life_survey_areas";
 
 type JsonMetadata = Record<string, string | number | boolean | null>;
 
