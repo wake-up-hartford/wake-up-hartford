@@ -9,12 +9,14 @@ type Props = {
   text: string | null | undefined;
   /** Stable cache key (e.g. tract id + tone + language). Audio is cached per key in memory. */
   cacheKey: string;
+  /** A saved recording to play. Without one, the text is recorded on the spot. */
+  audioUrl?: string;
   language?: "en" | "es";
 };
 
 const audioCache = new Map<string, string>(); // cacheKey -> object URL
 
-export function ListenButton({ text, cacheKey, language = "en" }: Props) {
+export function ListenButton({ text, cacheKey, audioUrl, language = "en" }: Props) {
   const synth = withSession(useServerFn(synthesizeStory));
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [status, setStatus] = useState<"idle" | "loading" | "playing" | "paused" | "error">("idle");
@@ -66,7 +68,7 @@ export function ListenButton({ text, cacheKey, language = "en" }: Props) {
       return;
     }
 
-    const cached = audioCache.get(cacheKey);
+    const cached = audioUrl ?? audioCache.get(cacheKey);
     if (cached) {
       playFromUrl(cached);
       return;
