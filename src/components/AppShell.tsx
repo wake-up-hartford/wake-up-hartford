@@ -81,7 +81,7 @@ export function AppShell({ children, footer = true, quickLeave = false }: { chil
           </Link>
           <div className="flex items-center gap-4">
             <span className="text-[11px] sm:text-[12px] font-medium uppercase tracking-widest text-muted-foreground leading-tight hidden sm:block text-right shrink-0">
-              Greater Hartford<br />Branch NAACP
+              Brought to you by<br />Greater Hartford<br />Branch NAACP
             </span>
             <GoToMenu />
           </div>
