@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { siteUrl } from "@/lib/site";
 import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { z } from "zod";
-import { BedDouble, Phone, ExternalLink, Search } from "lucide-react";
+import { BedDouble, Phone, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { BackLink } from "@/components/BackLink";
 import { AppShell, Card } from "@/components/AppShell";
@@ -263,7 +263,7 @@ function ResourceRow({ resource }: { resource: FixedResource }) {
             href={`tel:${resource.phone.replace(/[^0-9]/g, "")}`}
             className="inline-flex items-center gap-1 font-semibold text-pink-deep hover:underline"
           >
-            <Phone className="h-3.5 w-3.5" /> {resource.phone}
+            <Phone className="h-3.5 w-3.5" aria-hidden /> Call {resource.phone}
           </a>
         )}
         {resource.url && (
@@ -273,7 +273,7 @@ function ResourceRow({ resource }: { resource: FixedResource }) {
             rel="noreferrer"
             className="inline-flex items-center gap-1 font-semibold text-primary-deep hover:underline"
           >
-            <ExternalLink className="h-3.5 w-3.5" /> Website
+            Visit their website <NewPageIcon />
           </a>
         )}
       </div>
@@ -423,7 +423,7 @@ function NavigatorRow({ listing }: { listing: NavigatorHelpListing }) {
             href={`tel:${listing.phone.replace(/[^0-9]/g, "")}`}
             className="inline-flex items-center gap-1 font-semibold text-pink-deep hover:underline"
           >
-            <Phone className="h-3.5 w-3.5" /> {listing.phone}
+            <Phone className="h-3.5 w-3.5" aria-hidden /> Call {listing.phone}
           </a>
         )}
         {listing.website && (
@@ -433,7 +433,7 @@ function NavigatorRow({ listing }: { listing: NavigatorHelpListing }) {
             rel="noreferrer"
             className="inline-flex items-center gap-1 font-semibold text-primary-deep hover:underline"
           >
-            <ExternalLink className="h-3.5 w-3.5" /> Website
+            Visit their website <NewPageIcon />
           </a>
         )}
         <a
@@ -442,7 +442,7 @@ function NavigatorRow({ listing }: { listing: NavigatorHelpListing }) {
           rel="noreferrer"
           className="inline-flex items-center gap-1 font-semibold text-primary-deep hover:underline"
         >
-          <ExternalLink className="h-3.5 w-3.5" /> Details on Hartford Navigator
+          Details on Hartford Navigator <NewPageIcon />
         </a>
       </div>
     </div>
