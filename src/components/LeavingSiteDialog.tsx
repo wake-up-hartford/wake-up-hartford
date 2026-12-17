@@ -8,31 +8,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-const SEEN_KEY = "wuh-leaving-alert-seen";
-
-// Backs up sessionStorage, which some private-browsing modes block.
-let seen = false;
-
-function alreadySeen(): boolean {
-  if (seen) return true;
-  try {
-    return sessionStorage.getItem(SEEN_KEY) === "1";
-  } catch {
-    return false;
-  }
-}
-
-function markSeen() {
-  seen = true;
-  try {
-    sessionStorage.setItem(SEEN_KEY, "1");
-  } catch {
-    // Remembered in `seen` until the page reloads.
-  }
-}
-
-// Before the first link to another site in a visit, tells people how to get
-// back here. One listener covers every link that opens a new page; add
+// Before every link to another site, tells people how to get back here.
+// One listener covers every link that opens a new page; add
 // data-skip-leaving-alert to a link that shouldn't be slowed down.
 export function LeavingSiteDialog() {
   const [href, setHref] = useState("");
@@ -47,10 +24,8 @@ export function LeavingSiteDialog() {
       const link = target?.closest<HTMLAnchorElement>('a[target="_blank"]');
       if (!link || link.hasAttribute("data-skip-leaving-alert")) return;
       if (!/^https?:$/.test(link.protocol) || link.origin === window.location.origin) return;
-      if (alreadySeen()) return;
 
       e.preventDefault();
-      markSeen();
       setHref(link.href);
       setInstalled(window.matchMedia("(display-mode: standalone)").matches);
       setOpen(true);
