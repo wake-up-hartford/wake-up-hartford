@@ -94,9 +94,6 @@ function HomeActionsPage() {
         </Item>
       </Section>
 
-      <p className="mt-8 text-center text-base text-muted-foreground">
-        Have an action step to suggest? Tell the team and we'll add it.
-      </p>
     </AppShell>
   );
 }

@@ -65,7 +65,7 @@ function Landing() {
     <main className="min-h-dvh bg-background text-foreground">
       <div className="w-full px-4 pt-4 text-center">
         <span className="inline-block rounded-full border-[1.5px] border-plum bg-card px-4 py-1 text-xs font-semibold uppercase tracking-wider text-plum">
-          Greater Hartford NAACP presents
+          Brought to you by Greater Hartford Branch NAACP
         </span>
       </div>
       <img
