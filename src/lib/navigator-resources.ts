@@ -13,6 +13,7 @@ import { FIXED_RESOURCES } from "@/data/fixed-resources";
 import { NAVIGATOR_URL as NAVIGATOR_HOME, type PlanResource } from "@/lib/plan-types";
 import { rankListingsForPlan, type Need } from "@/lib/plan-needs";
 import { isJobsFirstStop } from "@/lib/jobs-first-stop";
+import { isWarmingCenter, takesGuestsThrough211, warmingCentersOpen } from "@/lib/shelter-intake";
 
 export const NAVIGATOR_ID_PREFIX = "nav:";
 
@@ -226,22 +227,26 @@ export type NavigatorHelpListing = {
   detailsUrl: string;
   address: string | null;
   cost: string | null;
+  /** A shelter that takes new guests only through 2-1-1. */
+  through211: boolean;
 };
 
 /**
  * Best fit first: listings that cover more of the picked needs, then ones in
  * Hartford, then a random order, so the same names don't top every list.
- * The exception is jobs, where Capital Workforce Partners always comes first.
+ * The exceptions are jobs, where Capital Workforce Partners always comes first,
+ * and housing, where warming centers come first while they're open.
  */
 export function orderForHelp<T extends { name: string; help_tags: string[]; city: string | null }>(
   rows: T[],
   tags: string[],
   random: () => number = Math.random,
 ): T[] {
+  const warmingFirst = tags.includes("housing") && warmingCentersOpen();
   return rows
     .map((r) => ({
       r,
-      pinned: tags.includes("jobs") && isJobsFirstStop(r) ? 1 : 0,
+      pinned: (tags.includes("jobs") && isJobsFirstStop(r)) || (warmingFirst && isWarmingCenter(r)) ? 1 : 0,
       matches: r.help_tags.filter((t) => tags.includes(t)).length,
       hartford: r.city?.trim().toLowerCase() === "hartford" ? 1 : 0,
       tiebreak: random(),
@@ -259,7 +264,7 @@ export async function listNavigatorForHelp(tags: string[]): Promise<NavigatorHel
   const db = await admin();
   const { data, error } = await db
     .from("navigator_resources")
-    .select("id, url, name, organization, description, help_tags, phone, website, address, city, cost")
+    .select("id, url, name, organization, description, help_tags, phone, website, address, city, cost, how_to_apply")
     .overlaps("help_tags", tags);
   if (error) {
     console.error("Couldn't load Navigator listings", error.message);
@@ -276,5 +281,6 @@ export async function listNavigatorForHelp(tags: string[]): Promise<NavigatorHel
     detailsUrl: r.url,
     address: [r.address, r.city].filter(Boolean).join(", ") || null,
     cost: shorten(r.cost, 80),
+    through211: takesGuestsThrough211(r.how_to_apply),
   }));
 }

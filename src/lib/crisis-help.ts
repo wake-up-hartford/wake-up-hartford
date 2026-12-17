@@ -6,6 +6,8 @@
 // The messages never repeat what a person told us, because someone else may
 // see their screen or a printed plan.
 
+import { WARMING_NOTE, warmingCentersOpen } from "@/lib/shelter-intake";
+
 export type CrisisContact = { name: string; number: string; canText?: boolean };
 export type CrisisItem = { note: string; contacts: CrisisContact[] };
 export type CrisisFlag = { note: string; hotline: string };
@@ -45,7 +47,14 @@ const CRISIS_HELP: Record<CrisisId, CrisisItem> = {
 export function crisisItems(ids: Iterable<CrisisId>): CrisisItem[] {
   const want = new Set(ids);
   if (want.has("danger")) want.delete("abuse");
-  return CRISIS_IDS.filter((id) => want.has(id)).map((id) => CRISIS_HELP[id]);
+  return CRISIS_IDS.filter((id) => want.has(id)).map((id) =>
+    id === "shelter" && warmingCentersOpen()
+      ? {
+          ...CRISIS_HELP.shelter,
+          note: `${CRISIS_HELP.shelter.note} ${WARMING_NOTE} Call 211 to check for space, or look them up on Find Help.`,
+        }
+      : CRISIS_HELP[id],
+  );
 }
 
 const SELF_HARM =
