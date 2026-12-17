@@ -17,6 +17,12 @@ export function PlanHeader({
   done,
   total,
 }: Props) {
+  // Greet people by first name when we know it. Guests get no greeting: "Friend,"
+  // read oddly, and in English, in front of a Spanish plan.
+  const meta = user?.user_metadata ?? {};
+  const fullName = (meta.first_name || meta.full_name || meta.name || user?.email?.split("@")[0] || "") as string;
+  const firstName = fullName.trim().split(/\s+/)[0];
+
   return (
     <div className="mb-5">
       <div className="flex items-start justify-between gap-3">
@@ -29,15 +35,14 @@ export function PlanHeader({
         </p>
       )}
       <p className="mt-3 text-[14px] leading-relaxed text-muted-foreground">
-        {user && (
-          <span className="font-semibold text-foreground">
-            {(() => {
-              const raw = (user.user_metadata?.first_name as string) || (user.user_metadata?.full_name as string) || (user.user_metadata?.name as string) || user.email?.split("@")[0] || "Friend";
-              return raw.split(/\s+/)[0];
-            })()},{" "}
-          </span>
+        {firstName ? (
+          <>
+            <span className="font-semibold text-foreground">{firstName}, </span>
+            {prioritySummary.charAt(0).toLowerCase() + prioritySummary.slice(1)}
+          </>
+        ) : (
+          prioritySummary
         )}
-        {prioritySummary.charAt(0).toLowerCase() + prioritySummary.slice(1)}
       </p>
       <div className="mt-3">
         <div className="mb-1 flex items-center justify-between">
