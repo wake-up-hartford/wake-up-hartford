@@ -9,10 +9,11 @@ import {
   Vote,
   MessageSquareWarning,
   ArrowRight,
-  ExternalLink,
+  Mail,
 } from "lucide-react";
 import { useMemo, type ComponentType } from "react";
 import { BackLink } from "@/components/BackLink";
+import { SiteLink } from "@/components/LinkButtons";
 import { AppShell } from "@/components/AppShell";
 import { ScriptWord } from "@/components/ScriptWord";
 import { buildNeighborhoodIndicators } from "@/lib/neighborhood-indicators";
@@ -135,23 +136,9 @@ function ActionsPage() {
         title="VOTE!"
         body="Turnout in neighborhoods like this one shapes whether the city listens. Two minutes on the CT Secretary of State site."
         cta={
-          <div className="flex flex-wrap gap-2">
-            <a
-              href="https://voterregistration.ct.gov/OLVR/welcome.do"
-              target="_blank"
-              rel="noreferrer"
-              className={primaryBtn}
-            >
-              Register to Vote <ExternalLink className="h-4 w-4" />
-            </a>
-            <a
-              href="https://portaldir.ct.gov/sots/LookUp.aspx"
-              target="_blank"
-              rel="noreferrer"
-              className={secondaryBtn}
-            >
-              Check Registration <ExternalLink className="h-4 w-4" />
-            </a>
+          <div className="flex flex-col items-start gap-2 text-sm">
+            <SiteLink href="https://voterregistration.ct.gov/OLVR/welcome.do">Register to vote</SiteLink>
+            <SiteLink href="https://portaldir.ct.gov/sots/LookUp.aspx">Check your registration</SiteLink>
           </div>
         }
       />
@@ -171,7 +158,7 @@ function ActionsPage() {
             )}`}
             className={secondaryBtn}
           >
-            Email us feedback <ArrowRight className="h-4 w-4" />
+            <Mail className="h-4 w-4" aria-hidden /> Email us feedback
           </a>
         }
       />
@@ -187,14 +174,7 @@ function ActionsPage() {
               Your State Rep and State Senator can help with housing, utilities, benefits, and neighborhood issues. Find their contact information and reach out.
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
-              <a
-                href="https://www.cga.ct.gov/asp/menu/cgafindleg.asp"
-                target="_blank"
-                rel="noreferrer"
-                className={primaryBtn}
-              >
-                Find your legislator <ExternalLink className="h-4 w-4" />
-              </a>
+              <SiteLink href="https://www.cga.ct.gov/asp/menu/cgafindleg.asp" className="text-sm">Find your legislator</SiteLink>
             </div>
           </div>
         </div>
