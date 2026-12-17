@@ -100,7 +100,7 @@ export const generateTractStory = createServerFn({ method: "POST" })
 
     const closingLine = data.tone === "direct"
       ? `End with one short paragraph — 2 or 3 sentences — naming the numbers that stand out most. No pep talk, and no advice.`
-      : `End with one short paragraph — 2 or 3 sentences — naming the numbers that are clearly better or clearly worse than Connecticut. Keep it respectful, not preachy, and don't suggest what people should do.`;
+      : `End with one short paragraph — 2 or 3 sentences — naming the numbers that are clearly better or clearly worse than Connecticut. If there are none of one kind, leave that kind out and don't mention it. Keep it respectful, not preachy, and don't suggest what people should do.`;
 
     const languageLine =
       data.language === "es"
@@ -115,6 +115,7 @@ ${STORY_FACT_RULES}
 ${TRACT_RULES}
 Skip hedge phrases like "according to the data." Just say what the numbers show.
 Call a number higher, lower, better or worse than Connecticut only when its comparison says so. If the comparison says the gap is too small to be sure about, give both numbers and say they're too close to call.
+A number that's too close to call is neither better nor worse. Never sum up all the numbers at once, such as "none are better" or "everything is worse," and don't say how many are better or worse.
 Don't say how big a gap is: no "way higher," "double" or number of points.
 The word in brackets is our own rating. Never mention it.
 Third person. No "we," "us," or "our" — you're an outsider summarizing, not a neighbor.
@@ -134,9 +135,9 @@ Do NOT use fancy or literary phrasing ("paints a picture," "tells a story," "wov
 ${closingLine}
 Length: 3 short paragraphs, about 150-220 words total. Plain prose. No headings, no bullets.${languageLine}`;
 
-    const userPrompt = `Census Tract ${data.tractName} — ${data.neighborhood}${isCT ? ", Hartford, CT" : stateInfo ? `, ${stateInfo.name}` : ""}.
+    const userPrompt = `${data.neighborhood}${isCT ? ", Hartford, CT" : stateInfo ? `, ${stateInfo.name}` : ""}.
 
-Indicators from the U.S. Census Bureau (American Community Survey) and USDA:
+Survey estimates from the U.S. Census Bureau's American Community Survey:
 ${indicatorLines}
 
 Write the story of this neighborhood based only on these indicators.`;
