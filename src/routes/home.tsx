@@ -221,11 +221,11 @@ function HomePage() {
 
           <Card className="pop-orange mb-5 mt-6">
             <Tabs defaultValue="address" className="w-full">
-              <TabsList className="mb-4 grid h-auto w-full grid-cols-2 gap-1 rounded-full border-[1.5px] border-pop-border bg-step-surface p-1">
-                <TabsTrigger value="address" className="rounded-full py-1.5 text-xs font-semibold uppercase tracking-wide text-step-surface-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+              <TabsList className="mb-4 grid h-auto w-full grid-cols-2 gap-1 rounded-sm border-[1.5px] border-pop-border bg-step-surface p-1">
+                <TabsTrigger value="address" className="rounded-sm py-1.5 text-xs font-semibold uppercase tracking-wide text-step-surface-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
                   Enter Address
                 </TabsTrigger>
-                <TabsTrigger value="map" className="rounded-full py-1.5 text-xs font-semibold uppercase tracking-wide text-step-surface-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+                <TabsTrigger value="map" className="rounded-sm py-1.5 text-xs font-semibold uppercase tracking-wide text-step-surface-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
                   Pick on Map
                 </TabsTrigger>
               </TabsList>
@@ -236,7 +236,7 @@ function HomePage() {
                     Home address
                   </label>
                   <div className="relative">
-                    <div className="flex items-center gap-2 rounded-full border-[1.5px] border-pop-border bg-step-resource px-4 py-3 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
+                    <div className="flex items-center gap-2 rounded-sm border-[1.5px] border-pop-border bg-step-resource px-4 py-3 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
                       <Search className="h-5 w-5 shrink-0 text-muted-foreground" />
                       <input
                         id="addr"
@@ -257,7 +257,7 @@ function HomePage() {
                     {suggestOpen && suggestions.length > 0 && (
                       <ul
                         role="listbox"
-                        className="absolute z-20 mt-1 max-h-72 w-full overflow-auto rounded-xl border border-border bg-card shadow-lg"
+                        className="absolute z-20 mt-1 max-h-72 w-full overflow-auto rounded-sm border border-border bg-card shadow-lg"
                       >
                         {suggestions.map((s) => (
                           <li key={s.normalized}>
