@@ -95,7 +95,7 @@ function NeighborhoodPage() {
             <ChevronLeft className="h-4 w-4" /> Choose another neighborhood
           </button>
         ) : (
-          <BackLink to="/dashboard" className="" />
+          <BackLink to="/" className="" />
         )}
       </div>
 
@@ -116,9 +116,9 @@ function NeighborhoodPage() {
           <div id="neighborhood-lookup">
             <Card className="pop-orange mb-5 mt-6">
               <Tabs defaultValue="address">
-                <TabsList className="grid h-auto w-full grid-cols-2 gap-1 rounded-full border-[1.5px] border-pop-border bg-step-surface p-1">
-                  <TabsTrigger value="address" className="rounded-full py-1.5 text-xs font-semibold uppercase tracking-wide text-step-surface-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">Enter Address</TabsTrigger>
-                  <TabsTrigger value="map" className="rounded-full py-1.5 text-xs font-semibold uppercase tracking-wide text-step-surface-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">Click from Map</TabsTrigger>
+                <TabsList className="grid h-auto w-full grid-cols-2 gap-1 rounded-sm border-[1.5px] border-pop-border bg-step-surface p-1">
+                  <TabsTrigger value="address" className="rounded-sm py-1.5 text-xs font-semibold uppercase tracking-wide text-step-surface-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">Enter Address</TabsTrigger>
+                  <TabsTrigger value="map" className="rounded-sm py-1.5 text-xs font-semibold uppercase tracking-wide text-step-surface-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">Click from Map</TabsTrigger>
                 </TabsList>
                 <TabsContent value="map" className="mt-3">
                   <Suspense fallback={<div className="flex h-[320px] items-center justify-center rounded-xl bg-step-surface text-sm text-step-surface-muted">Loading map…</div>}>
@@ -140,7 +140,7 @@ function NeighborhoodPage() {
         <>
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Hartford neighborhood</p>
           <h1 className="mt-1 font-display text-3xl font-extrabold uppercase leading-none tracking-tight text-foreground sm:text-4xl">{place.name}</h1>
-          <p className="mt-2 text-[13px] leading-snug text-foreground/80">How {place.name} compares with Connecticut. Red marks show where it's been left behind, not where its people fell short. Data: CT Data Collaborative, 2024 American Community Survey 5-Year Estimates.</p>
+          <p className="mt-2 text-[13px] leading-snug text-foreground/80">How {place.name} compares with Connecticut. Red marks show where it's been left behind, not where its people fell short.</p>
 
 
           {indicators.length > 0 && (
@@ -411,12 +411,12 @@ function NeighborhoodLookup({ onResolved }: { onResolved: (n: PickedNeighborhood
             role="combobox"
             aria-expanded={suggestOpen && suggestions.length > 0}
             aria-autocomplete="list"
-            className="w-full rounded-full border-[1.5px] border-pop-border bg-step-resource px-4 py-3 text-[14px] text-step-resource-foreground placeholder:text-step-resource-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+            className="w-full rounded-sm border-[1.5px] border-pop-border bg-step-resource px-4 py-3 text-[14px] text-step-resource-foreground placeholder:text-step-resource-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
           />
           {suggestOpen && suggestions.length > 0 && (
             <ul
               role="listbox"
-              className="absolute z-20 mt-1 max-h-72 w-full overflow-auto rounded-xl border-[1.5px] border-pop-border bg-step-resource shadow-lg"
+              className="absolute z-20 mt-1 max-h-72 w-full overflow-auto rounded-sm border-[1.5px] border-pop-border bg-step-resource shadow-lg"
             >
               {suggestions.map((s) => (
                 <li key={s.normalized}>
@@ -443,7 +443,7 @@ function NeighborhoodLookup({ onResolved }: { onResolved: (n: PickedNeighborhood
             onChange={(e) => setCity(e.target.value)}
             placeholder="City"
             autoComplete="address-level2"
-            className="min-w-0 flex-1 rounded-full border-[1.5px] border-pop-border bg-step-resource px-4 py-2.5 text-[14px] text-step-resource-foreground placeholder:text-step-resource-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+            className="min-w-0 flex-1 rounded-sm border-[1.5px] border-pop-border bg-step-resource px-4 py-2.5 text-[14px] text-step-resource-foreground placeholder:text-step-resource-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
           />
           <label htmlFor="lookup-state" className="sr-only">State</label>
           <input
@@ -454,7 +454,7 @@ function NeighborhoodLookup({ onResolved }: { onResolved: (n: PickedNeighborhood
             placeholder="ST"
             maxLength={2}
             autoComplete="address-level1"
-            className="w-16 shrink-0 rounded-full border-[1.5px] border-pop-border bg-step-resource px-2 py-2.5 text-center text-[14px] uppercase text-step-resource-foreground placeholder:text-step-resource-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+            className="w-16 shrink-0 rounded-sm border-[1.5px] border-pop-border bg-step-resource px-2 py-2.5 text-center text-[14px] uppercase text-step-resource-foreground placeholder:text-step-resource-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
           />
         </div>
         <button

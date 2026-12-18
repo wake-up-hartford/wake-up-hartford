@@ -679,7 +679,7 @@ function LifePage() {
   return (
     <AppShell>
       {stage === "intro" && (
-        <div className="-mt-4 mb-2 flex"><BackLink to="/dashboard" className="" /></div>
+        <div className="-mt-4 mb-2 flex"><BackLink to="/" className="" /></div>
       )}
       {stage === "summary" && (
         <button
@@ -884,7 +884,7 @@ function AreasScreen({
               role="checkbox"
               aria-checked={isSel}
               onClick={() => toggle(s.id)}
-              className="relative flex min-w-0 flex-col items-start gap-1.5 rounded-xl border bg-card p-3 text-left transition-colors"
+              className="relative flex min-w-0 flex-col items-start gap-1.5 rounded-sm border bg-card p-3 text-left transition-colors"
               style={
                 isSel
                   ? { backgroundColor: `color-mix(in oklab, ${s.color} 12%, var(--card))`, borderColor: s.color }
@@ -1064,7 +1064,7 @@ function SurveyScreen({
             <button
               key={opt}
               onClick={() => toggle(opt)}
-              className={`group flex w-full items-center gap-3 rounded-xl border px-3.5 py-2 text-left transition-all ${
+              className={`group flex w-full items-center gap-3 rounded-sm border px-3.5 py-2 text-left transition-all ${
                 isSel
                   ? "border-transparent shadow-soft"
                   : "border-pop-border/25 bg-card"

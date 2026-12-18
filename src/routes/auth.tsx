@@ -99,7 +99,7 @@ function friendlyAuthError(err: unknown, context: "signin" | "signup" | "reset" 
 type View = "choose" | "signin" | "signup" | "forgot" | "pending";
 
 const inputCls =
-  "w-full rounded-full border-[1.5px] border-pop-border bg-step-resource px-4 py-2.5 text-[14px] text-step-resource-foreground placeholder:text-step-resource-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20";
+  "w-full rounded-sm border-[1.5px] border-pop-border bg-step-resource px-4 py-2.5 text-[14px] text-step-resource-foreground placeholder:text-step-resource-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20";
 
 const primaryBtn =
   "pop-btn flex w-full items-center justify-center gap-2 rounded-full bg-pink px-5 py-3 font-display text-[15px] font-bold uppercase tracking-wide text-primary-foreground transition-transform active:scale-[0.99] disabled:opacity-60";
@@ -172,7 +172,7 @@ function AuthPage() {
     }
   };
 
-  const ALLOWED_POST_AUTH_PATHS = ["/life", "/plans", "/dashboard", "/onboarding/address"];
+  const ALLOWED_POST_AUTH_PATHS = ["/", "/life", "/plans", "/onboarding/address"];
 
   const isValidPostAuthRedirect = (target: string | null): target is string => {
     if (!target) return false;
@@ -180,8 +180,8 @@ function AuthPage() {
   };
 
   const resolveDestinationForUser = async (userId: string, requested: string): Promise<string> => {
-    // If we already know where to send them and it's not the dashboard fallback, honor it.
-    if (requested !== "/dashboard") return requested;
+    // If we already know where to send them and it's not the start page fallback, honor it.
+    if (requested !== "/") return requested;
     const { data } = await supabase
       .from("profiles")
       .select("street_address")
@@ -192,13 +192,15 @@ function AuthPage() {
   };
 
   const consumePostAuthRedirect = (): string => {
-    if (typeof window === "undefined") return "/dashboard";
-    const target = window.localStorage.getItem("wuw:postAuthRedirect");
+    if (typeof window === "undefined") return "/";
+    // Saved before the dashboard became the start page (December 2026).
+    const saved = window.localStorage.getItem("wuw:postAuthRedirect");
+    const target = saved === "/dashboard" ? "/" : saved;
     if (isValidPostAuthRedirect(target)) {
       window.localStorage.removeItem("wuw:postAuthRedirect");
       return target;
     }
-    return "/dashboard";
+    return "/";
   };
 
   // Moves any guest plan, then sends the person on. One sign-in can be noticed

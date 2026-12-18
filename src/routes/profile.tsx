@@ -137,7 +137,7 @@ function ProfilePage() {
 
   return (
     <AppShell>
-      <BackLink to="/dashboard" />
+      <BackLink to="/" />
       <h1 className="font-display text-3xl font-extrabold uppercase leading-none tracking-tight sm:text-4xl">
         Your
         <span className="ml-2 font-script normal-case text-pink">
@@ -204,7 +204,7 @@ function ProfilePage() {
                   value={firstName}
                   onChange={(e) => setFirstName(e.target.value)}
                   maxLength={100}
-                  className="w-full rounded-full border-[1.5px] border-pop-border bg-step-resource px-4 py-2.5 text-[14px] text-step-resource-foreground placeholder:text-step-resource-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                  className="w-full rounded-sm border-[1.5px] border-pop-border bg-step-resource px-4 py-2.5 text-[14px] text-step-resource-foreground placeholder:text-step-resource-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                   placeholder="First"
                 />
               </Field>
@@ -214,7 +214,7 @@ function ProfilePage() {
                   value={lastName}
                   onChange={(e) => setLastName(e.target.value)}
                   maxLength={100}
-                  className="w-full rounded-full border-[1.5px] border-pop-border bg-step-resource px-4 py-2.5 text-[14px] text-step-resource-foreground placeholder:text-step-resource-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                  className="w-full rounded-sm border-[1.5px] border-pop-border bg-step-resource px-4 py-2.5 text-[14px] text-step-resource-foreground placeholder:text-step-resource-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                   placeholder="Last"
                 />
               </Field>
@@ -281,7 +281,7 @@ function ProfilePage() {
                 id="language_pref"
                 value={languagePref}
                 onChange={(e) => setLanguagePref(e.target.value)}
-                className="w-full rounded-full border-[1.5px] border-pop-border bg-step-resource px-4 py-2.5 text-[14px] text-step-resource-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                className="w-full rounded-sm border-[1.5px] border-pop-border bg-step-resource px-4 py-2.5 text-[14px] text-step-resource-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
               >
                 <option value="en">English</option>
                 <option value="es">Español</option>
