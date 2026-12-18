@@ -102,7 +102,7 @@ function FindHelpPage() {
           What do you need help with?
         </p>
         <p className="mb-3 text-sm text-muted-foreground">
-          Scroll to the bottom to see the resources.
+          Click the areas you need help with. Scroll to the bottom to see the resources.
         </p>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {NEEDS.map((n) => {
