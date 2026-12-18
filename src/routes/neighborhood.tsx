@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import headerPhoto from "@/assets/photos/header-block.webp";
 import { DarkHeader } from "@/components/DarkHeader";
 import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { z } from "zod";
@@ -101,7 +102,7 @@ function NeighborhoodPage() {
 
       {!place && (
         <>
-          <DarkHeader label="Your block">
+          <DarkHeader label="Your block" photo={headerPhoto}>
           <h1 className="font-display text-3xl font-extrabold uppercase leading-none tracking-tight sm:text-4xl">
             Learn About Your
             <span className="block font-script text-4xl normal-case leading-none text-pink sm:text-5xl">

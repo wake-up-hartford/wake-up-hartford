@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import headerPhoto from "@/assets/photos/header-dashboard.webp";
 import { DarkHeader } from "@/components/DarkHeader";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
@@ -61,7 +62,7 @@ function DashboardPage() {
   return (
     <AppShell>
       <div className="-mt-6">
-      <DarkHeader label="Start here">
+      <DarkHeader label="Start here" photo={headerPhoto}>
       <h1 className="font-display text-4xl font-extrabold uppercase leading-none tracking-tight">
         {user ? "Welcome back," : "Welcome,"}
         <span className="block font-script text-5xl normal-case leading-none text-pink">

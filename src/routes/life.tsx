@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import headerPhoto from "@/assets/photos/header-life.webp";
 import { DarkHeader } from "@/components/DarkHeader";
 import { siteUrl } from "@/lib/site";
 import { useServerFn } from "@tanstack/react-start";
@@ -750,7 +751,7 @@ function LifePage() {
 function IntroScreen({ onBegin }: { onBegin: () => void }) {
   return (
     <div>
-      <DarkHeader label="Your life">
+      <DarkHeader label="Your life" photo={headerPhoto}>
       <h1 className="font-display text-3xl font-extrabold uppercase leading-none tracking-tight sm:text-4xl">
         Build Your Path to
         <span className="block font-script text-4xl normal-case leading-none text-pink sm:text-5xl">

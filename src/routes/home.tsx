@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
+import headerPhoto from "@/assets/photos/header-home.webp";
 import { DarkHeader } from "@/components/DarkHeader";
 import { siteUrl } from "@/lib/site";
 
@@ -205,7 +206,7 @@ function HomePage() {
 
       {!active && (
         <>
-          <DarkHeader label="Your home">
+          <DarkHeader label="Your home" photo={headerPhoto}>
           <h1 className="font-display text-3xl font-extrabold uppercase leading-none tracking-tight sm:text-4xl">
             Look Up Any Hartford
             <span className="block font-script text-4xl normal-case leading-none text-pink sm:text-5xl">
