@@ -1,10 +1,10 @@
 import { NewPageIcon } from "@/components/NewPageIcon";
 import headerPhoto from "@/assets/photos/header-landing.webp";
-import { SiteFooter } from "@/components/SiteFooter";
+import { AppShell } from "@/components/AppShell";
+import { StartChoices, useFirstName } from "@/components/start/StartChoices";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { siteUrl } from "@/lib/site";
-import { ArrowRight, Calendar } from "lucide-react";
-import { useEffect, useState } from "react";
+import { Calendar } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import wakeUpLogo from "@/assets/wake-up-hartford.png";
 
@@ -29,232 +29,69 @@ export const Route = createFileRoute("/")({
       { rel: "canonical", href: siteUrl("/") },
     ],
   }),
-  component: Landing,
+  component: StartPage,
 });
 
-// A tap on a phone also fires mouse-style events; only a real mouse or pen
-// should count as hovering.
-const isMousePointer = (e: { pointerType: string }) =>
-  e.pointerType === "mouse" || e.pointerType === "pen";
-
-// Desktops and laptops with a mouse can hover; phones and tablets cannot.
-function useCanHover() {
-  const [canHover, setCanHover] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia("(hover: hover) and (pointer: fine)");
-    const update = () => setCanHover(mq.matches);
-    update();
-    mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
-  }, []);
-  return canHover;
-}
-
-function Landing() {
+// One start page: the brand header, then the three choices, the profile or
+// register button, Quick Tools and the Wednesday gathering. It replaces the
+// separate landing page and dashboard.
+function StartPage() {
   const { user } = useAuth();
-  const [activeCircle, setActiveCircle] = useState<string | null>(null);
-  const canHover = useCanHover();
-
-  const toggle = (id: string) =>
-    setActiveCircle((cur) => (cur === id ? null : id));
-
-  const activate = (id: string) => setActiveCircle(id);
-  const deactivate = (id: string) =>
-    setActiveCircle((cur) => (cur === id ? null : cur));
+  const firstName = useFirstName();
 
   return (
-    <main className="min-h-dvh bg-background text-foreground">
+    <AppShell>
       {/* Dark header with a dimmed black-and-white photo, like the Wake Up Wednesday site */}
-      <section className="relative isolate overflow-hidden bg-[#101010] pb-8 text-white">
-      <img src={headerPhoto} alt="" aria-hidden className="absolute inset-0 -z-10 h-full w-full object-cover opacity-30 grayscale" />
-      <div className="w-full px-4 pt-5 text-center">
-        <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#FFBD2E]">
-          Greater Hartford NAACP presents
-        </span>
-      </div>
-      <img
-        src={wakeUpLogo}
-        alt="Wake Up Hartford"
-        className="block w-full h-auto sm:max-w-md sm:mx-auto md:max-w-lg lg:max-w-xl"
-      />
-      <p className="mx-auto max-w-md px-6 pb-0 text-center text-sm font-medium text-white/85 sm:max-w-lg whitespace-pre-line sm:text-base">
-        Learn facts about your neighborhood and your home and&nbsp;get the tools to stabilize your life.
-      </p>
-      <h2 className="mx-auto my-4 max-w-lg px-6 text-center font-display text-2xl font-extrabold uppercase leading-tight sm:text-3xl">
-        <span className="text-accent">See it.</span>{" "}
-        <span className="text-pink">Name it.</span>{" "}
-        <span className="font-script normal-case text-[#FFBD2E]">Fix</span>{" "}
-        <span className="text-[#FFBD2E]">it.</span>
-      </h2>
-      <p className="mx-auto max-w-md px-6 text-center text-sm font-medium text-white/85 sm:max-w-lg sm:text-base">
-        <em>This site will guide you through ACTIONS to improve...</em>
-      </p>
-      </section>
-
-
-      {/* Triangle of pillar circles */}
-      <section className="mx-auto flex max-w-md flex-col items-center px-6 pt-4 pb-8 sm:pt-6 sm:pb-12">
-        <Circle
-          id="life"
-          label="Your Life"
-          popup="Tell us what you're facing. Get a plan that's built for you."
-          className="pop-card pop-pink bg-accent text-accent-foreground"
-          popupClassName="bg-accent text-accent-foreground"
-          delay={300}
-          active={activeCircle === "life"}
-          onToggle={toggle}
-          onActivate={() => activate("life")}
-          onDeactivate={() => deactivate("life")}
-          canHover={canHover}
-          stackClass="z-10"
-        />
-        <div className="flex items-center justify-center gap-1 -mt-3 sm:-mt-4">
-          <Circle
-            id="home"
-            label="Your Home"
-            popup="Look up your address; Learn your rights."
-            className="pop-card pop-orange bg-primary text-primary-foreground"
-            popupClassName="bg-primary text-primary-foreground"
-            delay={1100}
-            active={activeCircle === "home"}
-            onToggle={toggle}
-            onActivate={() => activate("home")}
-            onDeactivate={() => deactivate("home")}
-            canHover={canHover}
-            stackClass="z-10"
-          />
-          <Circle
-            id="neighborhood"
-            label="Your Block"
-            popup="Your block has a story. See the data behind it."
-            className="pop-card pop-cyan bg-pink text-primary-foreground"
-            popupClassName="bg-pink text-primary-foreground"
-            delay={1900}
-            active={activeCircle === "neighborhood"}
-            onToggle={toggle}
-            onActivate={() => activate("neighborhood")}
-            onDeactivate={() => deactivate("neighborhood")}
-            canHover={canHover}
-            stackClass="z-10"
-          />
+      <section className="relative isolate left-1/2 -mt-6 w-screen -translate-x-1/2 overflow-hidden bg-[#101010] pb-7 text-white">
+        <img src={headerPhoto} alt="" aria-hidden className="absolute inset-0 -z-10 h-full w-full object-cover opacity-30 grayscale" />
+        <div className="w-full px-4 pt-5 text-center">
+          <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#FFBD2E]">
+            {user ? `Welcome back, ${firstName ?? "neighbor"}` : "Welcome, neighbor"}
+          </span>
         </div>
-        <Link
-          to="/dashboard"
-          className="pop-btn mt-8 inline-flex items-center gap-2 rounded-full bg-[#FFBD2E] px-6 py-3 text-sm font-bold uppercase tracking-wide text-[#171717] hover:opacity-90"
-        >
-          Click to get started →
-        </Link>
+        <img
+          src={wakeUpLogo}
+          alt="Wake Up Hartford"
+          className="mx-auto block h-auto w-full max-w-sm sm:max-w-md"
+        />
+        <p className="mx-auto max-w-md px-6 text-center text-sm font-medium text-white/85 sm:max-w-lg sm:text-base">
+          Learn facts about your neighborhood and your home and&nbsp;get the tools to stabilize your life.
+        </p>
+        <h2 className="mx-auto mt-4 max-w-lg px-6 text-center font-display text-2xl font-extrabold uppercase leading-tight sm:text-3xl">
+          <span className="text-accent">See it.</span>{" "}
+          <span className="text-pink">Name it.</span>{" "}
+          <span className="text-[#FFBD2E]">Fix it.</span>
+        </h2>
       </section>
+
+      <StartChoices />
 
       {/* Event strip */}
-      <section className="mx-4 mb-8 rounded-3xl bg-plum text-plum-foreground sm:mx-auto sm:max-w-3xl pop-card pop-pink">
-        <div className="mx-auto flex max-w-5xl flex-col gap-4 px-6 py-5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-start gap-3">
-            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gold text-plum">
-              <Calendar className="h-5 w-5" />
-            </div>
-            <div>
-              <p className="w-fit rounded-full bg-pink px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-plum-foreground">
-                JOIN US
-              </p>
-              <h3 className="mt-1 font-display text-xl leading-tight">Every <span className="font-script font-normal text-gold">Wednesday</span></h3>
-              <p className="text-sm font-bold text-plum-foreground">10 AM to 4 PM</p>
-              <p className="text-sm text-plum-foreground/85">
-                <a
-                  href="https://www.google.com/maps/place/Unity+Plaza/data=!4m2!3m1!1s0x0:0xcee017a08e0cd643?sa=X&ved=1t:2428&ictx=111"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="underline hover:text-gold"
-                >
-                  Unity Plaza · Barbour Street · Hartford <NewPageIcon className="h-3 w-3" />
-                </a>
-                . Coffee, conversation, and your neighbors.
-              </p>
-            </div>
+      <section className="pop-card pop-pink mt-10 bg-plum text-plum-foreground">
+        <div className="flex items-start gap-3 px-5 py-5">
+          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gold text-plum">
+            <Calendar className="h-5 w-5" />
+          </div>
+          <div>
+            <p className="w-fit rounded-full bg-pink px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-plum-foreground">
+              JOIN US
+            </p>
+            <h3 className="mt-1 font-display text-xl leading-tight">Every <span className="font-script font-normal text-gold">Wednesday</span></h3>
+            <p className="text-sm font-bold text-plum-foreground">10 AM to 4 PM</p>
+            <p className="text-sm text-plum-foreground/85">
+              <a
+                href="https://www.google.com/maps/place/Unity+Plaza/data=!4m2!3m1!1s0x0:0xcee017a08e0cd643?sa=X&ved=1t:2428&ictx=111"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline hover:text-gold"
+              >
+                Unity Plaza · Barbour Street · Hartford <NewPageIcon className="h-3 w-3" />
+              </a>
+              . Coffee, conversation, and your neighbors.
+            </p>
           </div>
         </div>
       </section>
-
-
-      <SiteFooter />
-    </main>
-  );
-}
-
-
-function Circle({
-  id,
-  label,
-  popup,
-  className,
-  popupClassName,
-  delay,
-  active,
-  onToggle,
-  onActivate,
-  onDeactivate,
-  canHover,
-  stackClass = "",
-}: {
-  id: string;
-  label: string;
-  popup: string;
-  className: string;
-  popupClassName: string;
-  delay: number;
-  active: boolean;
-  onToggle: (id: string) => void;
-  onActivate: () => void;
-  onDeactivate: () => void;
-  canHover: boolean;
-  stackClass?: string;
-}) {
-  // On a phone there is no hover, so the popup opens on tap and closes
-  // itself after a few seconds. On a desktop, hovering controls it directly.
-  useEffect(() => {
-    if (canHover || !active) return;
-    const t = setTimeout(() => onToggle(id), 6000);
-    return () => clearTimeout(t);
-  }, [active, canHover, id, onToggle]);
-
-  return (
-    <div className={`relative ${stackClass} ${active ? "z-20" : ""}`}>
-      <button
-        type="button"
-        onClick={canHover ? onActivate : () => onToggle(id)}
-        onPointerEnter={
-          canHover
-            ? (e) => {
-                if (isMousePointer(e)) onActivate();
-              }
-            : undefined
-        }
-        onPointerLeave={
-          canHover
-            ? (e) => {
-                if (isMousePointer(e)) onDeactivate();
-              }
-            : undefined
-        }
-        onFocus={canHover ? onActivate : undefined}
-        onBlur={canHover ? onDeactivate : undefined}
-        aria-expanded={active}
-        className={`circle-fly-in flex h-32 w-32 sm:h-40 sm:w-40 shrink-0 items-center justify-center rounded-full transition-transform duration-300 ease-out hover:scale-105 ${className}`}
-        style={{ animationDelay: `${delay}ms` }}
-      >
-        <span className="font-display text-[17px] sm:text-[21px] font-extrabold leading-[1.1] text-center px-1 text-primary-foreground">
-          <span className="block">{label.split(" ")[0]}</span>
-          <span className="block text-[26px] sm:text-[32px]">{label.split(" ").slice(1).join(" ")}</span>
-        </span>
-      </button>
-      {active && (
-        <div
-          role="dialog"
-          className={`${canHover ? "popup-in" : "popup-cover"} pointer-events-none absolute inset-0 z-30 flex items-center justify-center rounded-full px-5 text-center text-sm sm:text-base font-medium leading-snug shadow-soft ${popupClassName} !text-primary-foreground`}
-        >
-          {popup}
-        </div>
-      )}
-    </div>
+    </AppShell>
   );
 }

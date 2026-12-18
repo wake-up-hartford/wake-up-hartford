@@ -193,7 +193,7 @@ function HomePage() {
   return (
     <AppShell>
       <div className="-mt-4 mb-2 flex items-center justify-between gap-3">
-        <BackLink to="/dashboard" className="" />
+        <BackLink to="/" className="" />
         {active && (
           <button
             onClick={handleReset}

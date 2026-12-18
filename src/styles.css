@@ -255,7 +255,7 @@
   .pop-card { border: 1px solid var(--border); border-top: 3px solid var(--pop-shadow, var(--accent)); box-shadow: none; }
   .pop-card.rounded-full { border: none; }
   .pillar-card { border: none; box-shadow: none; }
-  /* Square corners on cards and dashboard tiles (round ones, like the landing circles, stay round) */
+  /* Square corners on cards and start page tiles (round ones, like the landing circles, stay round) */
   .pop-card:not(.rounded-full), .pillar-card, .tool-card { border-radius: 0.125rem; }
   /* No script font, like the Wake Up Wednesday site: accent words in the same bold capitals as headings */
   .font-script { font-family: var(--font-display); font-weight: 800; text-transform: uppercase !important; letter-spacing: -0.01em; }

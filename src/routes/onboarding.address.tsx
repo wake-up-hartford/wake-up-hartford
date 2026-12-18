@@ -81,7 +81,7 @@ function OnboardingAddressPage() {
         })
         .eq("id", user.id);
       if (upErr) throw upErr;
-      nav({ to: "/dashboard", replace: true });
+      nav({ to: "/", replace: true });
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Couldn't save your address. Please try again.";
       setError(msg);
@@ -156,7 +156,7 @@ function OnboardingAddressPage() {
 
         <button
           type="button"
-          onClick={() => nav({ to: "/dashboard", replace: true })}
+          onClick={() => nav({ to: "/", replace: true })}
           className="w-full text-center text-[13px] text-muted-foreground hover:text-foreground"
         >
           Skip for now

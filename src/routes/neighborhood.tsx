@@ -95,7 +95,7 @@ function NeighborhoodPage() {
             <ChevronLeft className="h-4 w-4" /> Choose another neighborhood
           </button>
         ) : (
-          <BackLink to="/dashboard" className="" />
+          <BackLink to="/" className="" />
         )}
       </div>
 

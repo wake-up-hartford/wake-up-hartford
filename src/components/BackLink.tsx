@@ -3,8 +3,8 @@ import { ChevronLeft } from "lucide-react";
 import { cameFrom, useBackTrail, useOpenHomeReport, type TrailPage } from "@/lib/back-trail";
 
 const NAMES: Record<string, string> = {
-  "/": "Welcome page",
-  "/dashboard": "Dashboard",
+  "/": "Start",
+  "/dashboard": "Start",
   "/life": "Your Life",
   "/home": "Your Home",
   "/neighborhood": "Your Block",
@@ -39,7 +39,7 @@ type Props = {
 
 /**
  * The "Back to…" link at the top of a page. It names the page it opens, and
- * goes to the Dashboard when someone came straight to this page.
+ * goes to the start page when someone came straight to this page.
  */
 export function BackLink({ to, search = {}, skip, className = "mb-4" }: Props) {
   const here = useMatch({ strict: false, select: (m) => m.pathname });
@@ -47,7 +47,7 @@ export function BackLink({ to, search = {}, skip, className = "mb-4" }: Props) {
   const reportOpen = !!useOpenHomeReport();
   const page: TrailPage = to
     ? { path: to, search }
-    : (cameFrom(trail, here, skip) ?? { path: "/dashboard", search: {} });
+    : (cameFrom(trail, here, skip) ?? { path: "/", search: {} });
 
   return (
     <Link
