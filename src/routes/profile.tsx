@@ -299,7 +299,7 @@ function ProfilePage() {
           </form>
 
 
-          {/* Survey link */}
+          {/* Feedback page link */}
           <Link
             to="/survey"
             className="pop-card pop-pink mt-4 flex items-center gap-3 rounded-2xl bg-card p-4 text-card-foreground transition-transform active:scale-[0.99]"
@@ -308,8 +308,8 @@ function ProfilePage() {
               <MessageSquare className="h-4 w-4" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="font-display text-[15px] text-card-foreground">Got 30 seconds?</p>
-              <p className="text-[12px] text-card-foreground/70">Tap to tell us what you think.</p>
+              <p className="font-display text-[15px] text-card-foreground">Tell us how we're doing</p>
+              <p className="text-[12px] text-card-foreground/70">4 quick questions, under a minute.</p>
             </div>
             <ChevronRight className="h-4 w-4 text-card-foreground/60" />
           </Link>

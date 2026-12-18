@@ -86,7 +86,7 @@ function ActionsPage() {
         accent="cyan"
         pop="pop-cyan"
         title="Start my 30-Day Plan"
-        body="A short survey turns YOUR top concerns into a personal stabilization plan — housing, income, food, health."
+        body="A few questions turn YOUR top concerns into a personal plan — housing, income, food, health."
         cta={
           <Link to="/life" className={primaryBtn}>
             Begin survey <ArrowRight className="h-4 w-4" />
