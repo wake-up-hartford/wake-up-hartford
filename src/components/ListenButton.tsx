@@ -40,22 +40,32 @@ export function ListenButton({ text, cacheKey, audioUrl, language = "en", classN
     };
   }, []);
 
-  const playFromUrl = (url: string) => {
+  // onMissing: what to do if the file can't be played, such as a saved
+  // recording that hasn't been made yet.
+  const playFromUrl = (url: string, onMissing?: () => void) => {
     const audio = new Audio(url);
+    let started = false;
+    let failed = false; // the error and the play() rejection can both fire
+    const fail = () => {
+      if (failed) return;
+      failed = true;
+      if (!started && onMissing) return onMissing();
+      setStatus("error");
+      setErrMsg("Couldn't play audio.");
+    };
     audioRef.current = audio;
     audio.onended = () => setStatus("idle");
     audio.onpause = () => {
       if (!audio.ended) setStatus("paused");
     };
     audio.onplay = () => setStatus("playing");
-    audio.onerror = () => {
-      setStatus("error");
-      setErrMsg("Couldn't play audio.");
+    // "play" fires as soon as play() is called, even for a missing file;
+    // "playing" only once sound starts.
+    audio.onplaying = () => {
+      started = true;
     };
-    void audio.play().catch(() => {
-      setStatus("error");
-      setErrMsg("Couldn't play audio.");
-    });
+    audio.onerror = fail;
+    void audio.play().catch(fail);
   };
 
   const handleClick = async () => {
@@ -70,12 +80,22 @@ export function ListenButton({ text, cacheKey, audioUrl, language = "en", classN
       return;
     }
 
-    const cached = audioUrl ?? audioCache.get(cacheKey);
-    if (cached) {
-      playFromUrl(cached);
+    const made = audioCache.get(cacheKey);
+    if (made) {
+      playFromUrl(made);
       return;
     }
+    // Until a saved recording is added, make the audio on the spot instead.
+    if (audioUrl) {
+      setStatus("loading");
+      playFromUrl(audioUrl, () => void makeAndPlay());
+      return;
+    }
+    await makeAndPlay();
+  };
 
+  const makeAndPlay = async () => {
+    if (!text) return;
     setStatus("loading");
     setErrMsg(null);
     try {
