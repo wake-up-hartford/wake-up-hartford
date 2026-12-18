@@ -93,7 +93,7 @@ function PlansPage() {
       <div className="mt-5 space-y-3">
         {isLoading && <p className="text-muted-foreground">Loading…</p>}
         {data?.plans.length === 0 && (
-          <p className="text-[14px] text-muted-foreground">No plans yet. Take the survey to create your first one.</p>
+          <p className="text-[14px] text-muted-foreground">No plans yet. Answer a few questions to make your first one.</p>
         )}
         {data?.plans.map((p, i) => {
           const pct = p.totalSteps > 0 ? Math.round((p.doneSteps / p.totalSteps) * 100) : 0;

@@ -14,7 +14,7 @@ import { AppShell, Card, SeverityPill } from "@/components/AppShell";
 import { ScriptWord } from "@/components/ScriptWord";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
-import { BuildingStoryDialog } from "@/components/BuildingStoryDialog";
+import { BuildingStory } from "@/components/BuildingStory";
 import { PrintCard } from "@/components/PrintCard";
 import { useStoredAddress } from "@/lib/address-store";
 import { getCityDataDates, lookupHartfordAddress, suggestHartfordAddresses, type LookupResult, type OtherAddress } from "@/lib/address-lookup.functions";
@@ -321,7 +321,7 @@ function HomePage() {
 
       {found && (
         <>
-          <BuildingStoryDialog data={found} />
+          <BuildingStory key={found.address.normalized} data={found} />
 
           <Card className="pop-orange mb-5 bg-primary text-primary-foreground">
             <div className="flex items-start gap-3">

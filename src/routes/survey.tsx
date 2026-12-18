@@ -12,9 +12,9 @@ import { submitSurvey } from "@/lib/survey.functions";
 export const Route = createFileRoute("/survey")({
   head: () => ({
     meta: [
-      { title: "Quick Survey — Wake Up Hartford" },
+      { title: "Tell Us How We're Doing — Wake Up Hartford" },
       { name: "description", content: "Help us improve Wake Up Hartford by sharing your feedback." },
-      { property: "og:title", content: "Quick Survey — Wake Up Hartford" },
+      { property: "og:title", content: "Tell Us How We're Doing — Wake Up Hartford" },
       { property: "og:description", content: "Help us improve Wake Up Hartford by sharing your feedback." },
       { property: "og:url", content: siteUrl("/survey") },
       { property: "og:image", content: siteUrl("/og-image.jpg") },
@@ -167,7 +167,7 @@ function SurveyPage() {
       });
       setDone(true);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Couldn't submit survey.");
+      toast.error(err instanceof Error ? err.message : "Couldn't send your answers.");
     } finally {
       setSubmitting(false);
     }
@@ -200,7 +200,7 @@ function SurveyPage() {
   return (
     <AppShell>
       <BackLink to="/profile" />
-      <h1 className="font-display text-3xl text-foreground">Quick survey</h1>
+      <h1 className="font-display text-3xl text-foreground">Tell us how we're doing</h1>
       <p className="mt-2 text-[14px] text-muted-foreground">
         4 questions, under 1 minute. Your feedback shapes this app.
       </p>

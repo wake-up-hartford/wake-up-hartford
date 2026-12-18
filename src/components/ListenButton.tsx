@@ -10,11 +10,13 @@ type Props = {
   /** Stable cache key (e.g. tract id + tone + language). Audio is cached per key in memory. */
   cacheKey: string;
   language?: "en" | "es";
+  /** Extra classes for the button, such as a solid action style. */
+  className?: string;
 };
 
 const audioCache = new Map<string, string>(); // cacheKey -> object URL
 
-export function ListenButton({ text, cacheKey, language = "en" }: Props) {
+export function ListenButton({ text, cacheKey, language = "en", className }: Props) {
   const synth = withSession(useServerFn(synthesizeStory));
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [status, setStatus] = useState<"idle" | "loading" | "playing" | "paused" | "error">("idle");
@@ -106,7 +108,7 @@ export function ListenButton({ text, cacheKey, language = "en" }: Props) {
 
   return (
     <div className="flex items-center gap-2">
-      <Button variant="outline" size="sm" onClick={handleClick} disabled={disabled}>
+      <Button variant="outline" size="sm" onClick={handleClick} disabled={disabled} className={className}>
         <Icon className={`h-4 w-4 ${status === "loading" ? "animate-spin" : ""}`} />
         {label}
       </Button>

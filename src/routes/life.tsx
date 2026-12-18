@@ -785,7 +785,7 @@ function IntroScreen({ onBegin }: { onBegin: () => void }) {
         onClick={onBegin}
         className="pop-btn mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-pink px-5 py-4 font-display text-[18px] font-bold uppercase tracking-wide text-primary-foreground transition-transform active:scale-[0.99]"
       >
-        Click to Start Survey <ArrowRight className="h-5 w-5" />
+        Start My Plan <ArrowRight className="h-5 w-5" />
       </button>
       <p className="mt-4 text-[13px] leading-relaxed text-foreground/80">
         <strong className="font-semibold text-foreground">Sharing this phone or computer?</strong> To remove your answers and everything else from this device, choose Start over in the menu. It can't clear your browser history.
@@ -793,7 +793,7 @@ function IntroScreen({ onBegin }: { onBegin: () => void }) {
 
       <div className="pop-card pop-orange mt-6 rounded-2xl bg-card p-5">
         <h2 className="font-display text-lg leading-tight text-card-foreground">
-          Survey covers 8 areas of life
+          Your plan can cover 8 areas of life
         </h2>
         <p className="mt-1 text-[13px] leading-relaxed text-card-foreground">
           {"\n"}
@@ -1123,7 +1123,7 @@ function SurveyScreen({
           disabled={!canContinue}
           className="pop-btn flex flex-1 items-center justify-center gap-2 rounded-full bg-primary px-4 py-3 text-[14px] font-bold text-primary-foreground transition-all disabled:opacity-60"
         >
-          {isLastQuestion ? "Finish Survey" : "Continue"} <ArrowRight className="h-4 w-4" />
+          {isLastQuestion ? "See My Plan" : "Continue"} <ArrowRight className="h-4 w-4" />
         </button>
       </div>
       {question.type === "multi" && (
