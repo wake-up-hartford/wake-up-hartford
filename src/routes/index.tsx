@@ -158,6 +158,7 @@ function Landing() {
                 JOIN US
               </p>
               <h3 className="mt-1 font-display text-xl leading-tight">Every <span className="font-script font-normal text-gold">Wednesday</span></h3>
+              <p className="text-sm font-bold text-plum-foreground">10 AM to 4 PM</p>
               <p className="text-sm text-plum-foreground/85">
                 <a
                   href="https://www.google.com/maps/place/Unity+Plaza/data=!4m2!3m1!1s0x0:0xcee017a08e0cd643?sa=X&ved=1t:2428&ictx=111"
