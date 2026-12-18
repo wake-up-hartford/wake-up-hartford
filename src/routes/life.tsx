@@ -679,7 +679,7 @@ function LifePage() {
   return (
     <AppShell>
       {stage === "intro" && (
-        <BackLink to="/dashboard" />
+        <div className="-mt-4 mb-2 flex"><BackLink to="/dashboard" className="" /></div>
       )}
       {stage === "summary" && (
         <button
