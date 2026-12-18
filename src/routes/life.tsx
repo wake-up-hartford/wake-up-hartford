@@ -679,7 +679,7 @@ function LifePage() {
   return (
     <AppShell quickLeave>
       {stage === "intro" && (
-        <BackLink to="/dashboard" />
+        <div className="-mt-3 mb-3 flex"><BackLink to="/dashboard" className="" /></div>
       )}
       {stage === "summary" && (
         <button
