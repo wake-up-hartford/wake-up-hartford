@@ -89,7 +89,7 @@ function ActionsPage() {
         body="A few questions turn YOUR top concerns into a personal plan — housing, income, food, health."
         cta={
           <Link to="/life" className={primaryBtn}>
-            Begin survey <ArrowRight className="h-4 w-4" />
+            Start My Plan <ArrowRight className="h-4 w-4" />
           </Link>
         }
       />
