@@ -172,7 +172,7 @@ function AuthPage() {
     }
   };
 
-  const ALLOWED_POST_AUTH_PATHS = ["/life", "/plans", "/dashboard", "/onboarding/address"];
+  const ALLOWED_POST_AUTH_PATHS = ["/", "/life", "/plans", "/onboarding/address"];
 
   const isValidPostAuthRedirect = (target: string | null): target is string => {
     if (!target) return false;
@@ -180,8 +180,8 @@ function AuthPage() {
   };
 
   const resolveDestinationForUser = async (userId: string, requested: string): Promise<string> => {
-    // If we already know where to send them and it's not the dashboard fallback, honor it.
-    if (requested !== "/dashboard") return requested;
+    // If we already know where to send them and it's not the start page fallback, honor it.
+    if (requested !== "/") return requested;
     const { data } = await supabase
       .from("profiles")
       .select("street_address")
@@ -192,13 +192,15 @@ function AuthPage() {
   };
 
   const consumePostAuthRedirect = (): string => {
-    if (typeof window === "undefined") return "/dashboard";
-    const target = window.localStorage.getItem("wuw:postAuthRedirect");
+    if (typeof window === "undefined") return "/";
+    // Saved before the dashboard became the start page (December 2026).
+    const saved = window.localStorage.getItem("wuw:postAuthRedirect");
+    const target = saved === "/dashboard" ? "/" : saved;
     if (isValidPostAuthRedirect(target)) {
       window.localStorage.removeItem("wuw:postAuthRedirect");
       return target;
     }
-    return "/dashboard";
+    return "/";
   };
 
   // Moves any guest plan, then sends the person on. One sign-in can be noticed

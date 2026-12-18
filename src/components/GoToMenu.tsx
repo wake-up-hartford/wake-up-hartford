@@ -8,7 +8,7 @@ import { checkIsAdmin } from "@/lib/admin.functions";
 import { StartOverButton } from "@/components/StartOverButton";
 
 const SECTIONS = [
-  { to: "/dashboard", label: "Start", icon: Home },
+  { to: "/", label: "Start", icon: Home },
   { to: "/life", label: "Your Life", icon: HeartHandshake },
   { to: "/home", label: "Your Home", icon: Building2 },
   { to: "/neighborhood", label: "Your Block", icon: Trees },

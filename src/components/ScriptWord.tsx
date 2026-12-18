@@ -2,7 +2,7 @@ import { ReactNode } from "react";
 
 /**
  * Pink script word with the hand-drawn swoosh underneath, as used on the
- * dashboard greeting and the Life / Home page headings.
+ * start page greeting and the Life / Home page headings.
  */
 export function ScriptWord({ children }: { children: ReactNode }) {
   return (

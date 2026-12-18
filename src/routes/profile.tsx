@@ -137,7 +137,7 @@ function ProfilePage() {
 
   return (
     <AppShell>
-      <BackLink to="/dashboard" />
+      <BackLink to="/" />
       <h1 className="font-display text-3xl font-extrabold uppercase leading-none tracking-tight sm:text-4xl">
         Your
         <span className="ml-2 font-script normal-case text-pink">
