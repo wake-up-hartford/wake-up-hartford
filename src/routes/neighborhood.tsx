@@ -85,7 +85,7 @@ function NeighborhoodPage() {
 
   return (
     <AppShell>
-      <div className="-mt-3 mb-3 flex items-center gap-4">
+      <div className="-mt-4 mb-2 flex items-center gap-4">
         {place ? (
           <button
             type="button"
