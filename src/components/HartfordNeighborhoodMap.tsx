@@ -5,7 +5,7 @@ import "leaflet/dist/leaflet.css";
 import { EndZoomOnLeave } from "@/components/EndZoomOnLeave";
 import type { Feature, FeatureCollection, Geometry } from "geojson";
 import geojsonRaw from "@/data/hartford-neighborhoods.geojson?raw";
-import { Button } from "@/components/ui/button";
+import { ArrowRight } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -112,9 +112,14 @@ export default function HartfordNeighborhoodMap({
             <p className="text-sm font-medium text-card-foreground">{picked}</p>
             <p className="truncate text-xs text-muted-foreground">Hartford, CT</p>
           </div>
-          <Button type="button" onClick={() => confirm(picked)} className="shrink-0 rounded-full">
+          <button
+            type="button"
+            onClick={() => confirm(picked)}
+            className="pop-btn inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full bg-pink px-4 py-2 text-sm font-bold text-primary-foreground"
+          >
             View this neighborhood
-          </Button>
+            <ArrowRight className="h-4 w-4" aria-hidden />
+          </button>
         </div>
       ) : (
         <p className="text-center text-xs text-muted-foreground">

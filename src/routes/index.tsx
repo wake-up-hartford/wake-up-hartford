@@ -64,7 +64,7 @@ function Landing() {
   return (
     <main className="min-h-dvh bg-background text-foreground">
       <div className="w-full px-4 pt-4 text-center">
-        <span className="text-xs font-semibold uppercase tracking-wider text-plum">
+        <span className="text-xs font-semibold uppercase tracking-wider text-plum dark:text-foreground">
           Greater Hartford NAACP presents
         </span>
       </div>
