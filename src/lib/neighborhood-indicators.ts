@@ -28,11 +28,11 @@ export type NeighborhoodIndicatorsResult = {
 export const DATA_SOURCE_LABEL =
   "CT Data Collaborative · 2024 American Community Survey 5-year estimates";
 
-const fmtPct = (v: number | null, decimals = 1) =>
+export const fmtPct = (v: number | null, decimals = 1) =>
   v == null ? "—" : `${v.toFixed(decimals)}%`;
 const fmtInt = (v: number | null) =>
   v == null ? "—" : Math.round(v).toLocaleString();
-const fmtUSD = (v: number | null) =>
+export const fmtUSD = (v: number | null) =>
   v == null ? "—" : `$${Math.round(v).toLocaleString()}`;
 
 function tier(
@@ -52,7 +52,7 @@ function tier(
   return "watch";
 }
 
-type PctKey =
+export type PctKey =
   | "childPovertyPct"
   | "unemploymentPct"
   | "noHsDiplomaPct"
@@ -63,7 +63,7 @@ type PctKey =
 
 // These are survey estimates. A gap is clear only when it's bigger than the two
 // margins of error combined; otherwise the numbers could really be the same.
-function clearGap(n: GeoStats, ct: GeoStats, key: PctKey): "higher" | "lower" | null {
+export function clearGap(n: GeoStats, ct: GeoStats, key: PctKey): "higher" | "lower" | null {
   const local = n[key];
   const state = ct[key];
   const localMoe = n[`${key}Moe`];
