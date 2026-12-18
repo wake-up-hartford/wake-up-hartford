@@ -5,9 +5,8 @@ import { useAuth } from "@/hooks/use-auth";
 import { clearSavedData } from "@/lib/clear-device";
 import { useQueryClient } from "@tanstack/react-query";
 import wuwLogo from "@/assets/wake-up-hartford.png";
-import { SiteFooter } from "@/components/SiteFooter";
+import { ColorStripe, SiteFooter } from "@/components/SiteFooter";
 import { GoToMenu } from "@/components/GoToMenu";
-import { QuickLeaveBar } from "@/components/QuickLeaveBar";
 
 const ROTATING_MESSAGES = [
   "Concentrated poverty is not natural. It is produced by policy choices.",
@@ -59,14 +58,12 @@ function RotatingMessages() {
   );
 }
 
-// footer={false} keeps sign-in and setup pages short and focused. quickLeave
-// adds a Leave page button, for pages that show personal answers or plans.
-export function AppShell({ children, footer = true, quickLeave = false }: { children: ReactNode; footer?: boolean; quickLeave?: boolean }) {
+// footer={false} keeps sign-in and setup pages short and focused.
+export function AppShell({ children, footer = true }: { children: ReactNode; footer?: boolean }) {
   const { pathname } = useLocation();
   return (
     <div className="min-h-dvh overflow-x-hidden bg-background bg-grain">
-      {quickLeave && <QuickLeaveBar />}
-      <header className="sticky top-0 z-30 border-b-[1.5px] border-plum bg-background/85 backdrop-blur supports-[backdrop-filter]:bg-background/70">
+      <header className="sticky top-0 z-30 bg-background/85 backdrop-blur supports-[backdrop-filter]:bg-background/70">
         <div className="mx-auto flex w-full max-w-xl lg:max-w-4xl items-center justify-between gap-4 px-4 py-3 sm:px-5 sm:py-4">
           <Link to="/" className="flex items-center shrink-0">
             <img
@@ -81,11 +78,12 @@ export function AppShell({ children, footer = true, quickLeave = false }: { chil
           </Link>
           <div className="flex items-center gap-4">
             <span className="text-[11px] sm:text-[12px] font-medium uppercase tracking-widest text-muted-foreground leading-tight hidden sm:block text-right shrink-0">
-              Greater Hartford<br />Branch NAACP
+              Brought to you by<br />Greater Hartford<br />Branch NAACP
             </span>
             <GoToMenu />
           </div>
         </div>
+        <ColorStripe />
         {pathname !== "/" && <RotatingMessages />}
       </header>
 

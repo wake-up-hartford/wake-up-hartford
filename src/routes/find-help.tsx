@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { siteUrl } from "@/lib/site";
 import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { z } from "zod";
-import { BedDouble, Phone, ExternalLink, Search } from "lucide-react";
+import { BedDouble, Phone, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { BackLink } from "@/components/BackLink";
 import { AppShell, Card } from "@/components/AppShell";
@@ -14,7 +14,7 @@ import { useQuery } from "@tanstack/react-query";
 import { findNavigatorHelp } from "@/lib/navigator.functions";
 import type { NavigatorHelpListing } from "@/lib/navigator-resources";
 import { NAVIGATOR_CREDIT, NAVIGATOR_URL } from "@/lib/plan-types";
-import { isTwoOneOneShelter } from "@/lib/shelter-intake";
+import { WARMING_NOTE, warmingCentersOpen } from "@/lib/shelter-intake";
 
 const search = z.object({
   state: fallback(z.string().regex(/^\d{2}$/), "09").default("09"),
@@ -211,6 +211,11 @@ function ShelterNotice() {
             In Connecticut, shelters take new guests only through 2-1-1. Calling a shelter directly won't get you a bed.
             2-1-1 is free and answers 24 hours a day.
           </p>
+          {warmingCentersOpen() && (
+            <p className="mt-2 text-sm text-card-foreground/80">
+              {WARMING_NOTE} Call 2-1-1 to check for space, or see the listings below.
+            </p>
+          )}
           <a
             href="tel:211"
             className="mt-3 inline-flex items-center gap-2 rounded-full bg-pink px-5 py-2.5 text-sm font-bold text-primary-foreground hover:opacity-90"
@@ -258,7 +263,7 @@ function ResourceRow({ resource }: { resource: FixedResource }) {
             href={`tel:${resource.phone.replace(/[^0-9]/g, "")}`}
             className="inline-flex items-center gap-1 font-semibold text-pink-deep hover:underline"
           >
-            <Phone className="h-3.5 w-3.5" /> {resource.phone}
+            <Phone className="h-3.5 w-3.5" aria-hidden /> Call {resource.phone}
           </a>
         )}
         {resource.url && (
@@ -268,7 +273,7 @@ function ResourceRow({ resource }: { resource: FixedResource }) {
             rel="noreferrer"
             className="inline-flex items-center gap-1 font-semibold text-primary-deep hover:underline"
           >
-            <ExternalLink className="h-3.5 w-3.5" /> Website
+            Visit their website <NewPageIcon />
           </a>
         )}
       </div>
@@ -399,7 +404,7 @@ function NavigatorRow({ listing }: { listing: NavigatorHelpListing }) {
   return (
     <div className="rounded-xl border border-border bg-card p-3 text-card-foreground">
       <p className="font-semibold text-card-foreground">{listing.name}</p>
-      {isTwoOneOneShelter(listing) && (
+      {listing.through211 && (
         <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-pink/15 px-2.5 py-1 text-xs font-semibold text-pink-deep">
           <BedDouble className="h-3.5 w-3.5" /> For a bed, call{" "}
           <a href="tel:211" className="underline">2-1-1</a>
@@ -418,7 +423,7 @@ function NavigatorRow({ listing }: { listing: NavigatorHelpListing }) {
             href={`tel:${listing.phone.replace(/[^0-9]/g, "")}`}
             className="inline-flex items-center gap-1 font-semibold text-pink-deep hover:underline"
           >
-            <Phone className="h-3.5 w-3.5" /> {listing.phone}
+            <Phone className="h-3.5 w-3.5" aria-hidden /> Call {listing.phone}
           </a>
         )}
         {listing.website && (
@@ -428,7 +433,7 @@ function NavigatorRow({ listing }: { listing: NavigatorHelpListing }) {
             rel="noreferrer"
             className="inline-flex items-center gap-1 font-semibold text-primary-deep hover:underline"
           >
-            <ExternalLink className="h-3.5 w-3.5" /> Website
+            Visit their website <NewPageIcon />
           </a>
         )}
         <a
@@ -437,7 +442,7 @@ function NavigatorRow({ listing }: { listing: NavigatorHelpListing }) {
           rel="noreferrer"
           className="inline-flex items-center gap-1 font-semibold text-primary-deep hover:underline"
         >
-          <ExternalLink className="h-3.5 w-3.5" /> Details on Hartford Navigator
+          Details on Hartford Navigator <NewPageIcon />
         </a>
       </div>
     </div>

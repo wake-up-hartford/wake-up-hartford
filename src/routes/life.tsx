@@ -1,4 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import headerPhoto from "@/assets/photos/header-life.webp";
+import { DarkHeader } from "@/components/DarkHeader";
 import { siteUrl } from "@/lib/site";
 import { useServerFn } from "@tanstack/react-start";
 import {
@@ -71,6 +73,8 @@ type Question = {
 type Section = {
   id: string;
   name: string;
+  /** One plain line under the name on the area picker. */
+  blurb: string;
   icon: ComponentType<{ className?: string }>;
   /** Tailwind gradient classes (from / to) */
   gradient: string;
@@ -87,6 +91,7 @@ const SECTIONS: Section[] = [
   {
     id: "housing",
     name: "Housing",
+    blurb: "A safe, steady place to live, rent or repairs",
     icon: HomeIcon,
     gradient: "from-accent to-primary",
     accentText: "text-card-foreground",
@@ -146,6 +151,7 @@ const SECTIONS: Section[] = [
   {
     id: "food",
     name: "Food",
+    blurb: "Having enough to eat",
     icon: Utensils,
     gradient: "from-gold to-pink",
     accentText: "text-card-foreground",
@@ -183,6 +189,7 @@ const SECTIONS: Section[] = [
   {
     id: "health",
     name: "Health",
+    blurb: "Physical or mental health, or health insurance",
     icon: Heart,
     gradient: "from-pink to-primary",
     accentText: "text-card-foreground",
@@ -244,6 +251,7 @@ const SECTIONS: Section[] = [
   {
     id: "income",
     name: "Income",
+    blurb: "A job or enough money coming in",
     icon: Briefcase,
     gradient: "from-primary to-accent",
     accentText: "text-card-foreground",
@@ -303,6 +311,7 @@ const SECTIONS: Section[] = [
   {
     id: "debt",
     name: "Debt",
+    blurb: "Bills or money you owe",
     icon: CreditCard,
     gradient: "from-accent to-primary",
     accentText: "text-card-foreground",
@@ -351,6 +360,7 @@ const SECTIONS: Section[] = [
   {
     id: "legal",
     name: "Legal",
+    blurb: "Court, a record, immigration or other legal problems",
     icon: Scale,
     gradient: "from-gold to-pink",
     accentText: "text-card-foreground",
@@ -399,6 +409,7 @@ const SECTIONS: Section[] = [
   {
     id: "safety",
     name: "Safety",
+    blurb: "Feeling safe at home or in your neighborhood",
     icon: Shield,
     gradient: "from-pink to-primary",
     accentText: "text-card-foreground",
@@ -442,6 +453,7 @@ const SECTIONS: Section[] = [
   {
     id: "support",
     name: "Community",
+    blurb: "People to count on, or caring for others",
     icon: Users,
     gradient: "from-primary to-accent",
     accentText: "text-card-foreground",
@@ -499,24 +511,136 @@ function crisisFor(questions: Question[], answers: Answers): CrisisId[] {
 }
 
 const ALL_QUESTIONS = SECTIONS.flatMap((s) => s.questions);
+const AREA_IDS = SECTIONS.map((s) => s.id);
+
+// Asked at the end of every survey. They change which programs the plan
+// suggests: Hartford County gets Hartford Navigator's local listings, Spanish
+// gets a Spanish plan and Spanish-speaking programs first, and no reliable
+// ride adds transportation help. Not scored and not an area on the picker.
+const ABOUT_YOU: Section = {
+  id: "about",
+  name: "About you",
+  blurb: "",
+  icon: Sparkles,
+  gradient: "from-primary to-pink",
+  accentText: "text-card-foreground",
+  tint: "bg-primary/10",
+  color: "var(--primary)",
+  questions: [
+    {
+      id: "a1",
+      type: "single",
+      text: "Do you live in Hartford County?",
+      options: ["Yes", "No", "Not sure"],
+    },
+    {
+      id: "a2",
+      type: "single",
+      text: "Would you like your plan in Spanish?",
+      options: ["No, English is fine", "Sí, en español"],
+    },
+    {
+      id: "a3",
+      type: "single",
+      text: "How do you usually get around?",
+      options: ["I have a car", "Bus or walking", "I don't have a reliable ride"],
+    },
+  ],
+};
+const SURVEY_QUESTIONS = [...ALL_QUESTIONS, ...ABOUT_YOU.questions];
+
+/** What the About you answers mean for the plan. */
+function aboutYou(answers: Answers) {
+  const one = (id: string) => (answers[id] ?? [])[0];
+  return {
+    // "Not sure" counts as Hartford: most people using this site live there.
+    county: one("a1") === "No" ? "Other" : "Hartford",
+    language: one("a2") === "Sí, en español" ? "es" : "en",
+    transport: (
+      { "I have a car": "car", "Bus or walking": "bus", "I don't have a reliable ride": "none" } as const
+    )[one("a3") ?? "Bus or walking"] ?? "bus",
+  };
+}
+
+// People first pick the areas where life is hard, and we ask only about those.
+// Everyone also gets these, whatever they pick: one safety question, so crisis
+// help can't be missed, and two about support and caregiving, which shape
+// every plan.
+const ALWAYS_ASKED = new Set(["s1", "su1", "su2"]);
+
+// "What matters most to you right now?" Its options are one per area, in the
+// same order as SECTIONS. Asked only when someone picks more than 3 areas,
+// and then only with the areas they picked.
+const PRIORITY_ID = "su3";
+const PRIORITY_OPTIONS = ALL_QUESTIONS.find((q) => q.id === PRIORITY_ID)!.options;
+
+type Step = { section: Section; question: Question };
+
+/** The questions to ask, in order, for the areas they picked. */
+function surveySteps(areas: string[], answers: Answers): Step[] {
+  const picked = new Set(areas);
+  const steps: Step[] = [];
+  for (const section of SECTIONS) {
+    for (const question of section.questions) {
+      let ask = picked.has(section.id) || ALWAYS_ASKED.has(question.id);
+      if (question.id === "s2") {
+        // Ask what makes them feel unsafe if they picked Safety or said they don't feel safe.
+        const safe = answers.s1 ?? [];
+        ask = picked.has("safety") || (safe.length > 0 && !safe.includes("Yes"));
+      }
+      if (question.id === PRIORITY_ID) {
+        if (areas.length <= 3) continue;
+        steps.push({
+          section,
+          question: {
+            ...question,
+            text: "Which of these matter most to you right now?",
+            options: question.options.filter((_, i) => picked.has(AREA_IDS[i])),
+          },
+        });
+        continue;
+      }
+      if (ask) steps.push({ section, question });
+    }
+  }
+  for (const question of ABOUT_YOU.questions) steps.push({ section: ABOUT_YOU, question });
+  return steps;
+}
+
+/** Only the answers to questions we asked, so a changed pick can't leave old answers behind. */
+function askedAnswers(areas: string[], answers: Answers): Answers {
+  const out: Answers = {};
+  for (const { question } of surveySteps(areas, answers)) {
+    const kept = (answers[question.id] ?? []).filter((a) => question.options.includes(a));
+    if (kept.length > 0) out[question.id] = kept;
+  }
+  return out;
+}
+
+/** What matters most: their pick when they chose more than 3 areas, otherwise every area they chose. */
+function prioritiesFor(areas: string[], answers: Answers): string[] {
+  if (areas.length > 3) return answers[PRIORITY_ID] ?? [];
+  return areas.map((id) => PRIORITY_OPTIONS[AREA_IDS.indexOf(id)]).filter(Boolean);
+}
 
 /** Keep only saved answers that still match a question's options, so old wording can't slip through. */
 function keepCurrentAnswers(saved: Answers): Answers {
   const out: Answers = {};
-  for (const section of SECTIONS) {
-    for (const q of section.questions) {
-      const kept = (saved[q.id] ?? []).filter((a) => q.options.includes(a));
-      if (kept.length > 0) out[q.id] = kept;
-    }
+  for (const q of SURVEY_QUESTIONS) {
+    const kept = (saved[q.id] ?? []).filter((a) => q.options.includes(a));
+    if (kept.length > 0) out[q.id] = kept;
   }
   return out;
 }
 
 /* ---------- Top component ---------- */
 
+type Stage = "intro" | "areas" | "survey" | "summary";
+
 function LifePage() {
-  const [stage, setStage] = useState<"intro" | "survey" | "summary">("intro");
+  const [stage, setStage] = useState<Stage>("intro");
   const [answers, setAnswers] = useState<Answers>({});
+  const [areas, setAreas] = useState<string[]>([]);
   const { user, loading: authLoading } = useAuth({ ensureAnonymous: true });
   const [restored, setRestored] = useState(false);
 
@@ -527,9 +651,12 @@ function LifePage() {
     try {
       const raw = readSurveyAnswers();
       if (raw) {
-        const parsed = JSON.parse(raw) as { answers?: Answers; stage?: "intro" | "survey" | "summary" };
+        const parsed = JSON.parse(raw) as { answers?: Answers; areas?: string[]; stage?: Stage };
         if (parsed.answers) setAnswers(keepCurrentAnswers(parsed.answers));
-        if (parsed.stage) setStage(parsed.stage);
+        // Saved before the area picker existed: they were answering every area.
+        const savedAreas = Array.isArray(parsed.areas) ? parsed.areas.filter((a) => AREA_IDS.includes(a)) : AREA_IDS;
+        setAreas(savedAreas);
+        if (parsed.stage) setStage(parsed.stage === "summary" || parsed.stage === "survey" ? (savedAreas.length > 0 ? parsed.stage : "areas") : parsed.stage);
       }
     } catch {
       // ignore
@@ -540,19 +667,19 @@ function LifePage() {
   // Persist survey state so auth round-trips don't lose progress.
   useEffect(() => {
     if (!restored || typeof window === "undefined") return;
-    if (stage === "intro" && Object.keys(answers).length === 0) {
+    if (stage === "intro" && Object.keys(answers).length === 0 && areas.length === 0) {
       clearSurveyAnswers();
       return;
     }
-    saveSurveyAnswers(JSON.stringify({ answers, stage }));
-  }, [answers, stage, restored]);
+    saveSurveyAnswers(JSON.stringify({ answers, areas, stage }));
+  }, [answers, areas, stage, restored]);
 
 
 
   return (
-    <AppShell quickLeave>
+    <AppShell>
       {stage === "intro" && (
-        <BackLink to="/dashboard" />
+        <div className="-mt-4 mb-2 flex"><BackLink to="/dashboard" className="" /></div>
       )}
       {stage === "summary" && (
         <button
@@ -564,20 +691,34 @@ function LifePage() {
         </button>
       )}
 
-      {stage === "intro" && <IntroScreen onBegin={() => setStage("survey")} />}
+      {stage === "intro" && <IntroScreen onBegin={() => setStage("areas")} />}
+      {stage === "areas" && (
+        <AreasScreen
+          initial={areas}
+          onBack={() => setStage("intro")}
+          onContinue={(picked) => {
+            setAreas(picked);
+            trackEvent("life_survey_areas", { areas: picked.join(","), count: picked.length });
+            setStage("survey");
+          }}
+        />
+      )}
       {stage === "survey" && (
         <SurveyScreen
+          areas={areas}
           answers={answers}
           setAnswers={setAnswers}
-          onBack={() => setStage("intro")}
+          onBack={() => setStage("areas")}
           onFinish={() => setStage("summary")}
         />
       )}
       {stage === "summary" && (
         <SummaryScreen
+          areas={areas}
           answers={answers}
           onRestart={() => {
             setAnswers({});
+            setAreas([]);
             setStage("intro");
           }}
         />
@@ -610,6 +751,7 @@ function LifePage() {
 function IntroScreen({ onBegin }: { onBegin: () => void }) {
   return (
     <div>
+      <DarkHeader label="Your life" photo={headerPhoto}>
       <h1 className="font-display text-3xl font-extrabold uppercase leading-none tracking-tight sm:text-4xl">
         Build Your Path to
         <span className="block font-script text-4xl normal-case leading-none text-pink sm:text-5xl">
@@ -617,8 +759,9 @@ function IntroScreen({ onBegin }: { onBegin: () => void }) {
         </span>
       </h1>
       <p className="mt-3 text-[13px] leading-snug text-foreground/80">
-        <strong className="font-semibold text-foreground">Hard times aren't a personal failing. Many are built into where we live.</strong> Answer a few questions, about 5 to 8 minutes, and get a free 30-day plan with Hartford help that fits your life. No sign-in needed.
+        <strong className="font-semibold text-foreground">Hard times aren't a personal failing. Many are built into where we live.</strong> Pick the parts of life that are hard right now, answer a few questions about them, and get a free 30-day plan with Hartford help that fits your life. No sign-in needed.
       </p>
+      </DarkHeader>
 
       <div className="pop-card pop-pink mt-6 rounded-2xl bg-card p-4">
         <h2 className="font-display text-base leading-tight text-card-foreground">What you'll get</h2>
@@ -645,7 +788,7 @@ function IntroScreen({ onBegin }: { onBegin: () => void }) {
         Click to Start Survey <ArrowRight className="h-5 w-5" />
       </button>
       <p className="mt-4 text-[13px] leading-relaxed text-foreground/80">
-        <strong className="font-semibold text-foreground">Sharing this phone or computer?</strong> Tap Leave page at the top at any time. It clears your survey answers and opens Google. It can't clear your browser history or delete a plan you made. To remove everything from this device, choose Start over in the menu.
+        <strong className="font-semibold text-foreground">Sharing this phone or computer?</strong> To remove your answers and everything else from this device, choose Start over in the menu. It can't clear your browser history.
       </p>
 
       <div className="pop-card pop-orange mt-6 rounded-2xl bg-card p-5">
@@ -692,44 +835,148 @@ function IntroScreen({ onBegin }: { onBegin: () => void }) {
 
 
 
+/* ---------- Area picker ---------- */
+
+// Empty check boxes and circles: a darker edge and a soft inner shadow, so
+// people can see there's something to tap before they pick it.
+const EMPTY_BOX = {
+  borderColor: "color-mix(in oklab, var(--card-foreground) 38%, transparent)",
+  backgroundColor: "var(--card)",
+  boxShadow: "inset 0 1px 2px rgb(0 0 0 / 0.15)",
+};
+
+function AreasScreen({
+  initial,
+  onBack,
+  onContinue,
+}: {
+  initial: string[];
+  onBack: () => void;
+  onContinue: (areas: string[]) => void;
+}) {
+  const [picked, setPicked] = useState<string[]>(initial);
+  const toggle = (id: string) =>
+    setPicked((cur) => (cur.includes(id) ? cur.filter((a) => a !== id) : [...cur, id]));
+  // Keep the areas in survey order, whatever order they were tapped in.
+  const inOrder = AREA_IDS.filter((id) => picked.includes(id));
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, []);
+
+  return (
+    <div>
+      <h1 className="font-display text-[24px] font-extrabold leading-tight text-foreground">
+        Which of these are hard for you right now?
+      </h1>
+      <p className="mt-2 text-[14px] leading-relaxed text-muted-foreground">
+        Pick all that apply. We'll only ask about those, plus a few short questions about safety and support that we ask everyone.
+      </p>
+
+      <div className="mt-5 grid grid-cols-2 gap-2">
+        {SECTIONS.map((s) => {
+          const Icon = s.icon;
+          const isSel = picked.includes(s.id);
+          return (
+            <button
+              key={s.id}
+              type="button"
+              role="checkbox"
+              aria-checked={isSel}
+              onClick={() => toggle(s.id)}
+              className="relative flex min-w-0 flex-col items-start gap-1.5 rounded-xl border bg-card p-3 text-left transition-colors"
+              style={
+                isSel
+                  ? { backgroundColor: `color-mix(in oklab, ${s.color} 12%, var(--card))`, borderColor: s.color }
+                  : { borderColor: "color-mix(in oklab, var(--pop-border) 25%, transparent)" }
+              }
+            >
+              <span
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-[1.5px] border-pop-border text-primary-foreground"
+                style={{ backgroundColor: s.color }}
+              >
+                <Icon className="h-5 w-5" aria-hidden />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-[15px] font-semibold leading-tight text-card-foreground">{s.name}</span>
+                <span className="block text-[13px] leading-snug text-card-foreground/75">{s.blurb}</span>
+              </span>
+              <span
+                className="absolute right-3 top-3 flex h-5 w-5 items-center justify-center rounded border-2"
+                style={isSel ? { borderColor: s.color, backgroundColor: s.color } : EMPTY_BOX}
+              >
+                {isSel && <CheckCircle2 className="h-3.5 w-3.5 text-primary-foreground" strokeWidth={3} aria-hidden />}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="mt-6 flex items-center gap-3">
+        <button
+          type="button"
+          onClick={onBack}
+          className="pop-btn flex items-center gap-1 rounded-full bg-card px-4 py-3 text-[14px] font-semibold text-card-foreground"
+        >
+          <ChevronLeft className="h-4 w-4" /> Back
+        </button>
+        <button
+          type="button"
+          onClick={() => onContinue(inOrder)}
+          disabled={inOrder.length === 0}
+          className="pop-btn flex flex-1 items-center justify-center gap-2 rounded-full bg-primary px-4 py-3 text-[14px] font-bold text-primary-foreground transition-all disabled:opacity-60"
+        >
+          Continue <ArrowRight className="h-4 w-4" />
+        </button>
+      </div>
+      <button
+        type="button"
+        onClick={() => onContinue(AREA_IDS)}
+        className="mt-4 w-full text-center text-[14px] font-semibold text-primary-deep underline hover:no-underline dark:text-foreground"
+      >
+        Not sure? Answer questions about all 8 areas
+      </button>
+    </div>
+  );
+}
+
 /* ---------- Survey ---------- */
 
 function SurveyScreen({
+  areas,
   answers,
   setAnswers,
   onBack,
   onFinish,
 }: {
+  areas: string[];
   answers: Answers;
   setAnswers: (fn: (prev: Answers) => Answers) => void;
   onBack: () => void;
   onFinish: () => void;
 }) {
-  const [sectionIdx, setSectionIdx] = useState(0);
-  const [questionIdx, setQuestionIdx] = useState(0);
+  const [stepIdx, setStepIdx] = useState(0);
 
   useEffect(() => {
     trackEvent("life_survey_start");
   }, []);
 
-
-  const section = SECTIONS[sectionIdx];
-  const question = section.questions[questionIdx];
+  // The list can grow or shrink as they answer (the safety follow-up), so keep the place in range.
+  const steps = useMemo(() => surveySteps(areas, answers), [areas, answers]);
+  const idx = Math.min(stepIdx, steps.length - 1);
+  const { section, question } = steps[idx];
   const Icon = section.icon;
+  const sectionIds = [...new Set(steps.map((st) => st.section.id))];
+  const inSection = steps.filter((st) => st.section.id === section.id);
+  const questionIdx = inSection.findIndex((st) => st.question.id === question.id);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });
-  }, [sectionIdx, questionIdx]);
+  }, [idx]);
 
-  const isLastQuestion =
-    sectionIdx === SECTIONS.length - 1 &&
-    questionIdx === section.questions.length - 1;
-
-  const totalQuestions = SECTIONS.reduce((n, s) => n + s.questions.length, 0);
-  const answeredCount = SECTIONS.slice(0, sectionIdx).reduce(
-    (n, s) => n + s.questions.length,
-    0,
-  ) + questionIdx;
+  const isLastQuestion = idx === steps.length - 1;
+  const totalQuestions = steps.length;
+  const answeredCount = idx;
   const pct = Math.round((answeredCount / totalQuestions) * 100);
 
   const selected = answers[question.id] ?? [];
@@ -751,29 +998,14 @@ function SurveyScreen({
   };
 
   const goBack = () => {
-    if (sectionIdx === 0 && questionIdx === 0) {
-      onBack();
-      return;
-    }
-    if (questionIdx > 0) setQuestionIdx(questionIdx - 1);
-    else if (sectionIdx > 0) {
-      const prev = SECTIONS[sectionIdx - 1];
-      setSectionIdx(sectionIdx - 1);
-      setQuestionIdx(prev.questions.length - 1);
-    }
+    if (idx === 0) return onBack();
+    setStepIdx(idx - 1);
   };
 
   const goNext = () => {
     if (isLastQuestion) return onFinish();
-    if (questionIdx < section.questions.length - 1) setQuestionIdx(questionIdx + 1);
-    else {
-      setSectionIdx(sectionIdx + 1);
-      setQuestionIdx(0);
-    }
+    setStepIdx(idx + 1);
   };
-
-
-
 
   return (
     <div>
@@ -793,7 +1025,7 @@ function SurveyScreen({
           />
         </div>
         <p className="mt-1 text-[11px] text-muted-foreground">
-          Section {sectionIdx + 1} of {SECTIONS.length} · {section.name}
+          Section {sectionIds.indexOf(section.id) + 1} of {sectionIds.length} · {section.name}
         </p>
       </div>
 
@@ -810,7 +1042,7 @@ function SurveyScreen({
           {section.name}
         </span>
         <span className="text-[12px] font-semibold text-card-foreground">
-          · Q{questionIdx + 1} of {section.questions.length}
+          · Q{questionIdx + 1} of {inSection.length}
         </span>
       </div>
 
@@ -862,10 +1094,7 @@ function SurveyScreen({
                 className={`flex h-5 w-5 shrink-0 items-center justify-center border-2 ${
                   question.type === "single" ? "rounded-full" : "rounded"
                 } group-hover:border-primary-foreground`}
-                style={{
-                  borderColor: isSel ? section.color : "var(--border)",
-                  backgroundColor: isSel ? section.color : "transparent",
-                }}
+                style={isSel ? { borderColor: section.color, backgroundColor: section.color } : EMPTY_BOX}
               >
                 {isSel && (
                   <CheckCircle2 className="h-3.5 w-3.5 text-primary-foreground" strokeWidth={3} />
@@ -928,39 +1157,38 @@ function scoreSection(section: Section, answers: Answers): "high" | "moderate" |
 }
 
 function SummaryScreen({
-  answers,
+  areas,
+  answers: allAnswers,
   onRestart,
 }: {
+  areas: string[];
   answers: Answers;
   onRestart: () => void;
 }) {
-  const priorities = answers["su3"] ?? [];
+  const answers = useMemo(() => askedAnswers(areas, allAnswers), [areas, allAnswers]);
+  const priorities = prioritiesFor(areas, answers);
 
+  // Areas with no answers weren't asked about, so they aren't "doing OK": we just don't know.
+  const asked = SECTIONS.filter((s) => s.questions.some((q) => (answers[q.id] ?? []).length > 0));
+  const notPicked = SECTIONS.filter((s) => !asked.includes(s));
 
-  const ranked = useMemo(() => {
-    const order = { high: 0, moderate: 1, stable: 2 } as const;
-    return SECTIONS.map((s) => ({ s, score: scoreSection(s, answers) })).sort(
-      (a, b) => order[a.score] - order[b.score],
-    );
-  }, [answers]);
+  const order = { high: 0, moderate: 1, stable: 2 } as const;
+  const ranked = asked
+    .map((s) => ({ s, score: scoreSection(s, answers) }))
+    .sort((a, b) => order[a.score] - order[b.score]);
 
   return (
     <div>
-      <ol aria-label="Your plan progress" className="mb-6 grid grid-cols-3 gap-2 text-center text-[12px] leading-snug">
+      <ol aria-label="Your plan progress" className="mb-6 grid grid-cols-2 gap-2 text-center text-[12px] leading-snug">
         <li className="border-b-4 border-purple pb-3 text-foreground">
           <CheckCircle2 aria-hidden="true" className="mx-auto mb-1 h-5 w-5 text-purple" />
           <span className="font-semibold">1. Your answers</span>
           <span className="mt-1 block text-muted-foreground">Done</span>
         </li>
         <li aria-current="step" className="border-b-4 border-pink pb-3 text-foreground">
-          <Sparkles aria-hidden="true" className="mx-auto mb-1 h-5 w-5 text-pink" />
-          <span className="font-semibold">2. A few details</span>
+          <FileText aria-hidden="true" className="mx-auto mb-1 h-5 w-5 text-pink" />
+          <span className="font-semibold">2. Your 30-Day Plan</span>
           <span className="mt-1 block text-muted-foreground">Next step</span>
-        </li>
-        <li className="border-b-4 border-border pb-3 text-muted-foreground">
-          <FileText aria-hidden="true" className="mx-auto mb-1 h-5 w-5" />
-          <span className="font-semibold">3. Your 30-Day Plan</span>
-          <span className="mt-1 block">Up next</span>
         </li>
       </ol>
       <div className="mb-6 text-center">
@@ -971,69 +1199,57 @@ function SummaryScreen({
           </span>
         </h1>
         <p className="mt-2 text-[14px] leading-relaxed text-muted-foreground">
-          <strong className="font-semibold text-foreground">Here's what you told us, sorted by what needs help first.</strong> Next, tell us a little more and we'll make your free 30-day plan.
+          <strong className="font-semibold text-foreground">Here's what you told us, sorted by what needs help first.</strong> When you're ready, make your free 30-day plan at the bottom of this page.
         </p>
-        <Button asChild className="pop-btn mt-4 h-auto whitespace-normal rounded-full bg-pink px-5 py-3 font-bold text-primary-foreground hover:bg-orange">
-          <a href="#tailor-plan">Continue to step 2 <ArrowRight className="h-4 w-4" /></a>
-        </Button>
       </div>
 
       <CrisisHelp items={crisisItems(crisisFor(ALL_QUESTIONS, answers))} />
 
-      {priorities.length > 0 && (
-        <div className="pop-card pop-purple mb-5 rounded-2xl bg-plum p-4 text-plum-foreground">
-          <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-plum-foreground/70">
-            What matters most to you
-          </p>
-          <ul className="space-y-1.5">
-            {priorities.map((p) => (
-              <li key={p} className="flex items-start gap-2 text-[14px]">
-                <ArrowRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-plum-foreground/80" />
-                <span>{p}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      <div className="mb-5 space-y-3">
+      {/* One card: what matters most, then each area by how soon it needs help. */}
+      <div className="pop-card pop-purple mb-5 divide-y divide-border rounded-2xl bg-card px-4 text-card-foreground">
+        {priorities.length > 0 && (
+          <div className="py-4">
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-card-foreground/70">
+              What matters most to you
+            </p>
+            <ul className="space-y-1.5">
+              {priorities.map((p) => (
+                <li key={p} className="flex items-start gap-2 text-[15px] font-semibold">
+                  <ArrowRight className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden />
+                  <span>{p}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         {(["high", "moderate", "stable"] as const).map((level) => {
           const items = ranked.filter((r) => r.score === level);
           if (items.length === 0) return null;
           const group =
             level === "high"
-              ? { label: "Needs help now", dot: "bg-destructive", text: "text-card-foreground", bg: "bg-card", border: "pop-pink" }
+              ? { label: "Needs help now", dot: "bg-destructive" }
               : level === "moderate"
-                ? { label: "Needs attention soon", dot: "bg-warning", text: "text-card-foreground", bg: "bg-card", border: "pop-orange" }
-                : { label: "Doing OK for now", dot: "bg-success", text: "text-card-foreground", bg: "bg-card", border: "pop-cyan" };
+                ? { label: "Needs attention soon", dot: "bg-warning" }
+                : { label: "Doing OK for now", dot: "bg-success" };
           return (
-            <div key={level} className={`pop-card ${group.border} rounded-2xl bg-card p-4`}>
+            <div key={level} className="py-4">
               <div className="mb-3 flex items-center gap-2">
                 <span className={`h-2 w-2 rounded-full ${group.dot}`} />
-                <span className={`text-[11px] font-semibold uppercase tracking-wider ${group.text}`}>
-                  {group.label}
-                </span>
-                <span className={`text-[11px] font-semibold ${group.text}`}>
-                  · {items.length}
-                </span>
+                <span className="text-[11px] font-semibold uppercase tracking-wider">{group.label}</span>
+                <span className="text-[11px] font-semibold">· {items.length}</span>
               </div>
               <div className="grid grid-cols-2 gap-x-4 gap-y-2">
                 {items.map(({ s }) => {
                   const Icon = s.icon;
                   return (
-                    <div
-                      key={s.id}
-                      className="flex items-center gap-2"
-                    >
+                    <div key={s.id} className="flex items-center gap-2">
                       <span
                         className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-[1.5px] border-pop-border text-primary-foreground"
                         style={{ backgroundColor: s.color }}
                       >
                         <Icon className="h-3.5 w-3.5" />
                       </span>
-                      <span className={`text-[15px] font-semibold leading-tight ${group.text}`}>
-                        {s.name}
-                      </span>
+                      <span className="text-[15px] font-semibold leading-tight">{s.name}</span>
                     </div>
                   );
                 })}
@@ -1041,11 +1257,18 @@ function SummaryScreen({
             </div>
           );
         })}
+        {notPicked.length > 0 && (
+          <p className="py-3 text-[13px] text-card-foreground/75">
+            <span className="font-semibold text-card-foreground">Areas you didn't pick:</span>{" "}
+            {notPicked.map((s) => s.name).join(", ")}. Your plan won't cover these.
+          </p>
+        )}
       </div>
 
 
       <div className="mb-5">
         <PlanGenerator
+          skipped={notPicked.map((s) => s.id)}
           scores={Object.fromEntries(ranked.map(({ s, score }) => [s.id, score === "high" ? "high" : score === "moderate" ? "moderate" : "stable"]))}
           priorities={priorities}
           answers={answers}
@@ -1066,15 +1289,14 @@ function SummaryScreen({
 
 /* ---------- Plan generator ---------- */
 
-type Transport = "car" | "bus" | "walking" | "none";
-const BENEFIT_OPTIONS = ["SNAP", "HUSKY/Medicaid", "WIC", "Section 8 or a housing voucher", "Care 4 Kids (child care)", "TFA (cash assistance)"];
-
 function PlanGenerator({
   scores,
   priorities,
   answers,
+  skipped,
 }: {
   scores: Record<string, "high" | "moderate" | "stable">;
+  skipped: string[];
   priorities: string[];
   answers: Answers;
 }) {
@@ -1082,14 +1304,7 @@ function PlanGenerator({
   const nav = useNavigate();
   const genFn = useServerFn(generateStabilizationPlan);
 
-  const [adults, setAdults] = useState(1);
-  const [children, setChildren] = useState(0);
-  const [hours, setHours] = useState(5);
-  const [transport, setTransport] = useState<Transport>("bus");
-  const [language, setLanguage] = useState("en");
-  const [benefits, setBenefits] = useState<string[]>([]);
   const [worry, setWorry] = useState("");
-  const [county, setCounty] = useState("Hartford");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -1098,32 +1313,19 @@ function PlanGenerator({
   const worryNeedsSupport = mentionsSelfHarm(worry);
   const crisis: CrisisId[] = [...crisisFor(ALL_QUESTIONS, answers), ...(worryNeedsSupport ? (["support"] as const) : [])];
 
-  const toggleBenefit = (b: string) => {
-    setBenefits((prev) => (prev.includes(b) ? prev.filter((x) => x !== b) : [...prev, b]));
-  };
-
   const handleGenerate = async () => {
     setBusy(true);
     setError(null);
     try {
       const result = await genFn({
         data: {
-          survey: { scores, priorities },
+          survey: { scores, priorities, skipped },
           // What they picked, by question, so the plan can match specific needs.
           answers: ALL_QUESTIONS
             .filter((q) => (answers[q.id] ?? []).length > 0)
             .map((q) => ({ question: q.text, answers: answers[q.id] })),
           crisis: [...new Set(crisis)],
-          followup: {
-            adults,
-            children,
-            hoursPerWeek: hours,
-            transport,
-            language,
-            benefits,
-            worry,
-            county,
-          },
+          followup: { ...aboutYou(answers), worry },
         },
       });
       clearSurveyAnswers(); // the plan has what they need now
@@ -1138,64 +1340,13 @@ function PlanGenerator({
   return (
     <div id="tailor-plan" className="pop-card pop-cyan mb-5 scroll-mt-20 rounded-2xl bg-card p-5">
       <h2 className="font-display text-[18px] leading-tight text-card-foreground">
-        Step 2: A few details for your plan
+        Step 2: Make your plan
       </h2>
       <p className="mt-1 text-[13px] leading-relaxed text-card-foreground/70">
-        This helps us pick steps and Hartford programs that fit your life. No sign-in needed.
+        No sign-in needed.
       </p>
 
       <div className="mt-4 space-y-4">
-        <div className="grid grid-cols-2 grid-rows-[auto_auto] gap-x-3">
-          <NumberField label="Adults in household" value={adults} setValue={setAdults} min={1} max={10} />
-          <NumberField label="Children in household" value={children} setValue={setChildren} min={0} max={10} />
-        </div>
-
-        <div>
-          <Label>County in CT</Label>
-          <select value={county} onChange={(e) => setCounty(e.target.value)} className="input">
-            {["Hartford", "New Haven", "Fairfield", "New London", "Litchfield", "Middlesex", "Tolland", "Windham"].map((c) => (
-              <option key={c} value={c}>{c}</option>
-            ))}
-          </select>
-        </div>
-
-        <div>
-          <Label>Hours a week you can give this plan: {hours}</Label>
-          <input type="range" min={1} max={15} value={hours} onChange={(e) => setHours(Number(e.target.value))} className="w-full accent-primary" />
-        </div>
-
-        <div>
-          <Label>How you get around</Label>
-          <div className="grid grid-cols-2 gap-2">
-            {(["car", "bus", "walking", "none"] as Transport[]).map((t) => (
-              <button key={t} type="button" onClick={() => setTransport(t)}
-                className={`rounded-lg border px-3 py-2 text-[13px] font-medium capitalize ${transport === t ? "border-foreground bg-foreground font-semibold text-background" : "border-border bg-secondary text-secondary-foreground"}`}>
-                {t === "none" ? "no reliable ride" : t}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div>
-          <Label>Preferred language</Label>
-          <select value={language} onChange={(e) => setLanguage(e.target.value)} className="input">
-            <option value="en">English</option>
-            <option value="es">Spanish</option>
-          </select>
-        </div>
-
-        <div>
-          <Label>Benefits you're already getting (optional)</Label>
-          <div className="flex flex-wrap gap-2">
-            {BENEFIT_OPTIONS.map((b) => (
-              <button key={b} type="button" onClick={() => toggleBenefit(b)}
-                className={`rounded-full border px-3 py-1.5 text-[12px] font-medium ${benefits.includes(b) ? "border-foreground bg-foreground font-semibold text-background" : "border-border bg-secondary text-secondary-foreground"}`}>
-                {b}
-              </button>
-            ))}
-          </div>
-        </div>
-
         <div>
           <Label>What worries you most right now? (optional)</Label>
           <textarea value={worry} onChange={(e) => setWorry(e.target.value)} rows={2} maxLength={280}
@@ -1215,8 +1366,8 @@ function PlanGenerator({
         )}
 
         <Button onClick={handleGenerate} disabled={busy}
-          className="pop-btn flex h-auto w-full items-center justify-center gap-2 whitespace-normal rounded-full bg-pink px-5 py-3 text-[14px] font-bold text-primary-foreground hover:bg-orange transition-transform active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-60">
-          {busy ? "Building your plan…" : (<><Sparkles className="h-4 w-4" /> Make my 30-day plan</>)}
+          className="pop-btn flex h-auto w-full items-center justify-center gap-2 whitespace-normal rounded-full bg-pink px-5 py-4 font-display text-[18px] font-bold text-primary-foreground hover:bg-orange transition-transform active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-60">
+          {busy ? "Building your plan…" : (<><Sparkles className="h-5 w-5" /> Make my 30-day plan</>)}
         </Button>
         <p className="text-center text-[12px] text-card-foreground/70">
           Your plan is made by AI, then it's yours to use.
@@ -1229,17 +1380,4 @@ function PlanGenerator({
 
 function Label({ children }: { children: React.ReactNode }) {
   return <label className="mb-1.5 block text-[12px] font-semibold uppercase tracking-wide text-card-foreground/70">{children}</label>;
-}
-
-function NumberField({ label, value, setValue, min, max }: { label: string; value: number; setValue: (n: number) => void; min: number; max: number }) {
-  return (
-    <div className="row-span-2 grid min-w-0 grid-rows-subgrid">
-      <Label>{label}</Label>
-      <div className="flex items-center gap-2">
-        <button type="button" aria-label={`Decrease ${label}`} onClick={() => setValue(Math.max(min, value - 1))} className="flex min-h-11 min-w-11 items-center justify-center rounded-md border border-border bg-secondary text-base leading-none text-secondary-foreground hover:bg-secondary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">−</button>
-        <span className="flex-1 text-center text-[15px] font-semibold text-card-foreground" aria-live="polite">{value}</span>
-        <button type="button" aria-label={`Increase ${label}`} onClick={() => setValue(Math.min(max, value + 1))} className="flex min-h-11 min-w-11 items-center justify-center rounded-md border border-border bg-secondary text-base leading-none text-secondary-foreground hover:bg-secondary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">+</button>
-      </div>
-    </div>
-  );
 }

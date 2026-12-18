@@ -64,18 +64,22 @@
   --color-plum: var(--plum);
   --color-plum-foreground: var(--plum-foreground);
   --color-pop-border: var(--pop-border);
-  --font-display: "Poppins", system-ui, sans-serif;
-  --font-sans: "Poppins", system-ui, sans-serif;
-  --font-script: "Pacifico", cursive;
+  /* Matches the Wake Up Wednesday site: Inter for headings, DM Sans for text */
+  --font-display: "Inter", system-ui, sans-serif;
+  --font-sans: "DM Sans", system-ui, sans-serif;
+  --font-script: "Inter", system-ui, sans-serif;
 }
 
 :root {
-  --radius: 1rem;
+  /* Squarer corners, like the Wake Up Wednesday site */
+  --radius: 0.25rem;
 
   /* Warm cream background, deep ink foreground */
-  --background: #FFFDF9;
+  /* Ivory, the same as the Wake Up Wednesday site */
+  --background: #F7F6F3;
   --foreground: #241A33;
-  --pink: #EC4899;
+  /* Pink, purple and blue match the Wake Up Wednesday site */
+  --pink: #E7197B;
   /* Darker pink for links on white and cream cards, in light and dark mode */
   --pink-deep: #BE185D;
   /* Dark grey for secondary text on white and cream cards, in light and dark mode */
@@ -91,9 +95,9 @@
   --popover-foreground: oklch(0.22 0.04 260);
 
   /* Brand purple — civic, bold (from "WEDNESDAY") */
-  --primary: #7C3AED;
+  --primary: #721B9E;
   /* Deeper purple for icons on cream/white card surfaces */
-  --primary-deep: #4C1D95;
+  --primary-deep: #4E1270;
   --primary-foreground: oklch(0.985 0.012 85);
 
   /* Soft warm sand */
@@ -104,14 +108,12 @@
   --muted-foreground: oklch(0.48 0.05 290);
 
   /* Sky blue accent (from "UP" arrow) */
-  --accent: #0EA5E9;
+  --accent: #24A7DF;
   --accent-foreground: #FFFFFF;
 
   /* Brand orange (from "Wake") — replaces gold token */
   --gold: #EB7530;
   --gold-foreground: oklch(0.22 0.04 290);
-  /* Primary button fills use the same brand orange */
-  --btn-orange: #EB7530;
 
   --success: oklch(0.62 0.12 155);
   --success-foreground: oklch(0.985 0 0);
@@ -122,7 +124,7 @@
 
   --border: oklch(0.9 0.02 80);
   --input: oklch(0.9 0.02 80);
-  --ring: #7C3AED;
+  --ring: #721B9E;
 
   /* Step rows: warm tan surface on the white card — darker for visible contrast */
   --step-surface: oklch(0.92 0.05 75);
@@ -163,8 +165,6 @@
   /* Brand orange — for the gold token */
   --gold: oklch(0.689 0.166 47.3);
   --gold-foreground: oklch(0.17 0.06 295);
-  /* Primary button fills use the same brand orange */
-  --btn-orange: oklch(0.689 0.166 47.3);
   --success: oklch(0.72 0.16 155);
   --success-foreground: oklch(0.17 0.06 295);
   --warning: oklch(0.78 0.17 70);
@@ -194,11 +194,8 @@
 }
 
 @layer utilities {
-  .bg-grain {
-    background-image:
-      radial-gradient(circle at 1px 1px, oklch(0.22 0.04 260 / 0.04) 1px, transparent 0);
-    background-size: 14px 14px;
-  }
+  /* Dot texture turned off for a plain page, like the Wake Up Wednesday site */
+  .bg-grain { background-image: none; }
   .shadow-soft {
     box-shadow: 0 1px 2px oklch(0.22 0.04 260 / 0.04),
                 0 8px 24px -8px oklch(0.22 0.04 260 / 0.08);
@@ -228,10 +225,6 @@
   .pop-purple { --pop-shadow: var(--primary); }
   .pop-btn { border: 1.5px solid var(--pop-border); box-shadow: 3px 3px 0 0 var(--pop-border); transition: transform .15s, box-shadow .15s; }
   .pop-btn:hover { transform: translate(-1px,-1px); box-shadow: 5px 5px 0 0 var(--pop-border); }
-  /* PREVIEW SWITCH: primary buttons in brand orange instead of pink.
-     Delete these two rules to go back to pink. */
-  .pop-btn.bg-pink { background-color: var(--btn-orange); }
-  .pop-btn.bg-pink:hover { background-color: color-mix(in oklab, var(--btn-orange) 85%, var(--pop-border)); }
   /* Primary starting-point cards: heaviest border + colored offset shadow, lifts on hover */
   .pillar-card {
     border: 2px solid var(--pop-border);
@@ -247,10 +240,25 @@
   }
   .tool-card:hover { border-color: var(--pop-border); }
   .tool-card:active { transform: translate(1px,1px); }
-  /* Lighter opaque popup backgrounds */
-  .bg-gold-popup { background-color: oklch(0.83 0.13 47); }
-  .bg-primary-popup { background-color: oklch(0.48 0.16 300); }
-  .bg-accent-popup { background-color: oklch(0.80 0.11 230); }
+}
+
+/* Wake Up Wednesday look: flat, square buttons and cards with thin lines.
+   Buttons: purple for actions, white with an outline for secondary ones.
+   Cards: thin border with a colored line on top instead of an offset shadow. */
+@layer utilities {
+  .pop-btn { border-radius: 0.125rem; border: 1.5px solid transparent; box-shadow: none; transition: background-color .15s; }
+  .pop-btn:hover { transform: none; box-shadow: none; }
+  .pop-btn.bg-pink { background-color: var(--primary); }
+  .pop-btn.bg-pink:hover { background-color: var(--primary-deep); }
+  .pop-btn.bg-card { border-color: var(--pop-border); }
+  .dark .pop-btn.bg-card { border-color: var(--card); }
+  .pop-card { border: 1px solid var(--border); border-top: 3px solid var(--pop-shadow, var(--accent)); box-shadow: none; }
+  .pop-card.rounded-full { border: none; }
+  .pillar-card { border: none; box-shadow: none; }
+  /* No script font, like the Wake Up Wednesday site: accent words in the same bold capitals as headings */
+  .font-script { font-family: var(--font-display); font-weight: 800; text-transform: uppercase !important; letter-spacing: -0.01em; }
+  .pillar-card:hover { transform: none; box-shadow: none; filter: brightness(0.93); }
+  .pillar-card:active { transform: none; box-shadow: none; }
 }
 
 @media print {

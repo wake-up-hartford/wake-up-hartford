@@ -40,42 +40,48 @@ export function WeekCard({
 
   return (
     <div className="rounded-2xl border border-border bg-card p-5 shadow-soft">
-      <button
-        type="button"
-        onClick={() => onToggleCollapse(week)}
-        className="mb-3 flex w-full flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-left"
-      >
-        <div className="flex items-center gap-2">
-          <h2 className="font-display text-xl text-card-foreground">Week {week}</h2>
-          {dueDate && (
-            <button
-              type="button"
-              onClick={(e) => { e.stopPropagation(); onStartEdit(week); }}
-              aria-label={`Edit due date for week ${week}`}
-              className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold transition ${
-                isCustom
-                  ? "bg-accent/15 text-card-foreground hover:bg-accent/25"
-                  : "bg-pink/15 text-card-foreground hover:bg-pink/25"
-              }`}
-            >
-              <Calendar className="h-3 w-3" />
-              Due {dueDate.toLocaleDateString("en-US", { month: "short", day: "numeric" })}
-            </button>
-          )}
-          {weekTotal > 0 && (
-            <span className="text-[11px] font-semibold text-card-foreground/75">
-              {weekDone}/{weekTotal} done
-            </span>
-          )}
-        </div>
-        <div className="flex items-center gap-2">
-          {focus && <span className="font-display text-[17px] leading-tight text-card-foreground">{focus}</span>}
-          <span className="text-[12px] font-medium text-card-foreground/75">
-            {isCollapsed ? "Show" : "Hide"}
+      {/* Two separate buttons: the heading shows or hides the week, and the
+          due date chip below it edits the date. A button inside a button
+          confuses screen readers and isn't valid HTML. */}
+      <h2 className="mb-1">
+        <button
+          type="button"
+          onClick={() => onToggleCollapse(week)}
+          aria-expanded={!isCollapsed}
+          className="flex w-full flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-left"
+        >
+          <span className="flex items-center gap-2">
+            <span className="font-display text-xl text-card-foreground">Week {week}</span>
+            {weekTotal > 0 && (
+              <span className="text-[11px] font-semibold text-card-foreground/75">
+                {weekDone}/{weekTotal} done
+              </span>
+            )}
           </span>
-          <ChevronDown className={`h-4 w-4 shrink-0 text-card-foreground/75 transition-transform ${isCollapsed ? "-rotate-90" : ""}`} />
-        </div>
-      </button>
+          <span className="flex items-center gap-2">
+            {focus && <span className="font-display text-[17px] font-normal leading-tight text-card-foreground">{focus}</span>}
+            <span className="text-[12px] font-medium text-card-foreground/75">
+              {isCollapsed ? "Show" : "Hide"}
+            </span>
+            <ChevronDown className={`h-4 w-4 shrink-0 text-card-foreground/75 transition-transform ${isCollapsed ? "-rotate-90" : ""}`} aria-hidden />
+          </span>
+        </button>
+      </h2>
+      {dueDate && (
+        <button
+          type="button"
+          onClick={() => onStartEdit(week)}
+          aria-label={`Edit due date for week ${week}`}
+          className={`mb-3 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold transition ${
+            isCustom
+              ? "bg-accent/15 text-card-foreground hover:bg-accent/25"
+              : "bg-pink/15 text-card-foreground hover:bg-pink/25"
+          }`}
+        >
+          <Calendar className="h-3 w-3" aria-hidden />
+          Due {dueDate.toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+        </button>
+      )}
       {isEditing && (
         <DueDateEditor
           week={week}

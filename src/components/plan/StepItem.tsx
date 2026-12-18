@@ -1,4 +1,5 @@
-import { CheckCircle2, Circle, ExternalLink, Phone } from "lucide-react";
+import { CheckCircle2, Circle, Phone } from "lucide-react";
+import { NewPageIcon } from "@/components/NewPageIcon";
 import { getResource } from "@/lib/ct-resources";
 import { fireConfetti } from "@/lib/confetti";
 import type { PlanResource, StepRow } from "@/lib/plan-types";
@@ -68,17 +69,17 @@ export function StepItem({ step, onToggle }: Props) {
           <div className="mt-2 flex flex-wrap gap-3 text-[12px]">
             {r.phone && (
               <a href={`tel:${r.phone.replace(/[^\d]/g, "")}`} className="inline-flex items-center gap-1 font-semibold text-pink-deep">
-                <Phone className="h-3.5 w-3.5" /> {r.phone}
+                <Phone className="h-3.5 w-3.5" aria-hidden /> Call {r.phone}
               </a>
             )}
             {r.website && (
               <a href={r.website} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-primary-deep">
-                <ExternalLink className="h-3.5 w-3.5" /> Website
+                Visit their website <NewPageIcon />
               </a>
             )}
             {r.detailsUrl && (
               <a href={r.detailsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-primary-deep">
-                <ExternalLink className="h-3.5 w-3.5" /> Details on Hartford Navigator
+                Details on Hartford Navigator <NewPageIcon />
               </a>
             )}
           </div>

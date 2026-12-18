@@ -9,10 +9,11 @@ import {
   Vote,
   MessageSquareWarning,
   ArrowRight,
-  ExternalLink,
+  Mail,
 } from "lucide-react";
 import { useMemo, type ComponentType } from "react";
 import { BackLink } from "@/components/BackLink";
+import { SiteLink } from "@/components/LinkButtons";
 import { AppShell } from "@/components/AppShell";
 import { ScriptWord } from "@/components/ScriptWord";
 import { buildNeighborhoodIndicators } from "@/lib/neighborhood-indicators";
@@ -135,26 +136,29 @@ function ActionsPage() {
         title="VOTE!"
         body="Turnout in neighborhoods like this one shapes whether the city listens. Two minutes on the CT Secretary of State site."
         cta={
-          <div className="flex flex-wrap gap-2">
-            <a
-              href="https://voterregistration.ct.gov/OLVR/welcome.do"
-              target="_blank"
-              rel="noreferrer"
-              className={primaryBtn}
-            >
-              Register to Vote <ExternalLink className="h-4 w-4" />
-            </a>
-            <a
-              href="https://portaldir.ct.gov/sots/LookUp.aspx"
-              target="_blank"
-              rel="noreferrer"
-              className={secondaryBtn}
-            >
-              Check Registration <ExternalLink className="h-4 w-4" />
-            </a>
+          <div className="flex flex-col items-start gap-2 text-sm">
+            <SiteLink href="https://voterregistration.ct.gov/OLVR/welcome.do">Register to vote</SiteLink>
+            <SiteLink href="https://portaldir.ct.gov/sots/LookUp.aspx">Check your registration</SiteLink>
           </div>
         }
       />
+
+      <div className="pop-card pop-orange mb-4 overflow-hidden rounded-2xl bg-card p-5 text-card-foreground">
+        <div className="flex items-start gap-3">
+          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gold text-gold-foreground">
+            <Vote className="h-5 w-5" />
+          </div>
+          <div className="flex-1">
+            <h3 className="font-display text-xl leading-tight">Learn who your State Legislator is</h3>
+            <p className="mt-1 text-sm text-card-foreground/80">
+              Your State Rep and State Senator can help with housing, utilities, benefits, and neighborhood issues. Find their contact information and reach out.
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <SiteLink href="https://www.cga.ct.gov/asp/menu/cgafindleg.asp" className="text-sm">Find your legislator</SiteLink>
+            </div>
+          </div>
+        </div>
+      </div>
 
       <ActionCard
         icon={MessageSquareWarning}
@@ -171,34 +175,10 @@ function ActionsPage() {
             )}`}
             className={secondaryBtn}
           >
-            Email us feedback <ArrowRight className="h-4 w-4" />
+            <Mail className="h-4 w-4" aria-hidden /> Email us feedback
           </a>
         }
       />
-
-      <div className="pop-card pop-orange mt-8 overflow-hidden rounded-2xl bg-card p-5 text-card-foreground">
-        <div className="flex items-start gap-3">
-          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gold text-gold-foreground">
-            <Vote className="h-5 w-5" />
-          </div>
-          <div className="flex-1">
-            <h3 className="font-display text-xl leading-tight">Learn who your State Legislator is</h3>
-            <p className="mt-1 text-sm text-card-foreground/80">
-              Your State Rep and State Senator can help with housing, utilities, benefits, and neighborhood issues. Find their contact information and reach out.
-            </p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <a
-                href="https://www.cga.ct.gov/asp/menu/cgafindleg.asp"
-                target="_blank"
-                rel="noreferrer"
-                className={primaryBtn}
-              >
-                Find your legislator <ExternalLink className="h-4 w-4" />
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
     </AppShell>
   );
 }

@@ -9,12 +9,14 @@ A civic housing-conditions app for NAACP Greater Hartford. Hartford residents us
 
 ## Brand
 
-- Fonts: Newsreader for headlines, DM Sans for body text, JetBrains Mono for data values.
-- Colors:
-  - Navy `#131929`
-  - Gold `#FBBC33`
-  - Purple `#782897`
-  - Blue `#33b4f3`
+- The look follows the Wake Up Wednesday site (redesigned December 2026): flat, square buttons and cards, dark header bands with a small gold label, ivory pages.
+- Fonts: Inter (extra-bold capitals) for headings, DM Sans for body text. No script font.
+- Colors (set in `src/styles.css`):
+  - Purple `#721B9E` (action buttons)
+  - Pink `#E7197B`
+  - Gold `#FFBD2E` (labels on dark bands; dark text on gold buttons)
+  - Blue `#24A7DF`
+  - Ivory `#F7F6F3` page background, near-black `#101010` header bands
 
 ## Data
 
@@ -33,7 +35,8 @@ A civic housing-conditions app for NAACP Greater Hartford. Hartford residents us
   - To build that link, `src/lib/ctdata-ownership.functions.ts` checks the Explorer's street list (`explorer.ctdata.org/api/street`) on each lookup, because it lists many buildings under a range ("256-258 MATHER ST"). It tries the address, then the building's main address in `hartford_parcels`. With no match or no answer, the link opens the street.
   - That street list isn't an official API. CTData was asked in December 2026 whether this use is okay and whether the address will stay the same. It seems to limit requests that come too fast, so pause between them in tests.
 - Resource listings come from Hartford Navigator (hfdnavigator.com), copied weekly into `navigator_resources` by `.github/workflows/import-navigator-resources.yml` (running `scripts/import-navigator-resources.ts`, which needs `NAVIGATOR_FEED_TOKEN`). The tables are server-only; read them through `src/lib/navigator-resources.ts`. Everything else comes from a short fixed list in `src/data/fixed-resources.ts` (statewide hotlines, Access Health CT, lawyer referral, Hartford 311, the voter lookup, the NAACP), which plans and Find Help both use. Don't add resources there that Navigator lists. Plan steps store Navigator listings as `nav:<id>` and fixed ones by their id; `src/data/ct-resources.json` is kept only so plans made before December 2026 still show their resources. Once the newest import's `feed_expires_at` passes, stop showing listing details and link to hfdnavigator.com. Wherever listings appear, show "Resource information from Hartford Navigator" linked to the site, and a "Details on Hartford Navigator" link on each listing.
-- Crisis help (911, CT Safe Connect, 211, 988) is written by us in `src/lib/crisis-help.ts`, never left to the AI. Survey answers that need it are marked `crisis` in `src/routes/life.tsx`; if you reword an answer, update its mark too.
+- Crisis help (911, CT Safe Connect, 211, 988) is written by us in `src/lib/crisis-help.ts`, never left to the AI. Survey answers that need it are marked `crisis` in `src/routes/life.tsx`; if you reword an answer, update its mark too. People pick the areas they need help with first and are asked only about those, but `ALWAYS_ASKED` in that file (the safety question and two support questions) is asked of everyone so crisis help can't be skipped. Keep a crisis question there if you change it.
+- Shelters take new guests through 2-1-1. Find Help labels the ones whose Navigator listing says "2-1-1 referral only" under how to apply. The warming center note (`src/lib/shelter-intake.ts`) is for winter 2026-27 and stops after April 1, 2027; update it each fall.
 
 ## Stack
 
