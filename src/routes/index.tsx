@@ -1,4 +1,5 @@
 import { NewPageIcon } from "@/components/NewPageIcon";
+import headerPhoto from "@/assets/photos/header-landing.webp";
 import { SiteFooter } from "@/components/SiteFooter";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { siteUrl } from "@/lib/site";
@@ -63,8 +64,11 @@ function Landing() {
 
   return (
     <main className="min-h-dvh bg-background text-foreground">
-      <div className="w-full px-4 pt-4 text-center">
-        <span className="text-xs font-semibold uppercase tracking-wider text-plum dark:text-foreground">
+      {/* Dark header with a dimmed black-and-white photo, like the Wake Up Wednesday site */}
+      <section className="relative isolate overflow-hidden bg-[#101010] pb-8 text-white">
+      <img src={headerPhoto} alt="" aria-hidden className="absolute inset-0 -z-10 h-full w-full object-cover opacity-30 grayscale" />
+      <div className="w-full px-4 pt-5 text-center">
+        <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#FFBD2E]">
           Greater Hartford NAACP presents
         </span>
       </div>
@@ -73,18 +77,19 @@ function Landing() {
         alt="Wake Up Hartford"
         className="block w-full h-auto sm:max-w-md sm:mx-auto md:max-w-lg lg:max-w-xl"
       />
-      <p className="mx-auto max-w-md px-6 pb-0 text-center text-sm font-medium text-foreground/80 sm:max-w-lg whitespace-pre-line sm:text-base">
+      <p className="mx-auto max-w-md px-6 pb-0 text-center text-sm font-medium text-white/85 sm:max-w-lg whitespace-pre-line sm:text-base">
         Learn facts about your neighborhood and your home and&nbsp;get the tools to stabilize your life.
       </p>
       <h2 className="mx-auto my-4 max-w-lg px-6 text-center font-display text-2xl font-extrabold uppercase leading-tight sm:text-3xl">
         <span className="text-accent">See it.</span>{" "}
         <span className="text-pink">Name it.</span>{" "}
-        <span className="font-script normal-case text-gold">Fix</span>{" "}
-        <span className="text-primary">it.</span>
+        <span className="font-script normal-case text-[#FFBD2E]">Fix</span>{" "}
+        <span className="text-[#FFBD2E]">it.</span>
       </h2>
-      <p className="mx-auto max-w-md px-6 text-center text-sm font-medium text-foreground/80 sm:max-w-lg sm:text-base">
+      <p className="mx-auto max-w-md px-6 text-center text-sm font-medium text-white/85 sm:max-w-lg sm:text-base">
         <em>This site will guide you through ACTIONS to improve...</em>
       </p>
+      </section>
 
 
       {/* Triangle of pillar circles */}
@@ -135,7 +140,7 @@ function Landing() {
         </div>
         <Link
           to="/dashboard"
-          className="pop-btn mt-8 inline-flex items-center gap-2 rounded-full bg-pink px-6 py-3 text-sm font-bold uppercase tracking-wide text-plum-foreground"
+          className="pop-btn mt-8 inline-flex items-center gap-2 rounded-full bg-[#FFBD2E] px-6 py-3 text-sm font-bold uppercase tracking-wide text-[#171717] hover:opacity-90"
         >
           Click to get started →
         </Link>

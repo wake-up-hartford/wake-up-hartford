@@ -1,4 +1,6 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
+import headerPhoto from "@/assets/photos/header-home.webp";
+import { DarkHeader } from "@/components/DarkHeader";
 import { siteUrl } from "@/lib/site";
 
 import { AlertTriangle, Triangle, FileWarning, Phone, ChevronDown, Search, MapPin, ArrowRight, Megaphone, Building2, Mail, Briefcase, Loader2 } from "lucide-react";
@@ -204,6 +206,7 @@ function HomePage() {
 
       {!active && (
         <>
+          <DarkHeader label="Your home" photo={headerPhoto}>
           <h1 className="font-display text-3xl font-extrabold uppercase leading-none tracking-tight sm:text-4xl">
             Look Up Any Hartford
             <span className="block font-script text-4xl normal-case leading-none text-pink sm:text-5xl">
@@ -213,6 +216,7 @@ function HomePage() {
           <p className="mt-3 text-[13px] leading-snug text-foreground/80">
             See any Hartford building's code violations, 311 complaints and owner. Then print the report or write to the landlord.
           </p>
+          </DarkHeader>
 
 
           <Card className="pop-orange mb-5 mt-6">

@@ -26,7 +26,7 @@ export function CallButton({ number, children }: { number: string; children?: Re
   return (
     <a
       href={`tel:${number.replace(/\D/g, "")}`}
-      className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border-2 border-pink-deep bg-card px-4 py-1.5 text-sm font-bold text-pink-deep hover:bg-pink/10"
+      className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-sm border-2 border-pink-deep bg-card px-4 py-1.5 text-sm font-bold text-pink-deep hover:bg-pink/10"
     >
       <Phone className="h-4 w-4" aria-hidden />
       {children ?? `Call ${number}`}

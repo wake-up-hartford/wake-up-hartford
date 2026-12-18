@@ -1,4 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import headerPhoto from "@/assets/photos/header-dashboard.webp";
+import { DarkHeader } from "@/components/DarkHeader";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { Building2, Trees, HeartHandshake, ChevronRight, Phone, LifeBuoy } from "lucide-react";
@@ -59,7 +61,9 @@ function DashboardPage() {
 
   return (
     <AppShell>
-      <h1 className="mt-2 font-display text-4xl font-extrabold uppercase leading-none tracking-tight">
+      <div className="-mt-6">
+      <DarkHeader label="Start here" photo={headerPhoto}>
+      <h1 className="font-display text-4xl font-extrabold uppercase leading-none tracking-tight">
         {user ? "Welcome back," : "Welcome,"}
         <span className="block font-script text-5xl normal-case leading-none text-pink">
           <span className="relative inline-block">
@@ -70,11 +74,13 @@ function DashboardPage() {
           </span>
         </span>
       </h1>
-      <p className="mt-3 text-[15px] text-muted-foreground">
-        <strong className="font-semibold text-foreground">Poverty by ZIP code isn't an accident. It was built, and it can be changed.</strong> Start with your home, your block or your life. Each one shows what you're up against and what you can do about it.
+      <p className="mt-3 text-[15px]">
+        <strong className="font-semibold">Poverty by ZIP code isn't an accident. It was built, and it can be changed.</strong> Start with your home, your block or your life. Each one shows what you're up against and what you can do about it.
       </p>
+      </DarkHeader>
+      </div>
 
-      <p className="mb-2 mt-4 text-[14px] font-semibold text-foreground/85">Tap one to get started:</p>
+      <p className="mb-3 mt-6 font-display text-[20px] font-extrabold leading-tight text-foreground">Tap one to get started:</p>
       <div className="grid grid-cols-3 gap-2.5">
         <PillarCard
           num="01" to={latest ? undefined : "/life"} planId={latest?.id}
@@ -89,11 +95,11 @@ function DashboardPage() {
 
       <div className="relative left-1/2 mt-10 flex w-screen -translate-x-1/2 justify-center bg-plum px-4 py-4">
         {!user ? (
-          <Link to="/auth" className="pop-btn inline-flex items-center justify-center rounded-full bg-pink px-8 py-3 text-[14px] font-bold text-primary-foreground hover:opacity-90">
+          <Link to="/auth" className="pop-btn inline-flex items-center justify-center rounded-full bg-[#FFBD2E] px-8 py-3 text-[14px] font-bold text-[#171717] hover:opacity-90">
             Register to stay in touch
           </Link>
         ) : (
-          <Link to="/profile" className="pop-btn inline-flex items-center justify-center rounded-full bg-pink px-8 py-3 text-[14px] font-bold text-primary-foreground hover:opacity-90">
+          <Link to="/profile" className="pop-btn inline-flex items-center justify-center rounded-full bg-[#FFBD2E] px-8 py-3 text-[14px] font-bold text-[#171717] hover:opacity-90">
             See Your Profile
           </Link>
         )}
