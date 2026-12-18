@@ -89,7 +89,7 @@ function ActionsPage() {
         body="A few questions turn YOUR top concerns into a personal plan — housing, income, food, health."
         cta={
           <Link to="/life" className={primaryBtn}>
-            Begin survey <ArrowRight className="h-4 w-4" />
+            Start My Plan <ArrowRight className="h-4 w-4" />
           </Link>
         }
       />
@@ -151,10 +151,11 @@ function ActionsPage() {
           <div className="flex-1">
             <h3 className="font-display text-xl leading-tight">Learn who your State Legislator is</h3>
             <p className="mt-1 text-sm text-card-foreground/80">
-              Your State Rep and State Senator can help with housing, utilities, benefits, and neighborhood issues. Find their contact information and reach out.
+              Your State Rep and State Senator can help with housing, utilities, benefits, and neighborhood issues. Find their contact information and reach out. Hartford's City Council members are elected citywide, so every one of them represents you too.
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
               <SiteLink href="https://www.cga.ct.gov/asp/menu/cgafindleg.asp" className="text-sm">Find your legislator</SiteLink>
+              <SiteLink href="https://hartford.civicweb.net/portal/members.aspx?id=10" className="text-sm">See council members</SiteLink>
             </div>
           </div>
         </div>
