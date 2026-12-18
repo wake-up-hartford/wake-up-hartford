@@ -833,6 +833,14 @@ function IntroScreen({ onBegin }: { onBegin: () => void }) {
 
 /* ---------- Area picker ---------- */
 
+// Empty check boxes and circles: a darker edge and a soft inner shadow, so
+// people can see there's something to tap before they pick it.
+const EMPTY_BOX = {
+  borderColor: "color-mix(in oklab, var(--card-foreground) 38%, transparent)",
+  backgroundColor: "var(--card)",
+  boxShadow: "inset 0 1px 2px rgb(0 0 0 / 0.15)",
+};
+
 function AreasScreen({
   initial,
   onBack,
@@ -861,7 +869,7 @@ function AreasScreen({
         Pick all that apply. We'll only ask about those, plus a few short questions about safety and support that we ask everyone.
       </p>
 
-      <div className="mt-5 space-y-2">
+      <div className="mt-5 grid grid-cols-2 gap-2">
         {SECTIONS.map((s) => {
           const Icon = s.icon;
           const isSel = picked.includes(s.id);
@@ -872,7 +880,7 @@ function AreasScreen({
               role="checkbox"
               aria-checked={isSel}
               onClick={() => toggle(s.id)}
-              className="flex w-full items-center gap-3 rounded-xl border bg-card px-3.5 py-3 text-left transition-colors"
+              className="relative flex min-w-0 flex-col items-start gap-1.5 rounded-xl border bg-card p-3 text-left transition-colors"
               style={
                 isSel
                   ? { backgroundColor: `color-mix(in oklab, ${s.color} 12%, var(--card))`, borderColor: s.color }
@@ -885,13 +893,13 @@ function AreasScreen({
               >
                 <Icon className="h-5 w-5" aria-hidden />
               </span>
-              <span className="min-w-0 flex-1">
+              <span className="min-w-0">
                 <span className="block text-[15px] font-semibold leading-tight text-card-foreground">{s.name}</span>
                 <span className="block text-[13px] leading-snug text-card-foreground/75">{s.blurb}</span>
               </span>
               <span
-                className="flex h-5 w-5 shrink-0 items-center justify-center rounded border-2"
-                style={{ borderColor: isSel ? s.color : "var(--border)", backgroundColor: isSel ? s.color : "transparent" }}
+                className="absolute right-3 top-3 flex h-5 w-5 items-center justify-center rounded border-2"
+                style={isSel ? { borderColor: s.color, backgroundColor: s.color } : EMPTY_BOX}
               >
                 {isSel && <CheckCircle2 className="h-3.5 w-3.5 text-primary-foreground" strokeWidth={3} aria-hidden />}
               </span>
@@ -920,7 +928,7 @@ function AreasScreen({
       <button
         type="button"
         onClick={() => onContinue(AREA_IDS)}
-        className="mt-4 w-full text-center text-[14px] font-semibold text-primary-deep underline hover:no-underline"
+        className="mt-4 w-full text-center text-[14px] font-semibold text-primary-deep underline hover:no-underline dark:text-foreground"
       >
         Not sure? Answer questions about all 8 areas
       </button>
@@ -1082,10 +1090,7 @@ function SurveyScreen({
                 className={`flex h-5 w-5 shrink-0 items-center justify-center border-2 ${
                   question.type === "single" ? "rounded-full" : "rounded"
                 } group-hover:border-primary-foreground`}
-                style={{
-                  borderColor: isSel ? section.color : "var(--border)",
-                  backgroundColor: isSel ? section.color : "transparent",
-                }}
+                style={isSel ? { borderColor: section.color, backgroundColor: section.color } : EMPTY_BOX}
               >
                 {isSel && (
                   <CheckCircle2 className="h-3.5 w-3.5 text-primary-foreground" strokeWidth={3} />
