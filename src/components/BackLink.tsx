@@ -17,6 +17,8 @@ const NAMES: Record<string, string> = {
   "/security-deposit-letter": "your letter",
   "/about": "About This Tool",
   "/accessibility": "Accessibility",
+  "/privacy": "Privacy Policy",
+  "/terms": "Terms of Use",
   "/survey": "survey",
 };
 

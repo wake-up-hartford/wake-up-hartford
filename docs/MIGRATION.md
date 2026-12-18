@@ -523,6 +523,14 @@ Cut-over copies the latest data across one final time and points the public at t
     - It doesn't name the outside services: Google Gemini writes plans from Life survey answers, ElevenLabs reads stories aloud, and Google Maps, Street View and Google sign-in load from Google.
 
     Ask Claude Code to draft the page from what the app actually collects and shares, then have an NAACP leader review it. Update the About page section to match, or link it to the new page.
+    - **Drafted in December 2026** (`src/routes/privacy.tsx`) from what the code and database do. It's linked from the footer, the sign-up form, Your Life and About. Tick this step once an NAACP leader has approved the wording.
+    - **Terms of use drafted December 16** (`src/routes/terms.tsx`), linked from the same places, for NAACP to approve with the privacy policy. No lawyer has read either page.
+    - Both pages say people must be 18 or older to make an account or a plan. Google's Gemini API terms don't allow it in sites aimed at, or likely to be used by, people under 18.
+    - Open items the draft turned up:
+        - Fixed December 15 (#100): deleting an account now also deletes that person's `user_events` and survey response rows. To delete an account, use Supabase's **Authentication** page; the app has no button for it.
+        - Fixed December 15 (#100): people can change their email choice in Your Profile. Signing up with Google keeps the choice too (#101).
+        - Nothing is deleted on a schedule. Decide how long to keep address lookups and survey summaries.
+        - Texts are hidden until a texting service is connected (#103). To turn them on, set `TEXTING_AVAILABLE` in `src/lib/texting.ts` to true, and add texts and the service to the privacy policy.
 - [ ] **Publish the Google sign-in app in Google Cloud.** Until then it stays in Testing, and only listed test users can use Google sign-in. Do this once the subdomain and the privacy page are live. In the Google Cloud console, under the project email, open **Google Auth Platform**:
     1. On the **Branding** page, set the app home page to `https://hartford.wakeupwednesday.org`, add the privacy policy link, and add `wakeupwednesday.org` to **Authorized domains**.
     2. Click **Publish app** (on the **Audience** page in current versions of the console).
