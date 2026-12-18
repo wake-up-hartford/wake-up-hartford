@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { DarkHeader } from "@/components/DarkHeader";
 import { siteUrl } from "@/lib/site";
 import { useServerFn } from "@tanstack/react-start";
 import {
@@ -749,6 +750,7 @@ function LifePage() {
 function IntroScreen({ onBegin }: { onBegin: () => void }) {
   return (
     <div>
+      <DarkHeader label="Your life">
       <h1 className="font-display text-3xl font-extrabold uppercase leading-none tracking-tight sm:text-4xl">
         Build Your Path to
         <span className="block font-script text-4xl normal-case leading-none text-pink sm:text-5xl">
@@ -758,6 +760,7 @@ function IntroScreen({ onBegin }: { onBegin: () => void }) {
       <p className="mt-3 text-[13px] leading-snug text-foreground/80">
         <strong className="font-semibold text-foreground">Hard times aren't a personal failing. Many are built into where we live.</strong> Pick the parts of life that are hard right now, answer a few questions about them, and get a free 30-day plan with Hartford help that fits your life. No sign-in needed.
       </p>
+      </DarkHeader>
 
       <div className="pop-card pop-pink mt-6 rounded-2xl bg-card p-4">
         <h2 className="font-display text-base leading-tight text-card-foreground">What you'll get</h2>

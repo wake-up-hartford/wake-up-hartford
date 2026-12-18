@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { DarkHeader } from "@/components/DarkHeader";
 import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { z } from "zod";
 import { siteUrl } from "@/lib/site";
@@ -100,6 +101,7 @@ function NeighborhoodPage() {
 
       {!place && (
         <>
+          <DarkHeader label="Your block">
           <h1 className="font-display text-3xl font-extrabold uppercase leading-none tracking-tight sm:text-4xl">
             Learn About Your
             <span className="block font-script text-4xl normal-case leading-none text-pink sm:text-5xl">
@@ -109,6 +111,7 @@ function NeighborhoodPage() {
           <p className="mt-3 text-[13px] leading-snug text-foreground/80">
             <strong className="font-semibold text-foreground">Where a child lives shouldn't decide their future. See what your neighborhood is up against.</strong> Compare income, rent, health care and schooling with the state average. Data from the CT Data Collaborative.
           </p>
+          </DarkHeader>
           <div id="neighborhood-lookup">
             <Card className="pop-orange mb-5 mt-6">
               <Tabs defaultValue="address">

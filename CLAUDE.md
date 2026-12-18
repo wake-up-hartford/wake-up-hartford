@@ -9,12 +9,14 @@ A civic housing-conditions app for NAACP Greater Hartford. Hartford residents us
 
 ## Brand
 
-- Fonts: Newsreader for headlines, DM Sans for body text, JetBrains Mono for data values.
-- Colors:
-  - Navy `#131929`
-  - Gold `#FBBC33`
-  - Purple `#782897`
-  - Blue `#33b4f3`
+- The look follows the Wake Up Wednesday site (redesigned December 2026): flat, square buttons and cards, dark header bands with a small gold label, ivory pages.
+- Fonts: Inter (extra-bold capitals) for headings, DM Sans for body text. No script font.
+- Colors (set in `src/styles.css`):
+  - Purple `#721B9E` (action buttons)
+  - Pink `#E7197B`
+  - Gold `#FFBD2E` (labels on dark bands; dark text on gold buttons)
+  - Blue `#24A7DF`
+  - Ivory `#F7F6F3` page background, near-black `#101010` header bands
 
 ## Data
 

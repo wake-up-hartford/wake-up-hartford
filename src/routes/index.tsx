@@ -63,8 +63,10 @@ function Landing() {
 
   return (
     <main className="min-h-dvh bg-background text-foreground">
-      <div className="w-full px-4 pt-4 text-center">
-        <span className="text-xs font-semibold uppercase tracking-wider text-plum dark:text-foreground">
+      {/* Dark header like the Wake Up Wednesday site. A photo can go behind it later. */}
+      <section className="relative isolate overflow-hidden bg-[#101010] pb-8 text-white">
+      <div className="w-full px-4 pt-5 text-center">
+        <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#FFBD2E]">
           Greater Hartford NAACP presents
         </span>
       </div>
@@ -73,18 +75,19 @@ function Landing() {
         alt="Wake Up Hartford"
         className="block w-full h-auto sm:max-w-md sm:mx-auto md:max-w-lg lg:max-w-xl"
       />
-      <p className="mx-auto max-w-md px-6 pb-0 text-center text-sm font-medium text-foreground/80 sm:max-w-lg whitespace-pre-line sm:text-base">
+      <p className="mx-auto max-w-md px-6 pb-0 text-center text-sm font-medium text-white/85 sm:max-w-lg whitespace-pre-line sm:text-base">
         Learn facts about your neighborhood and your home and&nbsp;get the tools to stabilize your life.
       </p>
       <h2 className="mx-auto my-4 max-w-lg px-6 text-center font-display text-2xl font-extrabold uppercase leading-tight sm:text-3xl">
         <span className="text-accent">See it.</span>{" "}
         <span className="text-pink">Name it.</span>{" "}
         <span className="font-script normal-case text-gold">Fix</span>{" "}
-        <span className="text-primary">it.</span>
+        <span className="text-white">it.</span>
       </h2>
-      <p className="mx-auto max-w-md px-6 text-center text-sm font-medium text-foreground/80 sm:max-w-lg sm:text-base">
+      <p className="mx-auto max-w-md px-6 text-center text-sm font-medium text-white/85 sm:max-w-lg sm:text-base">
         <em>This site will guide you through ACTIONS to improve...</em>
       </p>
+      </section>
 
 
       {/* Triangle of pillar circles */}

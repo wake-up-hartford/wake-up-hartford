@@ -4,11 +4,20 @@ import wakeUpLogo from "@/assets/wake-up-hartford.png";
 // Site footer: logo, credits and links, ending in the four-color stripe. Colors are fixed so it looks the same in light and dark mode.
 const COLORS = {
   background: "#16101F",
-  orange: "#EB7530",
-  pink: "#EC4899",
-  cyan: "#33B4F3",
-  purple: "#9B4DCA",
 };
+
+// The Wake Up Wednesday stripe: purple, pink, gold, blue. Also used under the header.
+const STRIPE = ["#721B9E", "#E7197B", "#FFBD2E", "#24A7DF"];
+
+export function ColorStripe() {
+  return (
+    <div className="flex h-1.5" aria-hidden>
+      {STRIPE.map((c) => (
+        <div key={c} className="flex-1" style={{ backgroundColor: c }} />
+      ))}
+    </div>
+  );
+}
 
 const EXPLORE = [
   { to: "/life", label: "Your life" },
@@ -92,12 +101,7 @@ export function SiteFooter() {
       </div>
 
       {/* Four-color stripe */}
-      <div className="flex h-1.5" aria-hidden>
-        <div className="flex-1" style={{ backgroundColor: COLORS.cyan }} />
-        <div className="flex-1" style={{ backgroundColor: COLORS.purple }} />
-        <div className="flex-1" style={{ backgroundColor: COLORS.pink }} />
-        <div className="flex-1" style={{ backgroundColor: COLORS.orange }} />
-      </div>
+      <ColorStripe />
     </footer>
   );
 }
