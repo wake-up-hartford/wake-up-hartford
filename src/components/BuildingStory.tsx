@@ -1,15 +1,8 @@
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation } from "@tanstack/react-query";
-import { Sparkles, Loader2, Copy, Check } from "lucide-react";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-  DialogFooter,
-} from "@/components/ui/dialog";
+import { Building2, ChevronDown, Loader2, Copy, Check } from "lucide-react";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Button } from "@/components/ui/button";
 import { ListenButton } from "@/components/ListenButton";
 import { LanguageToggle } from "@/components/LanguageToggle";
@@ -21,7 +14,9 @@ import type { LookupResult } from "@/lib/address-lookup.functions";
 
 type Found = Extract<LookupResult, { status: "found" }>;
 
-export function BuildingStoryDialog({ data }: { data: Found }) {
+// An expandable card on Your Home. The AI writes the story the first time the
+// card is opened, not before, since each story is a paid request.
+export function BuildingStory({ data }: { data: Found }) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [language] = useLanguage();
@@ -68,7 +63,7 @@ export function BuildingStoryDialog({ data }: { data: Found }) {
     if (!next) setCopied(false);
   };
 
-  // Re-generate when language changes while dialog is open.
+  // Rewrite in the new language if the card is open.
   useEffect(() => {
     if (open) {
       mutation.reset();
@@ -84,39 +79,41 @@ export function BuildingStoryDialog({ data }: { data: Found }) {
     setTimeout(() => setCopied(false), 1500);
   };
 
-  return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger asChild>
-        <button
-          type="button"
-          className="pop-btn mb-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-card px-4 py-2.5 text-sm font-semibold text-card-foreground transition-transform active:scale-[0.99]"
-        >
-          <Sparkles className="h-4 w-4" />
-          Read the story of this building
-        </button>
-      </DialogTrigger>
-      <DialogContent className="max-h-[85vh] max-w-2xl overflow-hidden">
-        <DialogHeader>
-          <DialogTitle className="font-display text-xl">{data.address.display}</DialogTitle>
-          <p className="text-xs text-muted-foreground">
-            An AI-written story, grounded in the records for this building and its owner.
-          </p>
-        </DialogHeader>
-        <div className="flex items-center justify-between gap-2 border-b border-border pb-3">
-          <LanguageToggle />
-          {mutation.data?.story && (
-            <ListenButton
-              text={mutation.data.story}
-              cacheKey={`building:${data.address.normalized}:${language}`}
-              language={language}
-            />
-          )}
-        </div>
+  const tryAgain = (
+    <Button size="sm" variant="outline" onClick={() => mutation.mutate()}>
+      Try again
+    </Button>
+  );
 
-        <div className="-mx-1 max-h-[55vh] overflow-y-auto px-1 py-2">
+  return (
+    <Collapsible
+      open={open}
+      onOpenChange={handleOpenChange}
+      className="pop-card pop-purple mb-5 bg-card text-card-foreground"
+    >
+      <CollapsibleTrigger className="group flex w-full items-center gap-3 px-4 py-3.5 text-left">
+        <Building2 aria-hidden="true" className="h-5 w-5 shrink-0 text-primary-deep" />
+        <span className="flex-1 font-display text-[15px] font-bold leading-snug">Read or Listen to This Building's Story</span>
+        <ChevronDown aria-hidden="true" className="h-5 w-5 shrink-0 transition-transform group-data-[state=open]:rotate-180" />
+      </CollapsibleTrigger>
+      <CollapsibleContent>
+        <div className="border-t border-border px-4 pb-4 pt-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            {mutation.data?.story ? (
+              <ListenButton
+                text={mutation.data.story}
+                cacheKey={`building:${data.address.normalized}:${language}`}
+                language={language}
+                className="pop-btn h-auto rounded-sm bg-pink px-4 py-2.5 text-sm font-bold text-primary-foreground hover:text-primary-foreground"
+              />
+            ) : (
+              <span />
+            )}
+            <LanguageToggle />
+          </div>
 
           {mutation.isPending && (
-            <div className="flex flex-col items-center gap-3 py-12 text-muted-foreground">
+            <div className="flex flex-col items-center gap-3 py-10 text-muted-foreground">
               <Loader2 className="h-6 w-6 animate-spin" />
               <p className="text-sm">Writing the story…</p>
             </div>
@@ -124,46 +121,43 @@ export function BuildingStoryDialog({ data }: { data: Found }) {
 
           {mutation.isError && (
             <div className="space-y-3 py-6 text-center">
-              <p className="text-sm text-destructive">Couldn't generate the story.</p>
-              <Button size="sm" variant="outline" onClick={() => mutation.mutate()}>
-                Try again
-              </Button>
+              <p className="text-sm text-destructive">Couldn't write the story.</p>
+              {tryAgain}
             </div>
           )}
 
           {mutation.data?.error && (
             <div className="space-y-3 py-6 text-center">
               <p className="text-sm text-destructive">{mutation.data.error}</p>
-              <Button size="sm" variant="outline" onClick={() => mutation.mutate()}>
-                Try again
-              </Button>
+              {tryAgain}
             </div>
           )}
 
           {mutation.data?.story && (
-            <div className="space-y-3 whitespace-pre-wrap text-[15px] leading-relaxed text-foreground/90">
+            <div lang={language} className="mt-4 space-y-3 text-[15px] leading-relaxed text-card-foreground/90">
               {mutation.data.story.split(/\n\n+/).map((para, i) => (
                 <p key={i}>{para}</p>
               ))}
             </div>
           )}
+
+          <div className="mt-4 flex items-end justify-between gap-3 border-t border-border pt-3">
+            <p className="text-[11px] leading-relaxed text-muted-foreground">
+              Written by AI from the City of Hartford's code enforcement, 311 and property records. It may contain errors, so check before you quote it.
+            </p>
+            {mutation.data?.story && (
+              <button
+                type="button"
+                onClick={handleCopy}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-sm border border-border px-3 py-1.5 text-xs font-semibold hover:bg-muted"
+              >
+                {copied ? <Check aria-hidden="true" className="h-3.5 w-3.5" /> : <Copy aria-hidden="true" className="h-3.5 w-3.5" />}
+                {copied ? "Copied" : "Copy"}
+              </button>
+            )}
+          </div>
         </div>
-
-        <p className="border-t border-border pt-3 text-[11px] leading-relaxed text-muted-foreground">
-          AI-generated from the City of Hartford's code enforcement, 311 and property records. May contain errors — verify before citing.
-        </p>
-
-        <DialogFooter className="gap-2 sm:gap-2">
-          {mutation.data?.story && (
-            <Button variant="outline" size="sm" onClick={handleCopy}>
-              {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-              {copied ? "Copied" : "Copy"}
-            </Button>
-          )}
-          <Button size="sm" onClick={() => setOpen(false)}>Close</Button>
-        </DialogFooter>
-
-      </DialogContent>
-    </Dialog>
+      </CollapsibleContent>
+    </Collapsible>
   );
 }
