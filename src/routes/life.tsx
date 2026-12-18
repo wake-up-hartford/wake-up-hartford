@@ -677,7 +677,7 @@ function LifePage() {
 
 
   return (
-    <AppShell quickLeave>
+    <AppShell>
       {stage === "intro" && (
         <BackLink to="/dashboard" />
       )}
@@ -788,7 +788,7 @@ function IntroScreen({ onBegin }: { onBegin: () => void }) {
         Click to Start Survey <ArrowRight className="h-5 w-5" />
       </button>
       <p className="mt-4 text-[13px] leading-relaxed text-foreground/80">
-        <strong className="font-semibold text-foreground">Sharing this phone or computer?</strong> Tap Leave page at the top at any time. It clears your survey answers and opens Google. It can't clear your browser history or delete a plan you made. To remove everything from this device, choose Start over in the menu.
+        <strong className="font-semibold text-foreground">Sharing this phone or computer?</strong> To remove your answers and everything else from this device, choose Start over in the menu. It can't clear your browser history.
       </p>
 
       <div className="pop-card pop-orange mt-6 rounded-2xl bg-card p-5">

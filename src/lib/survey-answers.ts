@@ -1,7 +1,7 @@
 // Where Your Life keeps answers until the plan is made. They can be very
 // personal, and phones get shared, so they last only as long as this tab. That
 // still survives a reload or signing in. They're also cleared once the plan is
-// made, and when someone uses Leave page (see clear-device.ts).
+// made, and by Start over in the menu (see clear-device.ts).
 
 const KEY = "wuw:life:pendingSurvey";
 
