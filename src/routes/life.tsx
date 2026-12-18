@@ -833,6 +833,14 @@ function IntroScreen({ onBegin }: { onBegin: () => void }) {
 
 /* ---------- Area picker ---------- */
 
+// Empty check boxes and circles: a darker edge and a soft inner shadow, so
+// people can see there's something to tap before they pick it.
+const EMPTY_BOX = {
+  borderColor: "color-mix(in oklab, var(--card-foreground) 55%, transparent)",
+  backgroundColor: "var(--card)",
+  boxShadow: "inset 0 1px 3px rgb(0 0 0 / 0.25)",
+};
+
 function AreasScreen({
   initial,
   onBack,
@@ -891,7 +899,7 @@ function AreasScreen({
               </span>
               <span
                 className="flex h-5 w-5 shrink-0 items-center justify-center rounded border-2"
-                style={{ borderColor: isSel ? s.color : "var(--border)", backgroundColor: isSel ? s.color : "transparent" }}
+                style={isSel ? { borderColor: s.color, backgroundColor: s.color } : EMPTY_BOX}
               >
                 {isSel && <CheckCircle2 className="h-3.5 w-3.5 text-primary-foreground" strokeWidth={3} aria-hidden />}
               </span>
@@ -1082,10 +1090,7 @@ function SurveyScreen({
                 className={`flex h-5 w-5 shrink-0 items-center justify-center border-2 ${
                   question.type === "single" ? "rounded-full" : "rounded"
                 } group-hover:border-primary-foreground`}
-                style={{
-                  borderColor: isSel ? section.color : "var(--border)",
-                  backgroundColor: isSel ? section.color : "transparent",
-                }}
+                style={isSel ? { borderColor: section.color, backgroundColor: section.color } : EMPTY_BOX}
               >
                 {isSel && (
                   <CheckCircle2 className="h-3.5 w-3.5 text-primary-foreground" strokeWidth={3} />
