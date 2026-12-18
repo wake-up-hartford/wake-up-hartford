@@ -24,7 +24,7 @@ import { useStoredAddress } from "@/lib/address-store";
 import { buildNeighborhoodIndicators, DATA_SOURCE_LABEL, type Indicator } from "@/lib/neighborhood-indicators";
 import { geocodeAddressToNeighborhood } from "@/lib/neighborhood-lookup.functions";
 import { suggestHartfordAddresses } from "@/lib/address-lookup.functions";
-import { NeighborhoodStoryDialog } from "@/components/NeighborhoodStoryDialog";
+import { NeighborhoodStory } from "@/components/NeighborhoodStory";
 import { PrintCard } from "@/components/PrintCard";
 import { NEIGHBORHOOD_NAMES } from "@/data/hartford-neighborhood-data";
 import { trackEvent } from "@/lib/track-event";
@@ -144,7 +144,7 @@ function NeighborhoodPage() {
 
 
           {indicators.length > 0 && (
-            <NeighborhoodStoryDialog neighborhood={place.name} />
+            <NeighborhoodStory neighborhood={place.name} />
           )}
 
           {result?.error && (
