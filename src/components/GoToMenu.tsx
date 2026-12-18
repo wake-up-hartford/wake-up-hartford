@@ -71,7 +71,7 @@ export function GoToMenu() {
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((o) => !o)}
-        className="pop-btn inline-flex items-center gap-2 rounded-full bg-pink px-4 py-2.5 font-display text-[14px] font-bold uppercase tracking-wide text-primary-foreground"
+        className="pop-btn inline-flex items-center gap-2 rounded-sm bg-pink px-4 py-2.5 font-display text-[14px] font-bold uppercase tracking-wide text-primary-foreground"
       >
         {current && <span className="sr-only">Menu, </span>}
         <span>{current?.label ?? "Menu"}</span>
@@ -82,7 +82,7 @@ export function GoToMenu() {
         id={panelId}
         aria-label="Main"
         hidden={!open}
-        className="pop-card absolute right-0 z-50 mt-2 w-72 rounded-2xl bg-card p-2 text-card-foreground"
+        className="pop-card absolute right-0 z-50 mt-2 w-72 rounded-sm bg-card p-2 text-card-foreground"
       >
         <ul>
           {sections.map(({ to, label, icon: Icon }) => {
@@ -92,7 +92,7 @@ export function GoToMenu() {
                 <Link
                   to={to}
                   aria-current={active ? "page" : undefined}
-                  className={`flex items-center gap-3 rounded-full px-4 py-3 text-[15px] font-semibold transition-colors ${
+                  className={`flex items-center gap-3 rounded-sm px-4 py-3 text-[15px] font-semibold transition-colors ${
                     active ? "bg-primary text-primary-foreground" : "hover:bg-muted/60"
                   }`}
                 >
