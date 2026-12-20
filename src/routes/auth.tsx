@@ -172,24 +172,13 @@ function AuthPage() {
     }
   };
 
-  const ALLOWED_POST_AUTH_PATHS = ["/", "/life", "/plans", "/onboarding/address"];
+  const ALLOWED_POST_AUTH_PATHS = ["/", "/life", "/plans"];
 
   const isValidPostAuthRedirect = (target: string | null): target is string => {
     if (!target) return false;
     return ALLOWED_POST_AUTH_PATHS.includes(target) || /^\/plan\/[a-f0-9-]+$/i.test(target);
   };
 
-  const resolveDestinationForUser = async (userId: string, requested: string): Promise<string> => {
-    // If we already know where to send them and it's not the start page fallback, honor it.
-    if (requested !== "/") return requested;
-    const { data } = await supabase
-      .from("profiles")
-      .select("street_address")
-      .eq("id", userId)
-      .maybeSingle();
-    if (!data?.street_address) return "/onboarding/address";
-    return requested;
-  };
 
   const consumePostAuthRedirect = (): string => {
     if (typeof window === "undefined") return "/";
@@ -211,7 +200,8 @@ function AuthPage() {
   const finishSignIn = (signedIn: User): Promise<void> => {
     finishing.current ??= (async () => {
       await claimGuestPlansFor();
-      const target = await resolveDestinationForUser(signedIn.id, consumePostAuthRedirect());
+      // No address step: nothing used the address it asked for (December 2026).
+      const target = consumePostAuthRedirect();
       await nav({ to: target, replace: true });
       await saveHeldEmailChoice(signedIn);
     })();
@@ -239,8 +229,8 @@ function AuthPage() {
   }, [resendCooldown]);
 
   // Confirmation links return to this page, like Google sign-in does. Its auth
-  // listener then sends new users without an address to onboarding, and
-  // everyone else to the page they were heading to (wuw:postAuthRedirect).
+  // listener then sends people to the page they were heading to
+  // (wuw:postAuthRedirect), or the start page.
   const confirmRedirectUrl = (): string => window.location.origin + "/auth";
 
   // These pages send people without a session straight back here.
@@ -502,15 +492,21 @@ function AuthPage() {
         </div>
 
         <div className="mt-6 space-y-3">
+          {/* Google works the same for new and returning people, so it's offered
+              here, one screen sooner. The email choice above goes with it. */}
+          <button onClick={handleGoogle} className={primaryBtn}>
+            Continue with Google
+          </button>
+          {error && <p className="text-[13px] text-destructive">{error}</p>}
+          <div className="my-2 flex items-center gap-3 text-[11px] uppercase tracking-wider text-muted-foreground">
+            <span className="h-px flex-1 bg-border" /> or use email <span className="h-px flex-1 bg-border" />
+          </div>
           <button
             onClick={() => { setView("signup"); setError(null); }}
-            className={primaryBtn}
+            className={secondaryBtn}
           >
-            Sign up with Google or email
+            Sign up with email
           </button>
-          <div className="my-2 flex items-center gap-3 text-[11px] uppercase tracking-wider text-muted-foreground">
-            <span className="h-px flex-1 bg-border" /> or <span className="h-px flex-1 bg-border" />
-          </div>
           <button
             onClick={() => { setView("signin"); setError(null); }}
             className={secondaryBtn}
