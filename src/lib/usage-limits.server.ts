@@ -11,9 +11,9 @@ export type PaidFeature = "building_story" | "audio" | "plan";
 // Uses allowed in any 24 hours: per person (guest or account), and for the
 // whole site. Raise these if real use comes close.
 export const LIMITS: Record<PaidFeature, { perPerson: number; site: number }> = {
-  building_story: { perPerson: 10, site: 500 },
+  building_story: { perPerson: 10, site: 100 },
   audio: { perPerson: 10, site: 100 },
-  plan: { perPerson: 5, site: 200 },
+  plan: { perPerson: 5, site: 50 },
 };
 
 export const BUSY_MESSAGE = "This feature is very busy today. Please try again tomorrow.";
