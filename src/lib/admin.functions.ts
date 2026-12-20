@@ -3,7 +3,8 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { resolvePlanResources } from "@/lib/navigator-resources";
-import { summarizeAnalytics, type AnalyticsRows } from "@/lib/analytics-summary";
+import { rangeStart, summarizeAnalytics, type AnalyticsRows } from "@/lib/analytics-summary";
+import { LIMITS, type PaidFeature } from "@/lib/usage-limits.server";
 
 const GrantAdminInput = z.object({
   email: z.string().trim().toLowerCase().email("Invalid email").max(320),
@@ -487,4 +488,36 @@ export const getAnalytics = createServerFn({ method: "GET" })
       },
       input,
     );
+  });
+
+// Uses of the features that cost money, for the Analytics page. Uses made in
+// the last 24 hours are also shown against the site-wide daily limits. Admin
+// tests are included: after 24 hours a use no longer says who made it.
+export const getPaidUsage = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => AnalyticsInput.pick({ range: true }).parse(d ?? {}))
+  .handler(async ({ context, data: input }) => {
+    await assertAdmin(context.userId);
+    const now = new Date();
+    const since = rangeStart(input.range, now);
+    const dayAgo = now.getTime() - 24 * 60 * 60 * 1000;
+    const from = new Date(Math.min(since || dayAgo, dayAgo)).toISOString();
+
+    const rows = await fetchAll((a, b) => {
+      const q = supabaseAdmin.from("paid_feature_uses").select("feature, used_at").order("id");
+      return (input.range === "all" ? q : q.gte("used_at", from)).range(a, b);
+    });
+
+    const features = Object.keys(LIMITS) as PaidFeature[];
+    const count = (feature: PaidFeature, after: number) =>
+      rows.filter((r) => r.feature === feature && new Date(r.used_at).getTime() >= after).length;
+
+    return {
+      features: features.map((feature) => ({
+        feature,
+        uses: count(feature, since),
+        last24h: count(feature, dayAgo),
+        siteLimit: LIMITS[feature].site,
+      })),
+    };
   });

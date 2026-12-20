@@ -5,7 +5,8 @@ import { useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { Card } from "@/components/ui/card";
-import { getAnalytics } from "@/lib/admin.functions";
+import { getAnalytics, getPaidUsage } from "@/lib/admin.functions";
+import { PAID_FEATURES } from "@/lib/paid-usage";
 
 export const Route = createFileRoute("/admin/analytics")({
   head: () => ({
@@ -140,6 +141,8 @@ function AnalyticsPage() {
             <Bars items={d.neighborhoods.top} />
           </Card>
 
+          <PaidUsageCard range={range} />
+
           <p className="text-xs text-muted-foreground">
             Visitors are counted once they look up an address or neighborhood, start the survey, or sign in.
             Before December 9, 2026, lookups weren&apos;t counted for visitors who hadn&apos;t started the survey or signed in.
@@ -147,6 +150,71 @@ function AnalyticsPage() {
         </div>
       )}
     </AdminLayout>
+  );
+}
+
+const usd = (n: number) => n.toLocaleString("en-US", { style: "currency", currency: "USD" });
+
+// Uses of the features that cost money, with an estimated cost.
+function PaidUsageCard({ range }: { range: Range }) {
+  const fetchPaidUsage = useServerFn(getPaidUsage);
+  const q = useQuery({
+    queryKey: ["admin-paid-usage", range],
+    queryFn: () => fetchPaidUsage({ data: { range } }),
+    refetchInterval: 60_000,
+  });
+  const rows = PAID_FEATURES.map((f) => ({ ...f, ...q.data?.features.find((u) => u.feature === f.id) }));
+  const geminiTotal = rows.reduce((sum, r) => sum + (r.costEach ?? 0) * (r.uses ?? 0), 0);
+
+  return (
+    <Card className="p-4">
+      <h2 className="mb-1 text-sm font-semibold">Paid features: use and estimated cost</h2>
+      <p className="mb-3 text-xs text-muted-foreground">
+        Includes admin tests. Each feature also has a daily limit for the whole site, shown against the last 24 hours.
+      </p>
+      {q.isError && <p className="text-sm text-destructive">Couldn&apos;t load paid feature use.</p>}
+      {q.data && (
+        <>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-border text-left text-xs text-muted-foreground">
+                  <th className="py-1.5 pr-3 font-medium">Feature</th>
+                  <th className="py-1.5 pr-3 text-right font-medium">Uses</th>
+                  <th className="py-1.5 pr-3 text-right font-medium">Est. cost</th>
+                  <th className="py-1.5 text-right font-medium">Last 24 hours</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr key={r.id} className="border-b border-border/60">
+                    <td className="py-1.5 pr-3">{r.label}</td>
+                    <td className="py-1.5 pr-3 text-right font-mono">{r.uses ?? 0}</td>
+                    <td className="py-1.5 pr-3 text-right font-mono">
+                      {r.costEach === null ? "Plan credits" : usd(r.costEach * (r.uses ?? 0))}
+                    </td>
+                    <td className="py-1.5 text-right font-mono">
+                      {r.last24h ?? 0} of {r.siteLimit ?? 0}
+                    </td>
+                  </tr>
+                ))}
+                <tr>
+                  <td className="py-1.5 pr-3 font-semibold">Gemini total</td>
+                  <td />
+                  <td className="py-1.5 pr-3 text-right font-mono font-semibold">{usd(geminiTotal)}</td>
+                  <td />
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p className="mt-3 text-xs text-muted-foreground">
+            Estimates use Gemini&apos;s 2027 price, about 3.5¢ per building story and 7¢ per plan, so they may run high.
+            For the actual amounts billed, see Billing in Google AI Studio and Usage in ElevenLabs, signed in with the
+            project email. Uses before December 20, 2026 weren&apos;t kept.
+          </p>
+        </>
+      )}
+    </Card>
   );
 }
 
