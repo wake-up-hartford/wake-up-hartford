@@ -89,7 +89,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
-      { name: "apple-mobile-web-app-title", content: "Wake Up Wed" },
+      { name: "apple-mobile-web-app-title", content: "Wake Up Hartford" },
       { property: "og:title", content: "Wake Up Hartford — Greater Hartford Branch NAACP" },
       { property: "og:description", content: "Plain-language information about your home, neighborhood, and life resources in Hartford, CT." },
       { property: "og:type", content: "website" },
