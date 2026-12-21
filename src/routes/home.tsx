@@ -438,12 +438,29 @@ const recordCounts = (o: OtherAddress) =>
         o.otherOpen ? plural(o.otherOpen, "other open case", "other open cases") : null,
         o.complaints12mo ? `${plural(o.complaints12mo, "complaint", "complaints")} to 311 in the last 12 months` : null,
       ].filter(Boolean).join(", ")
-    : "Older records only";
+    : "No open cases or recent 311 complaints";
+
+// "8, 12, 16 and 20 VINE ST" when the addresses share a street, otherwise a
+// plain list. Long lists name this address and count the rest.
+function propertyAddresses(data: Found): string {
+  const all = [data.address.display, ...(data.sameProperty ?? []).map((o) => o.address)];
+  if (all.length > 6) return `${data.address.display} and ${all.length - 1} other addresses`;
+  const parts = all.map((a) => a.match(/^(\d+[A-Z]?)\s+(.+)$/i));
+  const street = parts[0]?.[2];
+  const join = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
+  if (street && parts.every((p) => p && p[2] === street)) {
+    const numbers = parts.map((p) => p![1]).sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
+    return `${join(numbers)} ${street}`;
+  }
+  return join(all);
+}
 
 const sharedRecordsText = (data: Found) =>
-  `This property has more than one address. The city files ${data.hasRecords ? "some of its" : "its"} records under ${
-    data.sameProperty?.length === 1 ? "another one" : "other ones"
-  }.`;
+  `The city counts ${propertyAddresses(data)} as one property, with one owner. ${
+    data.hasRecords
+      ? `Some of its records are filed under the other addresses. This report covers ${data.address.display} only.`
+      : `Its records are filed under the other ${data.sameProperty?.length === 1 ? "address" : "addresses"}.`
+  }`;
 
 const NO_RECORDS = "The city has no code enforcement cases or 311 requests on record for this address.";
 const NOT_PROOF = "That doesn't mean the building has no problems. People may not have reported them.";
@@ -471,9 +488,9 @@ function RecordsNote({ data, onOpenAddress }: { data: Found; onOpenAddress: (add
       )}
       {others.length > 0 && (
         <>
-          {data.hasRecords && <h2 className="font-display text-lg leading-tight">More records for this property</h2>}
+          {data.hasRecords && <h2 className="font-display text-lg leading-tight">Same property, other addresses</h2>}
           <p className="mt-1 text-sm text-card-foreground/80">
-            {sharedRecordsText(data)} Tap {others.length === 1 ? "it" : "one"} to see its report.
+            {sharedRecordsText(data)} Tap an address to see its records.
           </p>
           <ul className="mt-3 space-y-2">
             {shown.map((o) => (
@@ -544,7 +561,9 @@ function DetailedReport({ data, onOpenAddress }: { data: Found; onOpenAddress: (
 
   return (
     <div className="space-y-3">
-      <RecordsNote data={data} onOpenAddress={onOpenAddress} />
+      {/* With nothing filed here, the note explains the empty report, so it goes
+          first. Otherwise it's a "see also" after this address's own numbers. */}
+      {!data.hasRecords && <RecordsNote data={data} onOpenAddress={onOpenAddress} />}
       <ExpandableIndicator
         value={c.violationsOpen}
         label={c.violationsOpen === 1 ? "Open code violation" : "Open code violations"}
@@ -612,6 +631,7 @@ function DetailedReport({ data, onOpenAddress }: { data: Found; onOpenAddress: (
           )}
         </PlainLanguage>
       </ExpandableIndicator>
+      {data.hasRecords && <RecordsNote data={data} onOpenAddress={onOpenAddress} />}
     </div>
   );
 }
@@ -629,7 +649,7 @@ function PrintReport({ data }: { data: Found }) {
     } catch {}
     const others = data.sameProperty ?? [];
     const recordsNote = others.length
-      ? `<div class="plain">${sharedRecordsText(data)} Records are under: ${others
+      ? `<div class="plain">${sharedRecordsText(data)} Other addresses: ${others
           .slice(0, 8)
           .map((o) => `${escapeHtml(o.address)} (${escapeHtml(recordCounts(o).toLowerCase())})`)
           .join("; ")}${others.length > 8 ? `; and ${others.length - 8} more` : ""}.</div>`
