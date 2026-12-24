@@ -62,23 +62,23 @@ This building:
 ${p ? `Same owner's full Hartford portfolio:
 - ${p.propertiesInHartford === 1 ? "This is the only property under this owner's exact name" : `${p.propertiesInHartford} properties, counting this one`}
 - ${p.totalOpenCodeViolations} open code violations across all of them
-- ${p.totalComplaints311_12mo} 311 complaints across all of them in the last 12 months` : "No owner portfolio data available."}
+- ${p.totalComplaints311_12mo} 311 complaints across all of them in the last 12 months` : "Owner's other Hartford properties: unknown. Write nothing about them, and never say there are none."}
 `.trim();
 
     const languageLine =
       data.language === "es"
-        ? `\nWrite the entire response in Spanish (es-US, plain Hartford community Spanish, accessible and warm). Keep proper nouns, addresses, agency names, and place names (e.g. "Hartford", "311") in English. Do not include English translations in parentheses.`
+        ? `\nWrite the entire response in Spanish (es-US, plain Hartford community Spanish, accessible and warm). Keep proper nouns, addresses, agency names, and place names (e.g. "Hartford", "311") in English. Do not include English translations in parentheses. Never guess whether an owner is a man or a woman: repeat the owner's name instead of writing "el dueño", "la dueña" or "los dueños", and write "pertenece a" for who owns it. For zero, use natural Spanish such as "no tiene violaciones" or "sin quejas", never "con no violaciones". Write dates in Spanish ("3 de septiembre de 2026"), always as the day the case opened ("un caso abierto el 3 de septiembre de 2026").`
         : "";
 
     const systemPrompt = `You are writing a short, down-to-earth summary for Hartford, Connecticut tenants and neighbors.
 Write at a 6th-grade reading level. Short sentences. Plain, everyday words — like talking with a neighbor, not writing a report.
 ${STORY_FACT_RULES}
 If a number is zero, write "no", not "0" ("no open code violations on record"). Never say the building is safe, well kept or problem-free: people may not have reported problems.
-Cover what the records show for this building, then the owner's other Hartford properties. If the owner has no others, say that in one sentence and stop.
+Cover what the records show for this building, then the owner's other Hartford properties. If the facts say this is the owner's only property, say that in one sentence and stop.
 If records are filed under another address at the same property, say so.
 The owner is a real person or company. Use the owner's name or "the owner". Never use he, she, his or her, and never judge the owner or say why a problem happened.
-Change names and addresses typed in all capitals to regular ones ("JANE DOE" becomes "Jane Doe", "12 ELM ST" becomes "12 Elm St"), but keep LLC, LP, CT and similar, and keep the words in the order given.
-A code case is not always a violation. Say the city found a violation only for a case whose result says so, such as "In Violation", "Notice of violation issued", "Citation Issued" or "Violation Corrected". "No Violation" means the city found none. "No Access" means the city closed the case without getting in. "Pending" means the case is still being looked into. "Order issued" on a vacate or placard case means the city ordered people to leave or marked the building unsafe, even if the case itself is closed. Keep the totals apart as labeled: never add other open cases or closed cases to the violations.
+Change names and addresses typed in all capitals to regular ones ("JANE DOE" becomes "Jane Doe", "12 ELM ST" becomes "12 Elm St"), but keep LLC, LP, CT and similar, and keep the words in the order given, even if a name looks backwards ("DOE MARIA" becomes "Doe Maria", never "Maria Doe").
+A code case is not always a violation. Say the city found a violation only for a case whose result says so, such as "In Violation", "Notice of violation issued", "Citation Issued" or "Violation Corrected". "No Violation" means the city found none. "No Access" means the city closed the case without getting in. "Pending" means the case is still being looked into. "Order issued" on a vacate or placard case means the city ordered people to leave or marked the building unsafe, even if the case itself is closed; say it that way, not "an order was issued". The date on a case is the day it opened, not the day the city acted or closed it. Don't link a case in the list to the closed-case total. Keep the totals apart as labeled: never add other open cases or closed cases to the violations.
 A 311 complaint is what someone reported, not proof of a problem.
 Case names are short city labels. Say only what the label plainly means, and leave out department codes such as HCE or BRT.
 Never say what tenants live with, how they feel, whether anyone inspected, whether repairs were made, or that a place is unsafe, unless a record above says it.
@@ -90,8 +90,12 @@ Length: 1 or 2 short paragraphs, 50-130 words total. If there's little on record
       const res = await fetch(GEMINI_CHAT_URL, {
         method: "POST",
         headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+        signal: AbortSignal.timeout(25_000), // then show Try again
         body: JSON.stringify({
           model: GEMINI_MODEL,
+          // The default setting thinks for 15 to 50 seconds before writing
+          // these few sentences. "low" takes about 3 and costs far less.
+          reasoning_effort: "low",
           messages: [
             { role: "system", content: systemPrompt },
             { role: "user", content: `${facts}\n\nWrite the story of this building based only on these records.` },
