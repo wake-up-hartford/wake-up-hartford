@@ -90,8 +90,8 @@ function PrivacyPage() {
             <span className="mt-2 block">We don't save your answer to each survey question in our database.</span>
           </li>
           <li>
-            <Term>If you make an account.</Term> We save your email. We also save your name, phone number, home address and ZIP code
-            if you give them to us. If you sign in with Google, Google shares your name, email and profile picture link.
+            <Term>If you make an account.</Term> We save your email. We also save your name and phone number if you give them to
+            us. If you sign in with Google, Google shares your name, email and profile picture link.
           </li>
           <li>
             <Term>App feedback.</Term> If you fill out the quick survey about this site, we save your answers and comments with your
@@ -144,7 +144,7 @@ function PrivacyPage() {
         <ul className="list-disc space-y-3 pl-5">
           <li>
             <Term>Google.</Term> Gemini, Google's AI, gets your survey answers and the details you add, so it can write your plan. It
-            also writes the building and neighborhood stories from public records, which can include the owner's name. Street View
+            also writes the building stories from public records, which can include the owner's name. Street View
             gets the location of the address you look up. Google also provides Google sign-in, the site's fonts, and the email account
             we send from.
           </li>
@@ -194,7 +194,7 @@ function PrivacyPage() {
             <Link to="/profile" className="text-foreground underline">
               Your Profile
             </Link>
-            . To change your home address, email us.
+            .
           </li>
           <li>
             <Term>See or delete everything.</Term> Email <EmailLink /> from the address on your account. Ask for a copy of what we

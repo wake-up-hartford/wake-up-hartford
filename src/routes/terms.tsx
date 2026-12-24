@@ -116,7 +116,7 @@ function TermsPage() {
 
       <Section title="AI can be wrong">
         <p>
-          Google's Gemini AI writes your plan and the building and neighborhood stories. It can make mistakes, and it doesn't know
+          Google's Gemini AI writes your plan and the building stories. It can make mistakes, and it doesn't know
           your whole situation. Use your plan as a starting point. You decide which steps are right for you.
         </p>
         <p>A plan isn't an application, and it doesn't promise that you'll get housing, benefits or any other help.</p>
