@@ -15,6 +15,7 @@ import {
   Scale,
   Shield,
   Users,
+  Languages,
   Lock,
   CheckCircle2,
   ArrowRight,
@@ -514,10 +515,32 @@ function crisisFor(questions: Question[], answers: Answers): CrisisId[] {
 const ALL_QUESTIONS = SECTIONS.flatMap((s) => s.questions);
 const AREA_IDS = SECTIONS.map((s) => s.id);
 
+// Asked first in every survey, so crisis help is in Spanish from the start for
+// people who want it. Spanish also gets a Spanish plan and Spanish-speaking
+// programs first. Not scored and not an area on the picker.
+const LANGUAGE: Section = {
+  id: "language",
+  name: "Language",
+  blurb: "",
+  icon: Languages,
+  gradient: "from-primary to-pink",
+  accentText: "text-card-foreground",
+  tint: "bg-primary/10",
+  color: "var(--primary)",
+  questions: [
+    {
+      id: "a2",
+      type: "single",
+      text: "Would you like your plan in Spanish? ¿Quieres tu plan en español?",
+      options: ["No, English is fine", "Sí, en español"],
+    },
+  ],
+};
+
 // Asked at the end of every survey. They change which programs the plan
-// suggests: Hartford County gets Hartford Navigator's local listings, Spanish
-// gets a Spanish plan and Spanish-speaking programs first, and no reliable
-// ride adds transportation help. Not scored and not an area on the picker.
+// suggests: Hartford County gets Hartford Navigator's local listings, and no
+// reliable ride adds transportation help. Not scored and not an area on the
+// picker.
 const ABOUT_YOU: Section = {
   id: "about",
   name: "About you",
@@ -535,12 +558,6 @@ const ABOUT_YOU: Section = {
       options: ["Yes", "No", "Not sure"],
     },
     {
-      id: "a2",
-      type: "single",
-      text: "Would you like your plan in Spanish?",
-      options: ["No, English is fine", "Sí, en español"],
-    },
-    {
       id: "a3",
       type: "single",
       text: "How do you usually get around?",
@@ -548,9 +565,9 @@ const ABOUT_YOU: Section = {
     },
   ],
 };
-const SURVEY_QUESTIONS = [...ALL_QUESTIONS, ...ABOUT_YOU.questions];
+const SURVEY_QUESTIONS = [...LANGUAGE.questions, ...ALL_QUESTIONS, ...ABOUT_YOU.questions];
 
-/** What the About you answers mean for the plan. */
+/** What the Language and About you answers mean for the plan. */
 function aboutYou(answers: Answers) {
   const one = (id: string) => (answers[id] ?? [])[0];
   return {
@@ -580,7 +597,7 @@ type Step = { section: Section; question: Question };
 /** The questions to ask, in order, for the areas they picked. */
 function surveySteps(areas: string[], answers: Answers): Step[] {
   const picked = new Set(areas);
-  const steps: Step[] = [];
+  const steps: Step[] = LANGUAGE.questions.map((question) => ({ section: LANGUAGE, question }));
   for (const section of SECTIONS) {
     for (const question of section.questions) {
       let ask = picked.has(section.id) || ALWAYS_ASKED.has(question.id);
