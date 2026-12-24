@@ -43,7 +43,7 @@ A civic housing-conditions app for NAACP Greater Hartford. Hartford residents us
 - TanStack Start with server functions (in `src/lib/*.functions.ts`); routes are in `src/routes`.
 - Supabase (client in `src/integrations/supabase`).
 - AI text: Gemini. This replaces Lovable's AI gateway, so don't add new code that uses the gateway.
-- Audio: ElevenLabs for the Story Player.
+- Audio: the Listen buttons use the voice built into the person's device (`src/components/ListenButton.tsx`), so there's no audio service, key or cost. The button is hidden when the device has no voice for the language.
 - Scripts: `npm run dev`, `npm run build`, `npm run lint`, `npm run format`.
 
 ## Migration

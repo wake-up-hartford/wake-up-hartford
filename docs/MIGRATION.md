@@ -49,14 +49,14 @@ This guide moves Wake Up Hartford to four new places, each owned by the project:
 | Website hosting | lovable.app | Netlify (or Cloudflare Pages) | Free tier to start |
 | Editing tool | Lovable editor | Claude Code (desktop app) | Included in a Claude subscription |
 
-Gemini (AI text), ElevenLabs (audio) and Google Maps usage are separate, usage-based costs, likely a few dollars a month at pilot scale. The web address costs nothing, since NAACP already owns wakeupwednesday.org.
+Gemini (AI text) and Google Maps usage are separate, usage-based costs, likely a few dollars a month at pilot scale. The web address costs nothing, since NAACP already owns wakeupwednesday.org.
 
 **What the inventory found (November 19).** The app is a TanStack Start app with server functions, running on Lovable Cloud.
 
 - **Data:** 11 database tables, about 49,000 rows, mostly city data.
 - **Sign-in:** email and password, Google (through Lovable's sign-in library), and guest sessions.
 - **AI text:** Gemini, through Lovable's AI gateway.
-- **Story Player audio:** ElevenLabs, called from the app's server.
+- **Story audio:** the voice built into the person's device. ElevenLabs was used until December 2026.
 - **Not present:** Supabase Edge Functions and scheduled jobs. The one storage bucket isn't used by the app.
 
 **Decisions made:**
@@ -578,7 +578,7 @@ Keep Lovable as a safety net until the new site has run cleanly for a few weeks.
 
 - [ ] Update any QR codes, flyers, social posts or emails that point straight at the lovable.app address, so they use the subdomain or the Wake Up Wednesday page.
 - [ ] Delete test accounts and test records from Supabase.
-- [ ] **Move ElevenLabs to a project-owned account.** The Story Player still uses the ElevenLabs key from Lovable. Create an ElevenLabs account under the project email, choose a plan that fits the expected audio use, and make a new API key. If the app uses voices from the old account's voice library, add them to the new account first. Then put the new key in Netlify's `ELEVENLABS_API_KEY` setting (marked secret) and in `.env.local`, redeploy, and play a story in English and Spanish.
+- [x] **Move ElevenLabs to a project-owned account.** No longer needed: in December 2026 the Listen buttons switched to the voice built into the person's device. After that change is live, delete `ELEVENLABS_API_KEY` from Netlify and `.env.local`.
 - [ ] Confirm backup coverage on your Supabase plan. Free plans include limited backups. Upgrade before you rely on the site for anything you can't afford to lose.
 - [ ] Turn on CAPTCHA protection for sign-ins, including anonymous sign-ins. With anonymous sign-ins on, anyone can create unlimited guest accounts, and Supabase recommends CAPTCHA to stop automated abuse. Pick a provider (hCaptcha or Cloudflare Turnstile), add its keys under **Authentication → Attack Protection**, and ask Claude Code to add the CAPTCHA widget to the sign-in page and the guest flow. Until then, keep Supabase's default rate limits on.
 
@@ -590,7 +590,7 @@ Keep Lovable as a safety net until the new site has run cleanly for a few weeks.
 4. **Disconnect Git sync** in **Project settings → Git**. The GitHub repository stays and becomes the only copy that matters.
 5. **Change or cancel the Lovable subscription.** Moving the site doesn't cancel billing on its own.
 6. **Replace any API keys** that were ever stored in Lovable with new ones, then update them in Supabase.
-7. **Delete the old Lovable ElevenLabs key** in the ElevenLabs account it came from. Once lovable.app is unpublished (step 2) and the new site uses the project's own key, nothing needs it.
+7. **Delete the old Lovable ElevenLabs key** in the ElevenLabs account it came from. Once lovable.app is unpublished (step 2), nothing needs it.
 
 ### How changes work from now on
 
@@ -600,7 +600,7 @@ Keep Lovable as a safety net until the new site has run cleanly for a few weeks.
 | Update data pipelines | Ask Claude Code to write or adjust the scripts and scheduled jobs in the repository. The nightly city data refresh is `scripts/refresh-city-data.ts`, run by `.github/workflows/refresh-city-data.yml`; if the city renames a field or moves a dataset, it fails until the script is updated. |
 | Undo a bad change | Revert the pull request on GitHub, or roll back to an earlier deploy in Netlify with one click. |
 | Add a volunteer developer | Invite them to the GitHub organization. No Lovable seat needed. |
-| Monthly check (30 minutes) | Ask Claude Code to update dependencies and fix anything they break. Review Supabase, Netlify, Google Cloud (Gemini and Maps) and ElevenLabs usage. Open Your Home, open "Tap to learn about this data" below the address card, and check the city data dates are recent; if not, look at the latest **Refresh city data** run under **Actions** in GitHub. If the Supabase server key is ever changed, update the `SUPABASE_SERVICE_ROLE_KEY` secret in GitHub too. |
+| Monthly check (30 minutes) | Ask Claude Code to update dependencies and fix anything they break. Review Supabase, Netlify, and Google Cloud (Gemini and Maps) usage. Open Your Home, open "Tap to learn about this data" below the address card, and check the city data dates are recent; if not, look at the latest **Refresh city data** run under **Actions** in GitHub. If the Supabase server key is ever changed, update the `SUPABASE_SERVICE_ROLE_KEY` secret in GitHub too. |
 
 ### Hand-off basics
 

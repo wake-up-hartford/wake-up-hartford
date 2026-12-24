@@ -1,10 +1,6 @@
 // The neighborhood stories. Every sentence is written by us, in English and
 // Spanish, and filled in with the neighborhood's numbers, so there's no AI to
 // misquote one and the words always match the report card.
-//
-// Each story has one recording, saved in public/audio/neighborhoods. When the
-// words or the Census numbers change, run scripts/record-neighborhood-stories.ts
-// to make new recordings.
 import { CONNECTICUT_STATS as CT, HARTFORD_TOWN_STATS, getNeighborhoodStats } from "@/data/hartford-neighborhood-data";
 import { clearGap, fmtPct, fmtUSD, type PctKey } from "@/lib/neighborhood-indicators";
 
@@ -116,17 +112,4 @@ export function neighborhoodStory(name: string, language: StoryLanguage): string
     ...group(null, say.close),
     ...(worse.length > 0 ? [say.closing(n.name)] : []),
   ].join("\n\n");
-}
-
-// A short fingerprint of the words, so an old recording can't play with new words.
-function fingerprint(text: string): string {
-  let hash = 0x811c9dc5;
-  for (let i = 0; i < text.length; i++) hash = Math.imul(hash ^ text.charCodeAt(i), 0x01000193);
-  return (hash >>> 0).toString(16).padStart(8, "0");
-}
-
-/** Where a story's recording lives. The file name changes whenever the words do. */
-export function storyAudioPath(name: string, language: StoryLanguage, story: string): string {
-  const slug = name.toLowerCase().replace(/[^a-z]+/g, "-");
-  return `/audio/neighborhoods/${slug}-${language}-${fingerprint(story)}.mp3`;
 }
