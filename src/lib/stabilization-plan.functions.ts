@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { FIXED_RESOURCES, type FixedResource } from "@/data/fixed-resources";
 import { GEMINI_CHAT_URL, GEMINI_MODEL } from "@/lib/gemini";
+import { TOO_MANY_REQUESTS_MESSAGE } from "@/lib/plain-error";
 import { getNavigatorFreshness, pickNavigatorForPlan, resolvePlanResources } from "@/lib/navigator-resources";
 import { NEEDS, needsFromAnswers } from "@/lib/plan-needs";
 import { CRISIS_IDS, planCrisisFlags } from "@/lib/crisis-help";
@@ -224,7 +225,7 @@ Return ONLY valid JSON, no markdown.`;
       const txt = await aiRes.text();
       console.error("Gemini API error", aiRes.status, txt);
       await returnUse(use.useId);
-      if (aiRes.status === 429) throw new Error("Too many requests — please try again in a minute.");
+      if (aiRes.status === 429) throw new Error(TOO_MANY_REQUESTS_MESSAGE);
       if (aiRes.status === 402) throw new Error("AI credits exhausted — contact the site admin.");
       throw new Error("Couldn't generate plan. Please try again.");
     }

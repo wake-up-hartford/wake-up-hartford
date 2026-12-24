@@ -80,7 +80,12 @@ export function BuildingStory({ data }: { data: Found }) {
   };
 
   const tryAgain = (
-    <Button size="sm" variant="outline" onClick={() => mutation.mutate()}>
+    <Button
+      size="sm"
+      variant="outline"
+      className="border-card-foreground/40 bg-card text-card-foreground"
+      onClick={() => mutation.mutate()}
+    >
       Try again
     </Button>
   );

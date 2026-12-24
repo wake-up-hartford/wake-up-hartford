@@ -4,6 +4,7 @@
 // change. Don't count from user_events or saved plans: people can add or
 // delete their own rows there.
 import { getRequest } from "@tanstack/react-start/server";
+import { BUSY_MESSAGE, PERSON_LIMIT_MESSAGE, PLAN_LIMIT_MESSAGE } from "@/lib/plain-error";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 export type PaidFeature = "building_story" | "plan";
@@ -15,10 +16,6 @@ export const LIMITS: Record<PaidFeature, { perPerson: number; site: number }> = 
   plan: { perPerson: 5, site: 50 },
 };
 
-export const BUSY_MESSAGE = "This feature is very busy today. Please try again tomorrow.";
-export const PERSON_LIMIT_MESSAGE = "You've reached today's limit for this feature. Please try again tomorrow.";
-const PLAN_LIMIT_MESSAGE =
-  "You've made several plans today. Please try again tomorrow, or open one of your saved plans.";
 const NO_SESSION_MESSAGE = "Please refresh the page and try again.";
 
 /** The signed-in or guest user making this request, or null if none. */

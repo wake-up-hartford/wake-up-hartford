@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { siteUrl } from "@/lib/site";
+import { plainError } from "@/lib/plain-error";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
@@ -75,7 +76,7 @@ function PlansPage() {
       toast.success("Plan deleted");
       await qc.invalidateQueries({ queryKey: ["my-plans"] });
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Couldn't delete plan");
+      toast.error(plainError(err, "We couldn't delete your plan."));
     } finally {
       setDeletingId(null);
     }

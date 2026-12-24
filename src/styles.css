@@ -44,6 +44,7 @@
   --color-ring: var(--ring);
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
+  --color-success-deep: var(--success-deep);
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
   --color-gold: var(--gold);
@@ -82,6 +83,8 @@
   --pink: #E7197B;
   /* Darker pink for links on white and cream cards, in light and dark mode */
   --pink-deep: #BE185D;
+  /* Darker green for text on white and cream cards, in light and dark mode */
+  --success-deep: oklch(0.42 0.1 155);
   /* Dark grey for secondary text on white and cream cards, in light and dark mode */
   --card-muted-foreground: oklch(0.45 0.04 290);
   --plum: #241A33;
@@ -190,6 +193,20 @@
     font-family: var(--font-display);
     font-weight: 700;
     letter-spacing: -0.01em;
+  }
+}
+
+@layer base {
+  /* Cards stay cream in dark mode, so everything inside them needs the dark
+     text and light lines that light mode uses. Applies to every bg-card. */
+  .dark .bg-card {
+    --foreground: var(--card-foreground);
+    --background: var(--card);
+    --muted: oklch(0.91 0.02 80);
+    --muted-foreground: var(--card-muted-foreground);
+    --border: oklch(0.85 0.02 80);
+    --input: oklch(0.85 0.02 80);
+    --destructive: oklch(0.5 0.2 25);
   }
 }
 

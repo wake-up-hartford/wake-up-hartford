@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { siteUrl } from "@/lib/site";
+import { plainError } from "@/lib/plain-error";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { Send, CheckCircle2 } from "lucide-react";
@@ -167,7 +168,7 @@ function SurveyPage() {
       });
       setDone(true);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Couldn't send your answers.");
+      toast.error(plainError(err, "We couldn't send your answers."));
     } finally {
       setSubmitting(false);
     }
