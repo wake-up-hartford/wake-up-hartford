@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { siteUrl } from "@/lib/site";
+import { EMAIL_CHOICE_NOT_SAVED_MESSAGE, plainError } from "@/lib/plain-error";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
@@ -122,12 +123,12 @@ function ProfilePage() {
       await saveProfile({ data: { first_name: firstName.trim() || null, last_name: lastName.trim() || null, language_pref: languagePref, sms_alerts: smsAlerts, phone: e164Phone } });
       if (emailUpdates !== null) {
         const { error } = await supabase.auth.updateUser({ data: { opt_in_updates: emailUpdates } });
-        if (error) throw new Error("We saved your profile, but not your email choice. Please try again.");
+        if (error) throw new Error(EMAIL_CHOICE_NOT_SAVED_MESSAGE);
       }
       await qc.invalidateQueries({ queryKey: ["my-profile"] });
       toast.success("Profile and contact info saved.");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Couldn't update profile.");
+      toast.error(plainError(err, "We couldn't save your profile."));
     } finally {
       setSavingPhone(false);
     }

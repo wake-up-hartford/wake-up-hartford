@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import headerPhoto from "@/assets/photos/header-life.webp";
 import { DarkHeader } from "@/components/DarkHeader";
 import { siteUrl } from "@/lib/site";
+import { plainError } from "@/lib/plain-error";
 import { useServerFn } from "@tanstack/react-start";
 import {
   ChevronLeft,
@@ -1339,7 +1340,7 @@ function PlanGenerator({
       clearSurveyAnswers(); // the plan has what they need now
       nav({ to: "/plan/$planId", params: { planId: result.planId } });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Couldn't generate your plan.");
+      setError(plainError(err, "We couldn't make your plan."));
     } finally {
       setBusy(false);
     }
