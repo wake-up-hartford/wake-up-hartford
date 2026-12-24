@@ -74,7 +74,7 @@ function PrivacyPage() {
           </li>
           <li>
             <Term>What you look up.</Term> In Your Home, we save the address you look up. In Your Block, we save the neighborhood,
-            not the address. We also count when people start the survey or use the stories and audio. If you're signed in, these are
+            not the address. We also count when people start the survey or use the stories. If you're signed in, these are
             linked to your account.
           </li>
           <li>
@@ -147,9 +147,6 @@ function PrivacyPage() {
             also writes the building and neighborhood stories from public records, which can include the owner's name. Street View
             gets the location of the address you look up. Google also provides Google sign-in, the site's fonts, and the email account
             we send from.
-          </li>
-          <li>
-            <Term>ElevenLabs</Term> turns stories into audio. It gets the words of the story, not who is listening.
           </li>
           <li>
             <Term>OpenStreetMap</Term> provides our maps. It gets the address you look up in Your Home, or the spot you tap on that
