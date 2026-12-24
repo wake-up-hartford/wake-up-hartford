@@ -31,6 +31,8 @@ export const NAVIGATOR_CREDIT = "Resource information from Hartford Navigator";
 export const NAVIGATOR_URL = "https://www.hfdnavigator.com";
 
 export type PlanShape = {
+  /** What the plan is written in. Missing on plans made before December 24, 2026. */
+  language?: "en" | "es";
   priority_summary: string;
   crisis_flags: { note: string; hotline: string }[];
   weeks: { week: number; focus: string; steps: unknown[] }[];

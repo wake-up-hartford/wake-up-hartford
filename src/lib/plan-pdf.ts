@@ -1,4 +1,5 @@
 import { jsPDF } from "jspdf";
+import { CRISIS_WORDS } from "@/lib/crisis-help";
 import resources from "@/data/ct-resources.json";
 import { NAVIGATOR_CREDIT, NAVIGATOR_URL, type PlanResource, type PlanShape, type StepRow } from "@/lib/plan-types";
 import { SITE_HOST } from "@/lib/site";
@@ -112,11 +113,12 @@ export function generatePlanPdf({ plan, steps, generatedAt }: PlanPdfInput, logo
 
   // Crisis flags
   if (plan.crisis_flags && plan.crisis_flags.length > 0) {
-    addText("Get help right away", { size: 13, bold: true });
+    const words = CRISIS_WORDS[plan.language ?? "en"];
+    addText(words.heading, { size: 13, bold: true });
     y += 4;
     for (const flag of plan.crisis_flags) {
       addText(`• ${flag.note}`, { size: 10 });
-      addText(`  Hotline: ${flag.hotline}`, { size: 10, bold: true });
+      addText(`  ${words.hotline}: ${flag.hotline}`, { size: 10, bold: true });
       y += 4;
     }
     y += 8;

@@ -556,7 +556,7 @@ function aboutYou(answers: Answers) {
   return {
     // "Not sure" counts as Hartford: most people using this site live there.
     county: one("a1") === "No" ? "Other" : "Hartford",
-    language: one("a2") === "Sí, en español" ? "es" : "en",
+    language: one("a2") === "Sí, en español" ? ("es" as const) : ("en" as const),
     transport: (
       { "I have a car": "car", "Bus or walking": "bus", "I don't have a reliable ride": "none" } as const
     )[one("a3") ?? "Bus or walking"] ?? "bus",
@@ -1117,7 +1117,7 @@ function SurveyScreen({
 
       {/* Always on the page, so screen readers announce the help when it appears. */}
       <div aria-live="polite">
-        <CrisisHelp items={crisisItems(crisisFor([question], answers))} className="mt-4" />
+        <CrisisHelp items={crisisItems(crisisFor([question], answers), aboutYou(answers).language)} lang={aboutYou(answers).language} className="mt-4" />
       </div>
 
       <div className="mt-6 flex items-center gap-3">
@@ -1212,7 +1212,7 @@ function SummaryScreen({
         </p>
       </div>
 
-      <CrisisHelp items={crisisItems(crisisFor(ALL_QUESTIONS, answers))} />
+      <CrisisHelp items={crisisItems(crisisFor(ALL_QUESTIONS, answers), aboutYou(answers).language)} lang={aboutYou(answers).language} />
 
       {/* One card: what matters most, then each area by how soon it needs help. */}
       <div className="pop-card pop-purple mb-5 divide-y divide-border rounded-2xl bg-card px-4 text-card-foreground">
@@ -1320,6 +1320,7 @@ function PlanGenerator({
   if (loading) return null;
 
   const worryNeedsSupport = mentionsSelfHarm(worry);
+  const { language } = aboutYou(answers);
   const crisis: CrisisId[] = [...crisisFor(ALL_QUESTIONS, answers), ...(worryNeedsSupport ? (["support"] as const) : [])];
 
   const handleGenerate = async () => {
@@ -1362,7 +1363,7 @@ function PlanGenerator({
             placeholder="e.g. My landlord said I have to be out by the 30th."
             className="input" />
           <div aria-live="polite">
-            {worryNeedsSupport && !error && <CrisisHelp items={crisisItems(["support"])} className="mt-3" />}
+            {worryNeedsSupport && !error && <CrisisHelp items={crisisItems(["support"], language)} lang={language} className="mt-3" />}
           </div>
         </div>
 
@@ -1370,7 +1371,7 @@ function PlanGenerator({
           <>
             <p className="rounded-lg bg-destructive/10 px-3 py-2 text-[12px] text-destructive">{error}</p>
             {/* No plan, so repeat the help here instead of leaving them with only an error. */}
-            <CrisisHelp items={crisisItems(crisis)} className="" />
+            <CrisisHelp items={crisisItems(crisis, language)} lang={language} className="" />
           </>
         )}
 

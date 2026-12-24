@@ -152,7 +152,7 @@ function PlanPage() {
         total={total}
       />
 
-      <CrisisFlags flags={plan.crisis_flags ?? []} />
+      <CrisisFlags flags={plan.crisis_flags ?? []} lang={plan.language} />
 
       <div className="space-y-4">
         {[1, 2, 3, 4].map((w) => {
