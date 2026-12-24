@@ -517,7 +517,7 @@ Cut-over copies the latest data across one final time and points the public at t
     - **Once a year** (next: December 2027), check each fixed entry's phone number and link.
 - [ ] **Clear out test data.** List the test accounts and test records in Supabase that need deleting.
 - [ ] **Add a "This isn't my computer / Start over" button.** Residents often use shared computers, and a guest who walks away leaves their plan open in the browser for the next person (4.11). The button signs the visitor out, clears the guest session and anything the app saved in the browser, and returns to the start. Build it with Claude Code on its own branch, then test it on the pull request's Netlify preview before cut-over.
-- [ ] **Create a privacy policy page**, for example at `/privacy`, and link to it from the footer and the sign-up form. Google sign-in needs its address (next item). The app has no privacy page yet. The About page has a short "Privacy & Data Use" section to borrow the tone from, but it can't be reused as written:
+- [x] **Create a privacy policy page**, for example at `/privacy`, and link to it from the footer and the sign-up form. Google sign-in needs its address (next item). The app has no privacy page yet. The About page has a short "Privacy & Data Use" section to borrow the tone from, but it can't be reused as written:
     - It says addresses aren't stored, but address onboarding saves the street address and ZIP code to each profile.
     - It leaves out names, phone numbers, text-alert choices, saved Life survey answers, usage events and app survey responses.
     - It doesn't name the outside services: Google Gemini writes plans from Life survey answers, ElevenLabs reads stories aloud, and Google Maps, Street View and Google sign-in load from Google.
@@ -525,6 +525,7 @@ Cut-over copies the latest data across one final time and points the public at t
     Ask Claude Code to draft the page from what the app actually collects and shares, then have an NAACP leader review it. Update the About page section to match, or link it to the new page.
     - **Drafted in December 2026** (`src/routes/privacy.tsx`) from what the code and database do. It's linked from the footer, the sign-up form, Your Life and About. Tick this step once an NAACP leader has approved the wording.
     - **Terms of use drafted December 16** (`src/routes/terms.tsx`), linked from the same places, for NAACP to approve with the privacy policy. No lawyer has read either page.
+    - **Approved for NAACP on December 23, 2026,** and published with the terms that day.
     - Both pages say people must be 18 or older to make an account or a plan. Google's Gemini API terms don't allow it in sites aimed at, or likely to be used by, people under 18.
     - Open items the draft turned up:
         - Fixed December 15 (#100): deleting an account now also deletes that person's `user_events` and survey response rows. To delete an account, use Supabase's **Authentication** page; the app has no button for it.

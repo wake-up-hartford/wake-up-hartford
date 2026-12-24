@@ -251,7 +251,7 @@ function PrivacyPage() {
         </p>
       </Section>
 
-      <p className="mt-10 text-[13px] text-muted-foreground">Last updated December 16, 2026.</p>
+      <p className="mt-10 text-[13px] text-muted-foreground">Last updated December 23, 2026.</p>
     </AppShell>
   );
 }
