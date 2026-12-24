@@ -1,141 +1,143 @@
 import { useEffect, useRef, useState } from "react";
-import { useServerFn } from "@tanstack/react-start";
-import { Loader2, Pause, Play, Volume2 } from "lucide-react";
+import { Pause, Play, Volume2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { synthesizeStory } from "@/lib/tts.functions";
-import { withSession } from "@/lib/track-event";
+import { pickVoice, splitSentences, type SpeechLanguage } from "@/lib/read-aloud";
 
 type Props = {
-  text: string | null | undefined;
-  /** Stable cache key (e.g. tract id + tone + language). Audio is cached per key in memory. */
-  cacheKey: string;
-  /** A saved recording to play. Without one, the text is recorded on the spot. */
-  audioUrl?: string;
-  language?: "en" | "es";
+  text: string;
+  language?: SpeechLanguage;
   /** Extra classes for the button, such as a solid action style. */
   className?: string;
 };
 
-const audioCache = new Map<string, string>(); // cacheKey -> object URL
+const LABELS = {
+  en: {
+    pause: "Pause",
+    resume: "Resume",
+    play: "Click to Listen",
+    error: "Your device couldn't read this aloud.",
+  },
+  es: {
+    pause: "Pausar",
+    resume: "Reanudar",
+    play: "Escuchar",
+    error: "Tu dispositivo no pudo leer esto en voz alta.",
+  },
+};
 
-export function ListenButton({ text, cacheKey, audioUrl, language = "en", className }: Props) {
-  const synth = withSession(useServerFn(synthesizeStory));
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-  const [status, setStatus] = useState<"idle" | "loading" | "playing" | "paused" | "error">("idle");
-  const [errMsg, setErrMsg] = useState<string | null>(null);
+// Reads a story aloud with the voice built into the person's phone or computer,
+// so it's free and needs no account. The button is hidden when the device can't
+// do it, or has no voice for the language.
+export function ListenButton({ text, language = "en", className }: Props) {
+  const [voices, setVoices] = useState<SpeechSynthesisVoice[] | null>(null); // null: can't read aloud
+  const [status, setStatus] = useState<"idle" | "playing" | "paused" | "error">("idle");
+  const next = useRef(0); // the sentence to read next
+  const run = useRef(0); // goes up on every start and stop, so old events are ignored
+  const active = useRef(false);
+  const queued = useRef<SpeechSynthesisUtterance[]>([]); // some browsers drop speech nothing refers to
+  const timer = useRef<number | undefined>(undefined);
 
-  // Stop & reset whenever the underlying text changes
+  // Browsers often load their list of voices a moment after the page.
   useEffect(() => {
-    if (audioRef.current) {
-      audioRef.current.pause();
-      audioRef.current = null;
-    }
-    setStatus("idle");
-    setErrMsg(null);
-  }, [cacheKey]);
-
-  useEffect(() => {
-    return () => {
-      audioRef.current?.pause();
-    };
+    if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) return;
+    const load = () => setVoices(window.speechSynthesis.getVoices());
+    load();
+    window.speechSynthesis.addEventListener?.("voiceschanged", load);
+    return () => window.speechSynthesis.removeEventListener?.("voiceschanged", load);
   }, []);
 
-  // onMissing: what to do if the file can't be played, such as a saved
-  // recording that hasn't been made yet.
-  const playFromUrl = (url: string, onMissing?: () => void) => {
-    const audio = new Audio(url);
-    let started = false;
-    let failed = false; // the error and the play() rejection can both fire
+  const stop = () => {
+    run.current++;
+    window.clearTimeout(timer.current);
+    if (active.current) window.speechSynthesis.cancel();
+    active.current = false;
+  };
+
+  // Stop and go back to the start when the story changes, and stop on leaving.
+  useEffect(() => {
+    next.current = 0;
+    setStatus("idle");
+    return stop;
+  }, [text, language]);
+
+  // An empty list can just mean the browser doesn't share it, so still offer the button.
+  if (!voices || (voices.length > 0 && !pickVoice(voices, language))) return <span />;
+
+  const start = () => {
+    const synth = window.speechSynthesis;
+    const sentences = splitSentences(text);
+    const voice = pickVoice(voices, language);
+    stop();
+    synth.cancel(); // stops any other story
+    const thisRun = run.current;
+    const current = () => run.current === thisRun;
+    let heard = false;
+    active.current = true;
+    setStatus("playing");
+
     const fail = () => {
-      if (failed) return;
-      failed = true;
-      if (!started && onMissing) return onMissing();
+      stop();
       setStatus("error");
-      setErrMsg("Couldn't play audio.");
     };
-    audioRef.current = audio;
-    audio.onended = () => setStatus("idle");
-    audio.onpause = () => {
-      if (!audio.ended) setStatus("paused");
-    };
-    audio.onplay = () => setStatus("playing");
-    // "play" fires as soon as play() is called, even for a missing file;
-    // "playing" only once sound starts.
-    audio.onplaying = () => {
-      started = true;
-    };
-    audio.onerror = fail;
-    void audio.play().catch(fail);
+    // Some browsers accept the speech but never play it.
+    timer.current = window.setTimeout(() => current() && fail(), 5000);
+
+    // One piece per sentence: some browsers cut off long speech, and pausing
+    // isn't reliable on Android, so Resume starts again at the same sentence.
+    queued.current = sentences.slice(next.current).map((sentence, i) => {
+      const index = next.current + i;
+      const speech = new SpeechSynthesisUtterance(sentence);
+      speech.lang = voice?.lang.replace("_", "-") ?? (language === "es" ? "es-US" : "en-US");
+      if (voice) speech.voice = voice;
+      speech.onstart = () => {
+        if (!current()) return;
+        heard = true;
+        window.clearTimeout(timer.current);
+        next.current = index;
+      };
+      speech.onend = () => {
+        if (!current() || index < sentences.length - 1) return;
+        if (!heard) return fail(); // finished without a sound
+        stop();
+        next.current = 0;
+        setStatus("idle");
+      };
+      speech.onerror = (e) => {
+        if (!current()) return;
+        // Another story started, or the browser stopped this one.
+        if (e.error === "interrupted" || e.error === "canceled") {
+          run.current++;
+          window.clearTimeout(timer.current);
+          active.current = false;
+          setStatus("paused");
+        } else fail();
+      };
+      return speech;
+    });
+    queued.current.forEach((speech) => synth.speak(speech));
   };
 
-  const handleClick = async () => {
-    if (!text) return;
-
-    if (status === "playing" && audioRef.current) {
-      audioRef.current.pause();
-      return;
-    }
-    if (status === "paused" && audioRef.current) {
-      void audioRef.current.play();
-      return;
-    }
-
-    const made = audioCache.get(cacheKey);
-    if (made) {
-      playFromUrl(made);
-      return;
-    }
-    // Until a saved recording is added, make the audio on the spot instead.
-    if (audioUrl) {
-      setStatus("loading");
-      playFromUrl(audioUrl, () => void makeAndPlay());
-      return;
-    }
-    await makeAndPlay();
+  const handleClick = () => {
+    if (status !== "playing") return start();
+    stop();
+    setStatus("paused");
   };
 
-  const makeAndPlay = async () => {
-    if (!text) return;
-    setStatus("loading");
-    setErrMsg(null);
-    try {
-      const result = await synth({ data: { text, language } });
-      if ("error" in result) throw new Error(result.error);
-      const url = `data:${result.mimeType};base64,${result.audioBase64}`;
-      audioCache.set(cacheKey, url);
-      playFromUrl(url);
-    } catch (e) {
-      console.error(e);
-      setStatus("error");
-      setErrMsg(e instanceof Error ? e.message : "Couldn't generate audio.");
-    }
-  };
-
-
-  const disabled = !text || status === "loading";
-  const labels = language === "es"
-    ? { loading: "Cargando…", pause: "Pausar", resume: "Reanudar", play: "Escuchar" }
-    : { loading: "Loading…", pause: "Pause", resume: "Resume", play: "Click to Listen" };
+  const labels = LABELS[language];
   const label =
-    status === "loading"
-      ? labels.loading
-      : status === "playing"
-        ? labels.pause
-        : status === "paused"
-          ? labels.resume
-          : labels.play;
-  const Icon =
-    status === "loading" ? Loader2 : status === "playing" ? Pause : status === "paused" ? Play : Volume2;
-
+    status === "playing" ? labels.pause : status === "paused" ? labels.resume : labels.play;
+  const Icon = status === "playing" ? Pause : status === "paused" ? Play : Volume2;
 
   return (
     <div className="flex items-center gap-2">
-      <Button variant="outline" size="sm" onClick={handleClick} disabled={disabled} className={className}>
-        <Icon className={`h-4 w-4 ${status === "loading" ? "animate-spin" : ""}`} />
+      <Button variant="outline" size="sm" onClick={handleClick} className={className}>
+        <Icon aria-hidden="true" className="h-4 w-4" />
         {label}
       </Button>
-      {status === "error" && errMsg && (
-        <span className="text-xs text-destructive">{errMsg}</span>
+      {status === "error" && (
+        <span role="alert" className="text-xs text-destructive">
+          {labels.error}
+        </span>
       )}
     </div>
   );

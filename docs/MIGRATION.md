@@ -49,14 +49,14 @@ This guide moves Wake Up Hartford to four new places, each owned by the project:
 | Website hosting | lovable.app | Netlify (or Cloudflare Pages) | Free tier to start |
 | Editing tool | Lovable editor | Claude Code (desktop app) | Included in a Claude subscription |
 
-Gemini (AI text), ElevenLabs (audio) and Google Maps usage are separate, usage-based costs, likely a few dollars a month at pilot scale. The web address costs nothing, since NAACP already owns wakeupwednesday.org.
+Gemini (AI text) and Google Maps usage are separate, usage-based costs, likely a few dollars a month at pilot scale. The web address costs nothing, since NAACP already owns wakeupwednesday.org.
 
 **What the inventory found (November 19).** The app is a TanStack Start app with server functions, running on Lovable Cloud.
 
 - **Data:** 11 database tables, about 49,000 rows, mostly city data.
 - **Sign-in:** email and password, Google (through Lovable's sign-in library), and guest sessions.
 - **AI text:** Gemini, through Lovable's AI gateway.
-- **Story Player audio:** ElevenLabs, called from the app's server.
+- **Story audio:** the voice built into the person's device. ElevenLabs was used until December 2026.
 - **Not present:** Supabase Edge Functions and scheduled jobs. The one storage bucket isn't used by the app.
 
 **Decisions made:**
@@ -517,12 +517,21 @@ Cut-over copies the latest data across one final time and points the public at t
     - **Once a year** (next: December 2027), check each fixed entry's phone number and link.
 - [ ] **Clear out test data.** List the test accounts and test records in Supabase that need deleting.
 - [ ] **Add a "This isn't my computer / Start over" button.** Residents often use shared computers, and a guest who walks away leaves their plan open in the browser for the next person (4.11). The button signs the visitor out, clears the guest session and anything the app saved in the browser, and returns to the start. Build it with Claude Code on its own branch, then test it on the pull request's Netlify preview before cut-over.
-- [ ] **Create a privacy policy page**, for example at `/privacy`, and link to it from the footer and the sign-up form. Google sign-in needs its address (next item). The app has no privacy page yet. The About page has a short "Privacy & Data Use" section to borrow the tone from, but it can't be reused as written:
+- [x] **Create a privacy policy page**, for example at `/privacy`, and link to it from the footer and the sign-up form. Google sign-in needs its address (next item). The app has no privacy page yet. The About page has a short "Privacy & Data Use" section to borrow the tone from, but it can't be reused as written:
     - It says addresses aren't stored, but address onboarding saves the street address and ZIP code to each profile.
     - It leaves out names, phone numbers, text-alert choices, saved Life survey answers, usage events and app survey responses.
     - It doesn't name the outside services: Google Gemini writes plans from Life survey answers, ElevenLabs reads stories aloud, and Google Maps, Street View and Google sign-in load from Google.
 
     Ask Claude Code to draft the page from what the app actually collects and shares, then have an NAACP leader review it. Update the About page section to match, or link it to the new page.
+    - **Drafted in December 2026** (`src/routes/privacy.tsx`) from what the code and database do. It's linked from the footer, the sign-up form, Your Life and About. Tick this step once an NAACP leader has approved the wording.
+    - **Terms of use drafted December 16** (`src/routes/terms.tsx`), linked from the same places, for NAACP to approve with the privacy policy. No lawyer has read either page.
+    - **Approved for NAACP on December 23, 2026,** and published with the terms that day.
+    - Both pages say people must be 18 or older to make an account or a plan. Google's Gemini API terms don't allow it in sites aimed at, or likely to be used by, people under 18.
+    - Open items the draft turned up:
+        - Fixed December 15 (#100): deleting an account now also deletes that person's `user_events` and survey response rows. To delete an account, use Supabase's **Authentication** page; the app has no button for it.
+        - Fixed December 15 (#100): people can change their email choice in Your Profile. Signing up with Google keeps the choice too (#101).
+        - Nothing is deleted on a schedule. Decide how long to keep address lookups and survey summaries.
+        - Texts are hidden until a texting service is connected (#103). To turn them on, set `TEXTING_AVAILABLE` in `src/lib/texting.ts` to true, and add texts and the service to the privacy policy.
 - [ ] **Publish the Google sign-in app in Google Cloud.** Until then it stays in Testing, and only listed test users can use Google sign-in. Do this once the subdomain and the privacy page are live. In the Google Cloud console, under the project email, open **Google Auth Platform**:
     1. On the **Branding** page, set the app home page to `https://hartford.wakeupwednesday.org`, add the privacy policy link, and add `wakeupwednesday.org` to **Authorized domains**.
     2. Click **Publish app** (on the **Audience** page in current versions of the console).
@@ -578,7 +587,7 @@ Keep Lovable as a safety net until the new site has run cleanly for a few weeks.
 
 - [ ] Update any QR codes, flyers, social posts or emails that point straight at the lovable.app address, so they use the subdomain or the Wake Up Wednesday page.
 - [ ] Delete test accounts and test records from Supabase.
-- [ ] **Move ElevenLabs to a project-owned account.** The Story Player still uses the ElevenLabs key from Lovable. Create an ElevenLabs account under the project email, choose a plan that fits the expected audio use, and make a new API key. If the app uses voices from the old account's voice library, add them to the new account first. Then put the new key in Netlify's `ELEVENLABS_API_KEY` setting (marked secret) and in `.env.local`, redeploy, and play a story in English and Spanish.
+- [x] **Move ElevenLabs to a project-owned account.** No longer needed: in December 2026 the Listen buttons switched to the voice built into the person's device. After that change is live, delete `ELEVENLABS_API_KEY` from Netlify and `.env.local`.
 - [ ] Confirm backup coverage on your Supabase plan. Free plans include limited backups. Upgrade before you rely on the site for anything you can't afford to lose.
 - [ ] Turn on CAPTCHA protection for sign-ins, including anonymous sign-ins. With anonymous sign-ins on, anyone can create unlimited guest accounts, and Supabase recommends CAPTCHA to stop automated abuse. Pick a provider (hCaptcha or Cloudflare Turnstile), add its keys under **Authentication → Attack Protection**, and ask Claude Code to add the CAPTCHA widget to the sign-in page and the guest flow. Until then, keep Supabase's default rate limits on.
 
@@ -590,7 +599,7 @@ Keep Lovable as a safety net until the new site has run cleanly for a few weeks.
 4. **Disconnect Git sync** in **Project settings → Git**. The GitHub repository stays and becomes the only copy that matters.
 5. **Change or cancel the Lovable subscription.** Moving the site doesn't cancel billing on its own.
 6. **Replace any API keys** that were ever stored in Lovable with new ones, then update them in Supabase.
-7. **Delete the old Lovable ElevenLabs key** in the ElevenLabs account it came from. Once lovable.app is unpublished (step 2) and the new site uses the project's own key, nothing needs it.
+7. **Delete the old Lovable ElevenLabs key** in the ElevenLabs account it came from. Once lovable.app is unpublished (step 2), nothing needs it.
 
 ### How changes work from now on
 
@@ -600,7 +609,7 @@ Keep Lovable as a safety net until the new site has run cleanly for a few weeks.
 | Update data pipelines | Ask Claude Code to write or adjust the scripts and scheduled jobs in the repository. The nightly city data refresh is `scripts/refresh-city-data.ts`, run by `.github/workflows/refresh-city-data.yml`; if the city renames a field or moves a dataset, it fails until the script is updated. |
 | Undo a bad change | Revert the pull request on GitHub, or roll back to an earlier deploy in Netlify with one click. |
 | Add a volunteer developer | Invite them to the GitHub organization. No Lovable seat needed. |
-| Monthly check (30 minutes) | Ask Claude Code to update dependencies and fix anything they break. Review Supabase, Netlify, Google Cloud (Gemini and Maps) and ElevenLabs usage. Open Your Home, open "Tap to learn about this data" below the address card, and check the city data dates are recent; if not, look at the latest **Refresh city data** run under **Actions** in GitHub. If the Supabase server key is ever changed, update the `SUPABASE_SERVICE_ROLE_KEY` secret in GitHub too. |
+| Monthly check (30 minutes) | Ask Claude Code to update dependencies and fix anything they break. Review Supabase, Netlify, and Google Cloud (Gemini and Maps) usage. Open Your Home, open "Tap to learn about this data" below the address card, and check the city data dates are recent; if not, look at the latest **Refresh city data** run under **Actions** in GitHub. If the Supabase server key is ever changed, update the `SUPABASE_SERVICE_ROLE_KEY` secret in GitHub too. |
 
 ### Hand-off basics
 

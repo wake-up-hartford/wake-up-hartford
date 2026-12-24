@@ -102,7 +102,6 @@ export function BuildingStory({ data }: { data: Found }) {
             {mutation.data?.story ? (
               <ListenButton
                 text={mutation.data.story}
-                cacheKey={`building:${data.address.normalized}:${language}`}
                 language={language}
                 className="pop-btn h-auto rounded-sm bg-pink px-4 py-2.5 text-sm font-bold text-primary-foreground hover:text-primary-foreground"
               />

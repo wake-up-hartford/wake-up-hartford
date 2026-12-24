@@ -4,7 +4,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { ListenButton } from "@/components/ListenButton";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { useLanguage } from "@/lib/language";
-import { neighborhoodStory, storyAudioPath } from "@/lib/neighborhood-stories";
+import { neighborhoodStory } from "@/lib/neighborhood-stories";
 
 // The neighborhood's story in a box that opens on the page, with a button to
 // hear it read aloud. Closed at first so the numbers below stay in view.
@@ -13,8 +13,6 @@ export function NeighborhoodStory({ neighborhood }: { neighborhood: string }) {
   const [language] = useLanguage();
   const story = neighborhoodStory(neighborhood, language);
   if (!story) return null;
-
-  const audio = storyAudioPath(neighborhood, language, story);
 
   const handleCopy = async () => {
     await navigator.clipboard.writeText(story);
@@ -34,8 +32,6 @@ export function NeighborhoodStory({ neighborhood }: { neighborhood: string }) {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <ListenButton
               text={story}
-              cacheKey={audio}
-              audioUrl={audio}
               language={language}
               className="pop-btn h-auto rounded-sm bg-pink px-4 py-2.5 text-sm font-bold text-primary-foreground hover:text-primary-foreground"
             />
@@ -50,7 +46,7 @@ export function NeighborhoodStory({ neighborhood }: { neighborhood: string }) {
 
           <div className="mt-4 flex items-end justify-between gap-3 border-t border-border pt-3">
             <p className="text-[11px] leading-relaxed text-muted-foreground">
-              Data: CT Data Collaborative, 2024 American Community Survey 5-Year Estimates. The voice is computer-generated.
+              Data: CT Data Collaborative, 2024 American Community Survey 5-Year Estimates.
             </p>
             <button
               type="button"

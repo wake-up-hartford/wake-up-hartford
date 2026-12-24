@@ -164,7 +164,7 @@ function PaidUsageCard({ range }: { range: Range }) {
     refetchInterval: 60_000,
   });
   const rows = PAID_FEATURES.map((f) => ({ ...f, ...q.data?.features.find((u) => u.feature === f.id) }));
-  const geminiTotal = rows.reduce((sum, r) => sum + (r.costEach ?? 0) * (r.uses ?? 0), 0);
+  const geminiTotal = rows.reduce((sum, r) => sum + r.costEach * (r.uses ?? 0), 0);
 
   return (
     <Card className="p-4">
@@ -191,7 +191,7 @@ function PaidUsageCard({ range }: { range: Range }) {
                     <td className="py-1.5 pr-3">{r.label}</td>
                     <td className="py-1.5 pr-3 text-right font-mono">{r.uses ?? 0}</td>
                     <td className="py-1.5 pr-3 text-right font-mono">
-                      {r.costEach === null ? "Plan credits" : usd(r.costEach * (r.uses ?? 0))}
+                      {usd(r.costEach * (r.uses ?? 0))}
                     </td>
                     <td className="py-1.5 text-right font-mono">
                       {r.last24h ?? 0} of {r.siteLimit ?? 0}
@@ -209,8 +209,7 @@ function PaidUsageCard({ range }: { range: Range }) {
           </div>
           <p className="mt-3 text-xs text-muted-foreground">
             Estimates use Gemini&apos;s 2027 price, about 3.5¢ per building story and 7¢ per plan, so they may run high.
-            For the actual amounts billed, see Billing in Google AI Studio and Usage in ElevenLabs, signed in with the
-            project email. Uses before December 20, 2026 weren&apos;t kept.
+            For the actual amounts billed, see Billing in Google AI Studio, signed in with the project email. Uses before December 20, 2026 weren&apos;t kept.
           </p>
         </>
       )}
