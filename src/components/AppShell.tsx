@@ -157,7 +157,7 @@ export function Card({ children, className = "" }: { children: ReactNode; classN
 
 export function SeverityPill({ severity, children }: { severity: "good" | "watch" | "concern"; children: ReactNode }) {
   const styles = {
-    good: "bg-success/15 text-success border-success/25",
+    good: "bg-success/15 text-success-deep border-success/25",
     watch: "bg-warning/20 text-warning-foreground border-warning/40",
     concern: "bg-destructive/12 text-destructive border-destructive/30",
   }[severity];

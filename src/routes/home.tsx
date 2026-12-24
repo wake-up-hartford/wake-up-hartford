@@ -414,7 +414,7 @@ function ExpandableIndicator({
           </div>
           <div className="flex shrink-0 flex-col items-end gap-1">
             <SeverityPill severity={severity}>{pillText ?? severity}</SeverityPill>
-            <span className="flex items-center gap-0.5 text-[10px] font-medium text-muted-foreground/80">
+            <span className="flex items-center gap-0.5 text-[10px] font-medium text-muted-foreground">
               <span className="group-data-[state=open]:hidden">Expand</span>
               <span className="hidden group-data-[state=open]:inline">Collapse</span>
               <ChevronDown className="h-3 w-3 transition-transform group-data-[state=open]:rotate-180" />
@@ -549,8 +549,8 @@ const caseSeverity = (c: Found["counts"]): Severity =>
 const RESULT_STYLE: Record<CaseResult, string> = {
   violation: "bg-destructive/15 text-destructive",
   checking: "bg-warning/20 text-foreground",
-  fixed: "bg-success/15 text-success",
-  no_violation: "bg-success/15 text-success",
+  fixed: "bg-success/15 text-success-deep",
+  no_violation: "bg-success/15 text-success-deep",
   closed: "bg-muted text-muted-foreground",
   unknown: "bg-muted text-muted-foreground",
 };

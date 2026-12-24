@@ -218,7 +218,7 @@ function ShelterNotice() {
           )}
           <a
             href="tel:211"
-            className="mt-3 inline-flex items-center gap-2 rounded-full bg-pink px-5 py-2.5 text-sm font-bold text-primary-foreground hover:opacity-90"
+            className="mt-3 inline-flex items-center gap-2 rounded-full bg-pink px-5 py-2.5 text-sm dark:bg-pink-deep font-bold text-primary-foreground hover:opacity-90"
           >
             <Phone className="h-4 w-4" /> Call 2-1-1
           </a>
