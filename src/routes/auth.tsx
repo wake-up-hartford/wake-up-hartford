@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { siteUrl } from "@/lib/site";
 import { useEffect, useRef, useState } from "react";
 import type { User } from "@supabase/supabase-js";
@@ -106,6 +106,24 @@ const primaryBtn =
 
 const secondaryBtn =
   "pop-btn flex w-full items-center justify-center gap-2 rounded-full bg-card px-5 py-3 text-[14px] font-semibold text-card-foreground";
+
+function TermsNote() {
+  return (
+    <p className="text-[12px] leading-snug text-card-foreground/70">
+      You must be 18 or older to make an account. By making one, you agree to our{" "}
+      <Link to="/terms" target="_blank" className="underline">
+        Terms of Use
+        <span className="sr-only"> (opens a new page)</span>
+      </Link>
+      . See what we save and why in our{" "}
+      <Link to="/privacy" target="_blank" className="underline">
+        Privacy Policy
+        <span className="sr-only"> (opens a new page)</span>
+      </Link>
+      .
+    </p>
+  );
+}
 
 function AuthPage() {
   const nav = useNavigate();
@@ -486,8 +504,9 @@ function AuthPage() {
               <span>No, I do not want to receive resources and updates.</span>
             </label>
             <p className="text-[12px] leading-snug text-card-foreground/70">
-              Change choice anytime from your "You" settings.
+              You can change this anytime in Your Profile.
             </p>
+            <TermsNote />
           </div>
         </div>
 
@@ -729,7 +748,7 @@ function AuthPage() {
           <span>No, I do not want to receive resources and updates.</span>
         </label>
         <p className="text-[12px] leading-snug text-card-foreground/70">
-          You can change it anytime from your account settings.
+          You can change this anytime in Your Profile.
         </p>
         {TEXTING_AVAILABLE && (
           <label className={`flex items-start gap-2 text-[13px] leading-snug ${phone.trim() ? "text-card-foreground" : "text-card-foreground/60"}`}>
@@ -746,6 +765,7 @@ function AuthPage() {
             </span>
           </label>
         )}
+        <TermsNote />
         {error && <p className="text-[13px] text-destructive">{error}</p>}
         <button
           type="submit"
