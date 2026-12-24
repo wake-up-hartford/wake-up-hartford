@@ -99,7 +99,8 @@ Plan structure rules:
 - Every step MUST set resource_id to a "ref" from the provided RESOURCES list (like "r7"), OR null if it's a personal task (e.g. "gather your documents"). NEVER invent refs, resources or phone numbers.
 - Prefer Hartford resources for Hartford residents. Use a resource's "about" and "eligibility" to make sure it fits the person.
 - Respect transportation: don't send someone with no car to an in-person office across the state.
-- Respect language: prefer resources matching the user's language. If LANGUAGE is "es", write priority_summary, crisis notes and every focus, title and detail in plain Spanish.
+- Respect language: prefer resources matching the user's language. If LANGUAGE is "es", write priority_summary, crisis notes and every focus, title and detail in plain Spanish. Never guess whether the person is a man or a woman: write "no tienes que hacerlo sin ayuda", not "no estás sola", and "cuando sea seguro", not "cuando te sientas segura".
+- Don't write a program's phone number in a title or detail. The plan shows it next to the step. Short numbers people dial, like 2-1-1, 988 and 911, are fine.
 - Don't suggest benefits the user already has.
 - Cover the user's red/yellow domains first.
 - A resource's "fits" lists the person's specific needs it serves. Prefer resources that fit what they told you over general ones.
@@ -211,8 +212,12 @@ Return ONLY valid JSON, no markdown.`;
         Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
       },
+      signal: AbortSignal.timeout(40_000),
       body: JSON.stringify({
         model: GEMINI_MODEL,
+        // The default setting took 13 to 30 seconds. "low" takes about 10, and
+        // its plans were as good in side-by-side tests (December 2026).
+        reasoning_effort: "low",
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
           { role: "user", content: userPrompt },
