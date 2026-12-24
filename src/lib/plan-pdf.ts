@@ -1,5 +1,6 @@
 import { jsPDF } from "jspdf";
 import { CRISIS_WORDS } from "@/lib/crisis-help";
+import { dateLocale, translator } from "@/lib/spanish";
 import resources from "@/data/ct-resources.json";
 import { NAVIGATOR_CREDIT, NAVIGATOR_URL, type PlanResource, type PlanShape, type StepRow } from "@/lib/plan-types";
 import { SITE_HOST } from "@/lib/site";
@@ -66,6 +67,8 @@ export function loadPdfLogo(src: string): Promise<PdfLogo | null> {
 }
 
 export function generatePlanPdf({ plan, steps, generatedAt }: PlanPdfInput, logo?: PdfLogo | null): Blob {
+  const lang = plan.language ?? "en";
+  const t = translator(lang);
   const doc = new jsPDF({ unit: "pt", format: "letter", orientation: "portrait" });
   const margin = 40;
   let y = margin;
@@ -95,13 +98,13 @@ export function generatePlanPdf({ plan, steps, generatedAt }: PlanPdfInput, logo
     const logoWidth = (logo.width / logo.height) * logoHeight;
     doc.addImage(logo.dataUrl, "JPEG", margin, y - 12, logoWidth, logoHeight);
     y += logoHeight + 14;
-    addText("Your 30-Day Plan", { size: 16, bold: true, lineHeight: 1.3 });
+    addText(t("Your 30-Day Plan"), { size: 16, bold: true, lineHeight: 1.3 });
   } else {
-    addText("Wake Up Hartford — Your 30-Day Plan", { size: 16, bold: true, lineHeight: 1.3 });
+    addText(`Wake Up Hartford — ${t("Your 30-Day Plan")}`, { size: 16, bold: true, lineHeight: 1.3 });
   }
   y += 6;
   if (generatedAt) {
-    addText(`Made ${new Date(generatedAt).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}`, {
+    addText(t("Made {date}", { date: new Date(generatedAt).toLocaleDateString(dateLocale(lang), { month: "long", day: "numeric", year: "numeric" }) }), {
       size: 10,
       color: "#444444",
     });
@@ -113,7 +116,7 @@ export function generatePlanPdf({ plan, steps, generatedAt }: PlanPdfInput, logo
 
   // Crisis flags
   if (plan.crisis_flags && plan.crisis_flags.length > 0) {
-    const words = CRISIS_WORDS[plan.language ?? "en"];
+    const words = CRISIS_WORDS[lang];
     addText(words.heading, { size: 13, bold: true });
     y += 4;
     for (const flag of plan.crisis_flags) {
@@ -127,7 +130,7 @@ export function generatePlanPdf({ plan, steps, generatedAt }: PlanPdfInput, logo
   // Progress summary
   const total = steps.length;
   const done = steps.filter((s) => s.completed_at).length;
-  addText(`Progress: ${done} of ${total} steps done`, { size: 11, bold: true });
+  addText(t("Progress: {done} of {total} steps done", { done, total }), { size: 11, bold: true });
   y += 16;
 
   // Steps by week
@@ -143,11 +146,11 @@ export function generatePlanPdf({ plan, steps, generatedAt }: PlanPdfInput, logo
     const weekSteps = stepsByWeek.get(week) ?? [];
     if (!weekMeta && weekSteps.length === 0) continue;
 
-    addText(`Week ${week}${weekMeta?.focus ? ` — ${weekMeta.focus}` : ""}`, { size: 13, bold: true });
+    addText(`${t("Week {week}", { week })}${weekMeta?.focus ? ` — ${weekMeta.focus}` : ""}`, { size: 13, bold: true });
     y += 6;
 
     if (weekSteps.length === 0) {
-      addText("No steps for this week.", { size: 10, color: "#666666" });
+      addText(t("No steps for this week."), { size: 10, color: "#666666" });
       y += 12;
       continue;
     }
@@ -161,9 +164,9 @@ export function generatePlanPdf({ plan, steps, generatedAt }: PlanPdfInput, logo
       const resource = stepResource(step);
       if (resource) {
         const info = [
-          `Resource: ${resource.name}`,
-          resource.phone ? `Phone: ${resource.phone}` : null,
-          resource.website ? `Website: ${resource.website}` : null,
+          `${t("Resource:")} ${resource.name}`,
+          resource.phone ? `${t("Phone:")} ${resource.phone}` : null,
+          resource.website ? `${t("Website:")} ${resource.website}` : null,
         ]
           .filter(Boolean)
           .join("  ");
@@ -183,7 +186,7 @@ export function generatePlanPdf({ plan, steps, generatedAt }: PlanPdfInput, logo
   }
 
   // Footer
-  const footer = `Made with Wake Up Hartford (${SITE_HOST}), a free tool from the NAACP Greater Hartford Branch.`;
+  const footer = t("Made with Wake Up Hartford ({site}), a free tool from the NAACP Greater Hartford Branch.", { site: SITE_HOST });
   doc.setFontSize(9);
   doc.setTextColor("#666666");
   const footerSplit = doc.splitTextToSize(footer, lineWidth);

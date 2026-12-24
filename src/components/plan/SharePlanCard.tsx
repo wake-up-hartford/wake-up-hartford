@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { Loader2, Mail, MessageSquare } from "lucide-react";
 import { useSharePlanPdf, type ShareVia } from "@/hooks/use-share-plan-pdf";
 import type { PlanPdfInput } from "@/lib/plan-pdf";
+import { translator } from "@/lib/spanish";
 
 type Props = {
   planData?: PlanPdfInput;
@@ -13,6 +14,8 @@ const SHARE_TITLE = "My 30-day plan";
 const SHARE_TEXT = "Here's my 30-day plan from Wake Up Hartford. Can you help me follow through?";
 
 export function SharePlanCard({ planData }: Props) {
+  const lang = planData?.plan.language ?? "en";
+  const t = translator(lang);
   const planPath = typeof window !== "undefined" ? window.location.pathname : "";
   const { share, loading, error } = useSharePlanPdf();
   const [sharingVia, setSharingVia] = useState<ShareVia | null>(null);
@@ -20,7 +23,7 @@ export function SharePlanCard({ planData }: Props) {
 
   const handleShare = async (via: ShareVia) => {
     setSharingVia(via);
-    await share(planData ?? null, { title: SHARE_TITLE, text: SHARE_TEXT, filename, via });
+    await share(planData ?? null, { title: t(SHARE_TITLE), text: t(SHARE_TEXT), filename, via, lang });
     setSharingVia(null);
   };
 
@@ -29,18 +32,18 @@ export function SharePlanCard({ planData }: Props) {
 
   return (
     <div className="mt-6 rounded-2xl border border-border bg-card p-4 shadow-soft">
-      <h3 className="mb-1 text-[15px] font-semibold text-card-foreground">Share your plan</h3>
+      <h3 className="mb-1 text-[15px] font-semibold text-card-foreground">{t("Share your plan")}</h3>
       <p className="mb-3 text-[14px] text-card-foreground">
-        Share with a family member, case manager or advocate who can help you follow through.
+        {t("Share with a family member, case manager or advocate who can help you follow through.")}
       </p>
       <div className="grid grid-cols-2 gap-2">
         <button onClick={() => handleShare("text")} disabled={loading || !planData} className={buttonClass}>
           {sharingVia === "text" ? <Loader2 className="h-4 w-4 animate-spin" /> : <MessageSquare className="h-4 w-4" />}
-          {sharingVia === "text" ? "Preparing PDF…" : "Text"}
+          {sharingVia === "text" ? t("Preparing PDF…") : t("Text")}
         </button>
         <button onClick={() => handleShare("email")} disabled={loading || !planData} className={buttonClass}>
           {sharingVia === "email" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />}
-          {sharingVia === "email" ? "Preparing PDF…" : "Email"}
+          {sharingVia === "email" ? t("Preparing PDF…") : t("Email")}
         </button>
       </div>
       {error && <p className="mt-2 text-[12px] text-destructive">{error}</p>}

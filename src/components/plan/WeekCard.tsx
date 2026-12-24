@@ -1,9 +1,11 @@
 import { Calendar, ChevronDown } from "lucide-react";
 import { StepItem } from "./StepItem";
 import { DueDateEditor } from "./DueDateEditor";
+import { dateLocale, translator, type Lang } from "@/lib/spanish";
 import type { StepRow } from "@/lib/plan-types";
 
 type Props = {
+  lang?: Lang;
   week: number;
   focus?: string;
   steps: StepRow[];
@@ -19,6 +21,7 @@ type Props = {
 };
 
 export function WeekCard({
+  lang = "en",
   week,
   focus,
   steps,
@@ -32,6 +35,7 @@ export function WeekCard({
   onChangeDueDate,
   onToggleStep,
 }: Props) {
+  const t = translator(lang);
   const dueIsoForInput = dueDate
     ? `${dueDate.getFullYear()}-${String(dueDate.getMonth() + 1).padStart(2, "0")}-${String(dueDate.getDate()).padStart(2, "0")}`
     : "";
@@ -51,17 +55,17 @@ export function WeekCard({
           className="flex w-full flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-left"
         >
           <span className="flex items-center gap-2">
-            <span className="font-display text-xl text-card-foreground">Week {week}</span>
+            <span className="font-display text-xl text-card-foreground">{t("Week {week}", { week })}</span>
             {weekTotal > 0 && (
               <span className="text-[11px] font-semibold text-card-foreground/75">
-                {weekDone}/{weekTotal} done
+                {t("{done}/{total} done", { done: weekDone, total: weekTotal })}
               </span>
             )}
           </span>
           <span className="flex items-center gap-2">
             {focus && <span className="font-display text-[17px] font-normal leading-tight text-card-foreground">{focus}</span>}
             <span className="text-[12px] font-medium text-card-foreground/75">
-              {isCollapsed ? "Show" : "Hide"}
+              {isCollapsed ? t("Show") : t("Hide")}
             </span>
             <ChevronDown className={`h-4 w-4 shrink-0 text-card-foreground/75 transition-transform ${isCollapsed ? "-rotate-90" : ""}`} aria-hidden />
           </span>
@@ -71,7 +75,7 @@ export function WeekCard({
         <button
           type="button"
           onClick={() => onStartEdit(week)}
-          aria-label={`Edit due date for week ${week}`}
+          aria-label={t("Edit due date for week {week}", { week })}
           className={`mb-3 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold transition ${
             isCustom
               ? "bg-accent/15 text-card-foreground hover:bg-accent/25"
@@ -79,11 +83,12 @@ export function WeekCard({
           }`}
         >
           <Calendar className="h-3 w-3" aria-hidden />
-          Due {dueDate.toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+          {t("Due {date}", { date: dueDate.toLocaleDateString(dateLocale(lang), { month: "short", day: "numeric" }) })}
         </button>
       )}
       {isEditing && (
         <DueDateEditor
+          lang={lang}
           week={week}
           dueIsoForInput={dueIsoForInput}
           isCustom={isCustom}
@@ -94,7 +99,7 @@ export function WeekCard({
       {!isCollapsed && (
         <ul className="space-y-3">
           {steps.map((s) => (
-            <StepItem key={s.id} step={s} onToggle={onToggleStep} />
+            <StepItem key={s.id} lang={lang} step={s} onToggle={onToggleStep} />
           ))}
         </ul>
       )}

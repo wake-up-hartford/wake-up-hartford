@@ -1,4 +1,7 @@
+import { translator, type Lang } from "@/lib/spanish";
+
 type Props = {
+  lang?: Lang;
   week: number;
   dueIsoForInput: string;
   isCustom: boolean;
@@ -6,11 +9,12 @@ type Props = {
   onClose: () => void;
 };
 
-export function DueDateEditor({ week, dueIsoForInput, isCustom, onChange, onClose }: Props) {
+export function DueDateEditor({ lang = "en", week, dueIsoForInput, isCustom, onChange, onClose }: Props) {
+  const t = translator(lang);
   const inputId = `due-date-week-${week}`;
   return (
     <div className="mb-3 flex flex-wrap items-center gap-2 rounded-lg border border-card-foreground/20 bg-card-foreground/5 p-2.5">
-      <label htmlFor={inputId} className="text-[12px] font-semibold text-card-foreground">Due date:</label>
+      <label htmlFor={inputId} className="text-[12px] font-semibold text-card-foreground">{t("Due date:")}</label>
       <input
         id={inputId}
         type="date"
@@ -24,7 +28,7 @@ export function DueDateEditor({ week, dueIsoForInput, isCustom, onChange, onClos
           onClick={() => onChange(week, null)}
           className="text-[12px] font-semibold text-card-foreground/75 underline hover:text-card-foreground"
         >
-          Reset
+          {t("Reset")}
         </button>
       )}
       <button
@@ -32,7 +36,7 @@ export function DueDateEditor({ week, dueIsoForInput, isCustom, onChange, onClos
         onClick={onClose}
         className="ml-auto text-[12px] font-semibold text-primary-deep hover:underline"
       >
-        Done
+        {t("Done")}
       </button>
     </div>
   );

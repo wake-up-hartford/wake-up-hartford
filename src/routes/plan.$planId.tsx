@@ -17,6 +17,7 @@ import { useAutoCollapseWeeks } from "@/hooks/use-auto-collapse-weeks";
 
 import { useWeekDueDates } from "@/hooks/use-week-due-dates";
 import { getPlan, toggleStep } from "@/lib/stabilization-plan.functions";
+import { translator } from "@/lib/spanish";
 import { NAVIGATOR_CREDIT, NAVIGATOR_URL, type PlanShape, type StepRow } from "@/lib/plan-types";
 
 export const Route = createFileRoute("/plan/$planId")({
@@ -124,13 +125,17 @@ function PlanPage() {
   const navigatorUsed = steps.some((s) => s.resource?.source === "navigator");
   const navigatorOutdated = steps.some((s) => s.resource?.source === "navigator" && s.resource.outdated);
 
+  // The plan page matches the language the plan was written in.
+  const lang = plan.language ?? "en";
+  const t = translator(lang);
+
   const handleToggleStep = (stepId: string, isDone: boolean) => {
     mut.mutate({ stepId, done: isDone });
   };
 
   return (
     <AppShell>
-      <div id="print-plan">
+      <div id="print-plan" lang={lang}>
       {/* The site header isn't printed, so the printed plan gets its own logo. */}
       <img
         src={wuwLogo}
@@ -141,10 +146,11 @@ function PlanPage() {
       />
 
       <Link to="/plans" className="no-print mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-        <ChevronLeft className="h-4 w-4" /> Back to Your Plans
+        <ChevronLeft className="h-4 w-4" /> {t("Back to Your Plans")}
       </Link>
 
       <PlanHeader
+        lang={lang}
         user={user}
         generatedAt={generatedAt}
         prioritySummary={plan.priority_summary}
@@ -152,7 +158,7 @@ function PlanPage() {
         total={total}
       />
 
-      <CrisisFlags flags={plan.crisis_flags ?? []} lang={plan.language} />
+      <CrisisFlags flags={plan.crisis_flags ?? []} lang={lang} />
 
       <div className="space-y-4">
         {[1, 2, 3, 4].map((w) => {
@@ -162,6 +168,7 @@ function PlanPage() {
           return (
             <WeekCard
               key={w}
+              lang={lang}
               week={w}
               focus={weekMeta?.focus}
               steps={ws}
@@ -184,7 +191,7 @@ function PlanPage() {
           <a href={NAVIGATOR_URL} target="_blank" rel="noopener noreferrer" className="underline">
             {NAVIGATOR_CREDIT} <NewPageIcon className="h-3 w-3" />
           </a>
-          {navigatorOutdated && ". Some listings may have changed; check Hartford Navigator for current details."}
+          {navigatorOutdated && `. ${t("Some listings may have changed; check Hartford Navigator for current details.")}`}
         </p>
       )}
 
@@ -201,10 +208,10 @@ function PlanPage() {
             }}
             className="mt-6 flex w-full items-center justify-center pop-btn rounded-full bg-pink px-5 py-3 font-display text-[14px] font-bold uppercase tracking-wide text-primary-foreground"
           >
-            Save this plan
+            {t("Save this plan")}
           </Link>
           <p className="mt-2 text-center text-[12px] text-muted-foreground">
-            Sign in or create a free account to come back to it on any phone or computer.
+            {t("Sign in or create a free account to come back to it on any phone or computer.")}
           </p>
         </div>
       )}
@@ -217,7 +224,7 @@ function PlanPage() {
             generatedAt,
           }}
         />
-        <PlanFooterActions isAnonymous={isAnonymous} />
+        <PlanFooterActions lang={lang} isAnonymous={isAnonymous} />
       </div>
 
       </div>
