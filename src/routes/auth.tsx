@@ -96,7 +96,7 @@ function friendlyAuthError(err: unknown, context: "signin" | "signup" | "reset" 
   return e?.message || "Something went wrong. Please try again.";
 }
 
-type View = "choose" | "signin" | "signup" | "forgot" | "pending";
+type View = "choose" | "signin" | "signup" | "forgot" | "reset-sent" | "pending";
 
 const inputCls =
   "w-full rounded-sm border-[1.5px] border-pop-border bg-step-resource px-4 py-2.5 text-[14px] text-step-resource-foreground placeholder:text-step-resource-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20";
@@ -347,17 +347,35 @@ function AuthPage() {
     }
   };
 
+  const sendResetLink = async () => {
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin + "/reset-password",
+    });
+    if (error) throw error;
+    // Supabase allows one reset email a minute for each address.
+    setResendCooldown(60);
+  };
+
+  const handleResendReset = async () => {
+    if (resendCooldown > 0) return;
+    setBusy(true);
+    try {
+      await sendResetLink();
+      toast.success("We sent another link.");
+    } catch (err) {
+      toast.error(friendlyAuthError(err, "reset"));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const handleForgot = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true);
     setError(null);
     try {
-      const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: window.location.origin + "/reset-password",
-      });
-      if (error) throw error;
-      toast.success("Reset link sent. Check your email.");
-      setView("signin");
+      await sendResetLink();
+      setView("reset-sent");
     } catch (err) {
       setError(friendlyAuthError(err, "reset"));
     } finally {
@@ -424,6 +442,50 @@ function AuthPage() {
             className="mt-2 text-[13px] text-card-foreground/70 hover:text-card-foreground"
           >
             I already confirmed — sign in
+          </button>
+        </div>
+      </AppShell>
+    );
+  }
+
+  // ===== Reset link sent (check your email) =====
+  if (view === "reset-sent") {
+    return (
+      <AppShell footer={false}>
+        <button
+          onClick={() => { setView("signin"); setError(null); }}
+          className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+        >
+          <ChevronLeft className="h-4 w-4" /> Back to sign in
+        </button>
+        <div className="pop-card pop-cyan mt-4 flex flex-col items-center rounded-2xl bg-card p-5 text-center text-card-foreground">
+          <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-accent/20 text-accent">
+            <MailCheck className="h-7 w-7" />
+          </div>
+          <h1 className="font-display text-3xl font-extrabold uppercase leading-none tracking-tight">Check your email</h1>
+          {/* "If": Supabase doesn't say whether an account exists, so strangers
+              can't use this page to find out who has one. */}
+          <p className="mt-3 text-[14px] leading-relaxed text-card-foreground/80">
+            If there's an account for this email, we sent a link to reset the password:
+          </p>
+          <p className="mt-1 max-w-full break-words text-[15px] font-semibold">{email}</p>
+          <p className="mt-3 text-[13px] leading-relaxed text-card-foreground/70">
+            Open the email and click the link to set a new password. It can take a few minutes. If you don't see it, check your spam folder.
+          </p>
+
+          <button
+            onClick={handleResendReset}
+            disabled={busy || resendCooldown > 0}
+            className={`${secondaryBtn} mt-6`}
+          >
+            {resendCooldown > 0 ? `Send again in ${resendCooldown}s` : "Send the link again"}
+          </button>
+
+          <button
+            onClick={() => { setView("forgot"); setError(null); }}
+            className="mt-3 text-[13px] text-card-foreground/70 hover:text-card-foreground"
+          >
+            Use a different email
           </button>
         </div>
       </AppShell>
