@@ -277,9 +277,10 @@ function ProfilePage() {
               </label>
             )}
 
-            <Field icon={Globe} label="Preferred language (Spanish coming soon)" htmlFor="language_pref">
+            <Field icon={Globe} label="Preferred language" htmlFor="language_pref">
               <select
                 id="language_pref"
+                aria-describedby="language-note"
                 value={languagePref}
                 onChange={(e) => setLanguagePref(e.target.value)}
                 className="w-full rounded-sm border-[1.5px] border-pop-border bg-step-resource px-4 py-2.5 text-[14px] text-step-resource-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
@@ -287,6 +288,9 @@ function ProfilePage() {
                 <option value="en">English</option>
                 <option value="es">Español</option>
               </select>
+              <p id="language-note" className="mt-1 text-[12px] text-card-foreground/70">
+                This tells us which language you like. To get your plan in Spanish, choose Spanish when you start Your Life.
+              </p>
             </Field>
 
             <button
