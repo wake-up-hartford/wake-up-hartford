@@ -145,8 +145,7 @@ function PrivacyPage() {
           <li>
             <Term>Google.</Term> Gemini, Google's AI, gets your survey answers and the details you add, so it can write your plan. It
             also writes the building stories from public records, which can include the owner's name. Street View
-            gets the location of the address you look up. Google also provides Google sign-in, the site's fonts, and the email account
-            we send from.
+            gets the location of the address you look up. Google also provides Google sign-in and the site's fonts.
           </li>
           <li>
             <Term>OpenStreetMap</Term> provides our maps. It gets the address you look up in Your Home, or the spot you tap on that
@@ -159,6 +158,9 @@ function PrivacyPage() {
             <Term>CT Data Collaborative</Term> gets the street name when you look up a building owned by a company or organization, so
             we can link to that building in its ownership tool. We don't send it anything about you. If you tap the link, its website
             gets the building's address.
+          </li>
+          <li>
+            <Term>Resend</Term> sends our account emails, such as a password reset. It gets your email address and the message.
           </li>
           <li>
             <Term>Supabase</Term> stores our database and sign-ins. <Term>Netlify</Term> runs the website.
@@ -251,7 +253,7 @@ function PrivacyPage() {
         </p>
       </Section>
 
-      <p className="mt-10 text-[13px] text-muted-foreground">Last updated December 23, 2026.</p>
+      <p className="mt-10 text-[13px] text-muted-foreground">Last updated December 29, 2026.</p>
     </AppShell>
   );
 }
