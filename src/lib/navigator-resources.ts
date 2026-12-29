@@ -97,6 +97,14 @@ export type NavigatorPlanCandidate = {
   cost: string | null;
 };
 
+// Navigator writes some groups as codes, such as "children_0_5".
+const plainEligibility = (s: string | null) =>
+  s &&
+  s
+    .replace(/\bchildren_(\d+)_(\d+)\b/g, "children ages $1 to $2")
+    .replace(/\bchildren_k_(\d+)\b/g, "children in kindergarten to grade $1")
+    .replace(/(?<=[a-z0-9])_(?=[a-z0-9])/gi, " ");
+
 const shorten = (s: string | null, max: number) =>
   s && s.length > max ? `${s.slice(0, max - 1).trimEnd()}…` : s;
 
@@ -131,7 +139,7 @@ export async function pickNavigatorForPlan(
       city: r.city,
       phone: r.phone,
       languages: r.service_languages,
-      eligibility: shorten(r.eligibility_text, 120),
+      eligibility: shorten(plainEligibility(r.eligibility_text), 120),
       cost: shorten(r.cost, 60),
     };
   });
@@ -208,7 +216,7 @@ export async function resolvePlanResources(ids: (string | null | undefined)[]): 
         detailsUrl: r.url,
         address: [r.address, r.city].filter(Boolean).join(", ") || null,
         hours: r.hours,
-        notes: r.eligibility_text,
+        notes: plainEligibility(r.eligibility_text),
         outdated: false,
       });
     }

@@ -1,5 +1,5 @@
 import { AlertTriangle, MessageSquare, Phone } from "lucide-react";
-import type { CrisisItem } from "@/lib/crisis-help";
+import { CRISIS_WORDS, type CrisisItem, type CrisisLang } from "@/lib/crisis-help";
 
 const digits = (number: string) => number.replace(/\D/g, "");
 const BUTTON =
@@ -8,18 +8,21 @@ const BUTTON =
 /** Crisis numbers to call or text, shown wherever someone may need help right away. */
 export function CrisisHelp({
   items,
+  lang = "en",
   className = "mb-5",
 }: {
   items: CrisisItem[];
+  lang?: CrisisLang;
   className?: string;
 }) {
   if (items.length === 0) return null;
+  const words = CRISIS_WORDS[lang];
   return (
-    <div className={`rounded-2xl border-2 border-red-500/50 bg-red-50 p-4 ${className}`}>
+    <div lang={lang} className={`rounded-2xl border-2 border-red-500/50 bg-red-50 p-4 ${className}`}>
       <div className="mb-2 flex items-center gap-2 text-red-700">
         <AlertTriangle aria-hidden="true" className="h-4 w-4" />
         <span className="text-[12px] font-semibold uppercase tracking-wider">
-          You can get help right now
+          {words.heading}
         </span>
       </div>
       <ul className="space-y-4">
@@ -35,7 +38,9 @@ export function CrisisHelp({
                   >
                     <Phone aria-hidden="true" className="h-4 w-4 shrink-0" />
                     <span>
-                      Call {c.name && c.name !== c.number && `${c.name}: `}
+                      {lang === "es" && c.name && c.name !== c.number
+                        ? `Llama a ${c.name}: `
+                        : `${words.call} ${c.name && c.name !== c.number ? `${c.name}: ` : ""}`}
                       <span className="whitespace-nowrap">{c.number}</span>
                     </span>
                   </a>
@@ -45,7 +50,7 @@ export function CrisisHelp({
                       className={`${BUTTON} border border-red-700 bg-white text-red-700 hover:bg-red-100`}
                     >
                       <MessageSquare aria-hidden="true" className="h-4 w-4 shrink-0" />
-                      Text {c.number}
+                      {words.text} {c.number}
                     </a>
                   )}
                 </span>

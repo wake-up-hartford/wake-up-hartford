@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { generatePlanPdf, loadPdfLogo, type PlanPdfInput } from "@/lib/plan-pdf";
+import { translator, type Lang } from "@/lib/spanish";
 import wuwLogo from "@/assets/wake-up-hartford.png";
 
 export type ShareVia = "text" | "email";
@@ -9,6 +10,7 @@ interface ShareOptions {
   text: string;
   filename: string;
   via: ShareVia;
+  lang?: Lang;
 }
 
 interface SharePlanPdfState {
@@ -69,10 +71,11 @@ export function useSharePlanPdf() {
 
         // Desktop / unsupported clients: download the PDF, then open a text or email to attach it to.
         downloadPdf(blob, opts.filename);
+        const t = translator(opts.lang);
         if (opts.via === "text") {
-          openSms(`${opts.text} I'll send you the PDF.`);
+          openSms(`${opts.text} ${t("I'll send you the PDF.")}`);
         } else {
-          const body = `${opts.text}\n\nI've downloaded my plan as a PDF; please attach it to this email if it wasn't added automatically.`;
+          const body = `${opts.text}\n\n${t("I've downloaded my plan as a PDF; please attach it to this email if it wasn't added automatically.")}`;
           openMailto(opts.title, body);
         }
         setState({ loading: false, error: null });

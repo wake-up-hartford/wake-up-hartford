@@ -3,14 +3,17 @@
 // src/routes/life.tsx). Check these numbers once a year, along with
 // src/data/fixed-resources.ts.
 //
+// Every message is in English and Spanish. If you change one, change both.
+//
 // The messages never repeat what a person told us, because someone else may
 // see their screen or a printed plan.
 
-import { WARMING_NOTE, warmingCentersOpen } from "@/lib/shelter-intake";
+import { WARMING_NOTE, WARMING_NOTE_ES, warmingCentersOpen } from "@/lib/shelter-intake";
 
 export type CrisisContact = { name: string; number: string; canText?: boolean };
 export type CrisisItem = { note: string; contacts: CrisisContact[] };
 export type CrisisFlag = { note: string; hotline: string };
+export type CrisisLang = "en" | "es";
 
 const C911: CrisisContact = { name: "911", number: "911" };
 const C211: CrisisContact = { name: "211", number: "211" };
@@ -43,18 +46,37 @@ const CRISIS_HELP: Record<CrisisId, CrisisItem> = {
   },
 };
 
+const CRISIS_NOTES_ES: Record<CrisisId, string> = {
+  danger:
+    "Si estás en peligro, llama al 911 ahora. Si alguien te está haciendo daño o te amenaza, CT Safe Connect puede ayudarte a planear qué hacer. Es gratis y confidencial, de día o de noche, y te atienden en español.",
+  abuse:
+    "Si alguien te hace daño, te amenaza o te acosa, CT Safe Connect puede ayudarte. Es gratis y confidencial, de día o de noche, y te atienden en español. Si estás en peligro, llama al 911.",
+  shelter:
+    "Si necesitas un lugar donde pasar la noche, llama al 211. En Connecticut, los refugios solo reciben a personas nuevas por medio del 211. Es gratis, de día o de noche.",
+  support:
+    "Si estás pasando por un momento difícil o piensas en hacerte daño, llama al 988 y oprime el 2 para español, o envía la palabra AYUDA por mensaje de texto al 988. Es gratis y confidencial, de día o de noche.",
+};
+
+/** The words around the messages, on screen and in the PDF. */
+export const CRISIS_WORDS: Record<CrisisLang, { heading: string; call: string; text: string; hotline: string }> = {
+  en: { heading: "You can get help right now", call: "Call", text: "Text", hotline: "Hotline" },
+  es: { heading: "Puedes recibir ayuda ahora mismo", call: "Llama al", text: "Envía un texto al", hotline: "Línea de ayuda" },
+};
+
 /** Our help for these needs, most urgent first, without saying the same thing twice. */
-export function crisisItems(ids: Iterable<CrisisId>): CrisisItem[] {
+export function crisisItems(ids: Iterable<CrisisId>, lang: CrisisLang = "en"): CrisisItem[] {
   const want = new Set(ids);
   if (want.has("danger")) want.delete("abuse");
-  return CRISIS_IDS.filter((id) => want.has(id)).map((id) =>
-    id === "shelter" && warmingCentersOpen()
-      ? {
-          ...CRISIS_HELP.shelter,
-          note: `${CRISIS_HELP.shelter.note} ${WARMING_NOTE} Call 211 to check for space, or look them up on Find Help.`,
-        }
-      : CRISIS_HELP[id],
-  );
+  const es = lang === "es";
+  return CRISIS_IDS.filter((id) => want.has(id)).map((id) => {
+    let note = es ? CRISIS_NOTES_ES[id] : CRISIS_HELP[id].note;
+    if (id === "shelter" && warmingCentersOpen()) {
+      note += es
+        ? ` ${WARMING_NOTE_ES} Llama al 211 para saber si hay espacio, o búscalos en la página Find Help.`
+        : ` ${WARMING_NOTE} Call 211 to check for space, or look them up on Find Help.`;
+    }
+    return { ...CRISIS_HELP[id], note };
+  });
 }
 
 const SELF_HARM =
@@ -93,10 +115,10 @@ export function itemsFromFlags(flags: CrisisFlag[]): CrisisItem[] {
   });
 }
 
-const hotlineText = (contacts: CrisisContact[]) =>
+const hotlineText = (contacts: CrisisContact[], lang: CrisisLang) =>
   contacts
     .map((c) => (c.name && c.name !== c.number ? `${c.name} ${c.number}` : c.number))
-    .join(" or ");
+    .join(lang === "es" ? " o " : " or ");
 
 /**
  * The warnings to save with a plan: ours first, then any the AI adds about
@@ -107,8 +129,9 @@ export function planCrisisFlags(
   ids: Iterable<CrisisId>,
   aiFlags: CrisisFlag[],
   listedPhones: string[],
+  lang: CrisisLang = "en",
 ): CrisisFlag[] {
-  const ours = crisisItems(ids);
+  const ours = crisisItems(ids, lang);
   const covered = new Set(ours.flatMap((i) => i.contacts.map((c) => c.number)));
   const known = new Set(
     [C911, C211, C988, SAFE_CONNECT, ...listedPhones.flatMap(contactsFromText)].map(
@@ -123,6 +146,6 @@ export function planCrisisFlags(
   });
   return [...ours, ...extra].map(({ note, contacts }) => ({
     note,
-    hotline: hotlineText(contacts),
+    hotline: hotlineText(contacts, lang),
   }));
 }

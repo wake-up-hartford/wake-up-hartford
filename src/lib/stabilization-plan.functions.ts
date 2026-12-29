@@ -247,10 +247,12 @@ Return ONLY valid JSON, no markdown.`;
       console.error("Plan parse failed", where, `${String(raw).length} characters`);
       throw new Error("AI returned an invalid plan. Try again.");
     }
+    const language = data.followup.language === "es" ? "es" : "en";
     parsed.crisis_flags = planCrisisFlags(
       data.crisis,
       parsed.crisis_flags,
       [...local, ...navigator].flatMap((r) => r.phone ?? []),
+      language,
     );
     if (jobsFirstRef) {
       parsed.weeks = putJobsFirstStopFirst(parsed.weeks, {
@@ -279,7 +281,7 @@ Return ONLY valid JSON, no markdown.`;
       .insert({
         user_id: userId,
         intake_id: intake.id,
-        plan: parsed,
+        plan: { ...parsed, language },
       })
       .select("id")
       .single();

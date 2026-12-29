@@ -16,7 +16,7 @@ export function takesGuestsThrough211(howToApply: string | null | undefined): bo
 // Hartford's warming centers for winter 2026-27 (Center Church and South Park
 // Inn's No Freeze) are open until April 1, 2027, so our notes stop on their own.
 // For the next winter, check with Hartford Navigator, then update this date and
-// WARMING_NOTE.
+// both WARMING_NOTEs.
 const WARMING_SEASON_ENDS = Date.parse("2027-04-02T00:00:00-04:00");
 
 export function warmingCentersOpen(now: number = Date.now()): boolean {
@@ -25,6 +25,9 @@ export function warmingCentersOpen(now: number = Date.now()): boolean {
 
 export const WARMING_NOTE =
   "Warming centers are different. This winter, two in Hartford let adults walk in overnight, through April 1.";
+
+export const WARMING_NOTE_ES =
+  "Los centros de calentamiento son diferentes. Este invierno, dos en Hartford reciben a adultos sin cita para pasar la noche, hasta el 1 de abril.";
 
 export function isWarmingCenter(listing: { name: string }): boolean {
   return /\bwarming center\b/i.test(listing.name);
